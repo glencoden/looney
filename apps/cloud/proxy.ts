@@ -1,7 +1,7 @@
 import { getSessionCookie } from 'better-auth/cookies'
 import { NextResponse, type NextRequest } from 'next/server'
 
-const PUBLIC_ROUTE = /^\/(?:sign-in|design|api\/auth)(?:\/.*)?$/
+const PUBLIC_ROUTE = /^\/(?:sign-in|invitation|design|api\/auth)(?:\/.*)?$/
 
 // The cookie only says a session was once issued. Whether it still holds,
 // and what its person may see, is decided by Convex on every query.

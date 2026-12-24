@@ -4,12 +4,14 @@ import { Button } from '@looney/ui/components/button'
 import { FieldError } from '@looney/ui/components/field'
 import { busy } from '@looney/ui/lib/busy'
 import { useState, type ComponentProps, type ReactNode } from 'react'
-import { signOutTo } from '../../../shared/auth'
+import { signOutTo } from './sign-out'
 
 export function SignOutButton({
+    to,
     variant,
     children,
 }: {
+    to: string
     variant: ComponentProps<typeof Button>['variant']
     children: ReactNode
 }) {
@@ -18,7 +20,7 @@ export function SignOutButton({
     async function signOut() {
         setState('pending')
 
-        if (!(await signOutTo('/sign-in'))) {
+        if (!(await signOutTo(to))) {
             setState('failed')
         }
     }

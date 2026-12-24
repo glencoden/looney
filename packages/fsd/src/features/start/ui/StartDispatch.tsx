@@ -10,8 +10,8 @@ import {
 } from '@looney/ui/components/card'
 import { useConvexAuth } from 'convex/react'
 import { useEffect, type ReactNode } from 'react'
+import { SignOutButton } from '../../../shared/auth'
 import { useAuthenticatedQuery } from '../../../shared/convex'
-import { SignOutButton } from './SignOutButton'
 
 const homeOf = (organizationSlug: string) => `/${organizationSlug}/events`
 
@@ -41,7 +41,9 @@ export function StartDispatch({
     if ((!isLoading && !isAuthenticated) || me === null) {
         return (
             <StartCard title="Your sign-in has expired">
-                <SignOutButton variant="default">Sign in again</SignOutButton>
+                <SignOutButton to="/sign-in" variant="default">
+                    Sign in again
+                </SignOutButton>
             </StartCard>
         )
     }
@@ -54,7 +56,9 @@ export function StartDispatch({
         return (
             <StartCard title="You are not a member yet">
                 <p className="font-semibold break-words">{me.user.email}</p>
-                <SignOutButton variant="outline">Sign out</SignOutButton>
+                <SignOutButton to="/sign-in" variant="outline">
+                    Sign out
+                </SignOutButton>
             </StartCard>
         )
     }
@@ -73,7 +77,9 @@ export function StartDispatch({
                     </span>
                 </Button>
             ))}
-            <SignOutButton variant="link">Sign out</SignOutButton>
+            <SignOutButton to="/sign-in" variant="link">
+                Sign out
+            </SignOutButton>
         </StartCard>
     )
 }

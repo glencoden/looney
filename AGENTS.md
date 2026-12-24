@@ -72,6 +72,7 @@ A context touches another context's tables only through that context's model fun
 - **Public ids.** A row in a public URL has a random `publicId` that grants reading that page and nothing else. A secret that grants acting (guest token, stage key) is a separate, longer value.
 - **Side effects.** A mutation schedules mail and model calls with `ctx.scheduler.runAfter(0, …)`, so a provider outage never rolls back the row.
 - **Model calls** run in Convex actions through `packages/ai`: a mutation claims the work, the action calls the model, one mutation lands the result or the failure.
+- **Mail** goes through `sendMail` in `mail/send.ts`, which never sends to a test identity.
 - **Tests.** Rules are tested in `domain`. Every refusal and every invariant of a model has a `convex-test` test beside it, built on `convex/lib/test.setup.ts`.
 
 ## Frontend
@@ -90,7 +91,7 @@ Each app's root is the FSD `app` layer and its routes are the `pages` layer. A r
 
 ### Cloud routes
 
-`/start` receives every new sign-in session and sends it on to its organization. `proxy.ts` looks only at the session cookie.
+`/start` receives every new sign-in session and sends it on to its organization. `proxy.ts` looks only at the session cookie. `/invitation/[secret]` is open to anyone, and signing in there accepts the invitation.
 
 Signed-in routes live under `/[organizationSlug]`. The `(shell)` group renders the navigation, a left rail from `lg` up and a bottom bar below, with Events, Setlists, Songs and Analytics. A screen that fills the display, such as a session's board, is a sibling of the group.
 

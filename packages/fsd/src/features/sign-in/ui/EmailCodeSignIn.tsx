@@ -15,6 +15,7 @@ import {
     InputOTPSlot,
 } from '@looney/ui/components/input-otp'
 import { GoogleLogoIcon } from '@phosphor-icons/react'
+import { Text } from '@looney/ui/components/text'
 import { useState, type FormEvent } from 'react'
 import { authClient } from '../../../shared/auth'
 
@@ -22,10 +23,11 @@ import { authClient } from '../../../shared/auth'
 const CODE_LENGTH = 6
 const CODE_SLOTS = Array.from({ length: CODE_LENGTH }, (_, slot) => slot)
 
-type Failure = 'send-failed' | 'wrong-code' | 'google-failed'
+type Failure = 'send-failed' | 'too-many-codes' | 'wrong-code' | 'google-failed'
 
 const FAILURE_COPY: Record<Failure, string> = {
     'send-failed': 'The code could not be sent. Try again.',
+    'too-many-codes': 'Too many codes were requested. Try again later.',
     'wrong-code': 'That code is wrong or has expired.',
     'google-failed': 'Google sign-in did not start. Try again.',
 }
@@ -34,15 +36,23 @@ const FAILURE_COPY: Record<Failure, string> = {
  * Signing in and signing up are the same act: the code creates the account
  * when there is none and resumes it when there is.
  */
-export function EmailCodeSignIn({ target }: { target: string }) {
-    const [email, setEmail] = useState('')
+export function EmailCodeSignIn({
+    target,
+    title = 'Sign in',
+    address,
+}: {
+    target: string
+    title?: string
+    /** Where given, the only address that can sign in here. */
+    address?: string
+}) {
+    const [email, setEmail] = useState(address ?? '')
     const [code, setCode] = useState('')
     const [isCodeSent, setIsCodeSent] = useState(false)
     const [isPending, setIsPending] = useState(false)
     const [failure, setFailure] = useState<Failure | null>(null)
 
-    async function sendCode(event: FormEvent) {
-        event.preventDefault()
+    async function sendCode() {
         setIsPending(true)
         setFailure(null)
 
@@ -54,12 +64,18 @@ export function EmailCodeSignIn({ target }: { target: string }) {
         setIsPending(false)
 
         if (error) {
-            setFailure('send-failed')
+            setFailure(error.status === 429 ? 'too-many-codes' : 'send-failed')
+
             return
         }
 
         setCode('')
         setIsCodeSent(true)
+    }
+
+    function submitEmail(event: FormEvent) {
+        event.preventDefault()
+        void sendCode()
     }
 
     async function verifyCode(otp: string) {
@@ -76,6 +92,7 @@ export function EmailCodeSignIn({ target }: { target: string }) {
             setCode('')
             setFailure('wrong-code')
             setIsPending(false)
+
             return
         }
 
@@ -103,11 +120,14 @@ export function EmailCodeSignIn({ target }: { target: string }) {
     return (
         <Card className="w-full max-w-sm">
             <CardHeader>
-                <CardTitle>
-                    {isCodeSent ? 'Enter your code' : 'Sign in'}
-                </CardTitle>
+                <CardTitle>{isCodeSent ? 'Enter your code' : title}</CardTitle>
             </CardHeader>
             <CardContent className="flex flex-col gap-4">
+                {address && (
+                    <Text strong className="break-words">
+                        {address}
+                    </Text>
+                )}
                 {isCodeSent ? (
                     <>
                         <InputOTP
@@ -129,9 +149,13 @@ export function EmailCodeSignIn({ target }: { target: string }) {
                             variant="link"
                             className="self-start px-0"
                             disabled={isPending}
-                            onClick={() => setIsCodeSent(false)}
+                            onClick={
+                                address ? sendCode : () => setIsCodeSent(false)
+                            }
                         >
-                            Use another address
+                            {address
+                                ? 'Send a new code'
+                                : 'Use another address'}
                         </Button>
                     </>
                 ) : (
@@ -146,23 +170,25 @@ export function EmailCodeSignIn({ target }: { target: string }) {
                         </Button>
                         <form
                             className="flex flex-col gap-4"
-                            onSubmit={sendCode}
+                            onSubmit={submitEmail}
                         >
-                            <Field>
-                                <FieldLabel htmlFor="sign-in-email">
-                                    Email
-                                </FieldLabel>
-                                <Input
-                                    id="sign-in-email"
-                                    type="email"
-                                    autoComplete="email"
-                                    required
-                                    value={email}
-                                    onChange={(event) =>
-                                        setEmail(event.target.value)
-                                    }
-                                />
-                            </Field>
+                            {!address && (
+                                <Field>
+                                    <FieldLabel htmlFor="sign-in-email">
+                                        Email
+                                    </FieldLabel>
+                                    <Input
+                                        id="sign-in-email"
+                                        type="email"
+                                        autoComplete="email"
+                                        required
+                                        value={email}
+                                        onChange={(event) =>
+                                            setEmail(event.target.value)
+                                        }
+                                    />
+                                </Field>
+                            )}
                             <Button type="submit" disabled={isPending}>
                                 Email me a code
                             </Button>

@@ -18,7 +18,7 @@ export default function OrganizationLayout({
     return (
         <MembershipScope
             organizationSlug={organizationSlug}
-            onSignedOut={() => router.replace('/start')}
+            onEnded={() => router.replace('/start')}
             missing={
                 <main className="flex min-h-dvh flex-col items-center justify-center px-main">
                     <NotFoundState

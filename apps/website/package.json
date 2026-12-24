@@ -16,7 +16,6 @@
     "@looney/domain": "workspace:*",
     "@looney/fsd": "workspace:*",
     "@looney/ui": "workspace:*",
-    "@phosphor-icons/react": "catalog:",
     "convex": "catalog:",
     "next": "catalog:",
     "pdfkit": "^0.21.0",

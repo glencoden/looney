@@ -9,7 +9,6 @@ import { RowsPending } from '../../../shared/ui'
 import { useEventSessions } from '../model/sessions'
 import { SessionRow } from './SessionRow'
 
-/** The sessions of one event, on its page. */
 export function EventSessions({
     eventId,
     Link,

@@ -16,7 +16,6 @@ import {
 import { songCount } from '../lib/song-count'
 import { useSetlists } from '../model/setlists'
 
-/** The list of setlists, beside the screen of the one that is chosen. */
 export function Setlists({
     chosen,
     Link,

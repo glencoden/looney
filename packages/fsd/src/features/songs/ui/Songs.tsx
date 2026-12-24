@@ -22,7 +22,6 @@ import {
 } from '../../../shared/ui'
 import { FavoriteToggle } from './FavoriteToggle'
 
-/** The list of songs, beside the screen of the one that is chosen. */
 export function Songs({
     chosen,
     Link,

@@ -112,7 +112,6 @@ export function EventDetail({
     )
 }
 
-/** Saves one text of an event. */
 function useSaveField({ _id: eventId }: EventDetails) {
     const { organization } = useMembership()
     const { update } = useEventActs(eventId)
@@ -218,7 +217,6 @@ function EventHeader({
     )
 }
 
-/** When, where and whom to call. */
 function Essentials({ event }: { event: EventDetails }) {
     const { organization } = useMembership()
     const { update } = useEventActs(event._id)

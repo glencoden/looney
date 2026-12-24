@@ -1,8 +1,7 @@
 'use client'
 
-import { Button, buttonVariants } from '@looney/ui/components/button'
+import { buttonVariants } from '@looney/ui/components/button'
 import { Text } from '@looney/ui/components/text'
-import { busy } from '@looney/ui/lib/busy'
 import { MicrophoneStageIcon, PlusIcon } from '@phosphor-icons/react'
 import { useMembership } from '../../../entities/membership'
 import type { AppLink } from '../../../shared/navigation'
@@ -11,6 +10,7 @@ import {
     EmptyState,
     PageHeader,
     RowsPending,
+    ShowMore,
 } from '../../../shared/ui'
 import {
     PAST_PAGE_SIZE,
@@ -20,7 +20,6 @@ import {
 } from '../model/sessions'
 import { SessionRow } from './SessionRow'
 
-/** The open sessions, then the past ones. */
 export function Sessions({ Link }: { Link: AppLink }) {
     const { organization } = useMembership()
     const open = useOpenSessions()
@@ -81,17 +80,10 @@ export function Sessions({ Link }: { Link: AppLink }) {
                     )}
                     {rows('Open', open)}
                     {rows('Past', past.results)}
-                    {(past.status === 'CanLoadMore' ||
-                        past.status === 'LoadingMore') && (
-                        <Button
-                            variant="outline"
-                            className="self-start"
-                            {...busy(past.status === 'LoadingMore')}
-                            onClick={() => past.loadMore(PAST_PAGE_SIZE)}
-                        >
-                            Show more
-                        </Button>
-                    )}
+                    <ShowMore
+                        status={past.status}
+                        onLoadMore={() => past.loadMore(PAST_PAGE_SIZE)}
+                    />
                 </div>
             ) : (
                 <div className="paper-sheet">

@@ -3,14 +3,10 @@ import { REFERENCE_NAME, REFERENCE_URL } from '@looney/domain/site'
 import { Button } from '@looney/ui/components/button'
 import { busy } from '@looney/ui/lib/busy'
 import { cn } from '@looney/ui/lib/utils'
-import {
-    DotsSixVerticalIcon,
-    ImageSquareIcon,
-    TrashIcon,
-} from '@phosphor-icons/react'
+import { ImageSquareIcon, TrashIcon } from '@phosphor-icons/react'
 import { useEffect, useRef, type ChangeEvent } from 'react'
 import { useAct } from '../../../shared/convex'
-import { EditableText, Refusal, TextLink } from '../../../shared/ui'
+import { DragHandle, EditableText, Refusal, TextLink } from '../../../shared/ui'
 import { LOGO_ACCEPT } from '../lib/logo-file'
 import { useReferenceActs, type Reference } from '../model/references'
 import { LogoTile } from './LogoTile'
@@ -100,14 +96,11 @@ export function ReferenceCard({
                 </div>
                 <Refusal error={error} className="mx-2 mb-2" />
                 <div className="flex border-t border-black/15 bg-muted">
-                    <button
+                    <DragHandle
                         ref={handleRef}
-                        type="button"
-                        aria-label={`Move ${name}`}
-                        className="flex size-11 shrink-0 cursor-grab touch-none items-center justify-center outline-none hover:bg-black/5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset active:cursor-grabbing active:bg-yellow-300"
-                    >
-                        <DotsSixVerticalIcon weight="bold" className="size-5" />
-                    </button>
+                        label={name}
+                        className="size-11"
+                    />
                     <input
                         ref={logoInput}
                         type="file"

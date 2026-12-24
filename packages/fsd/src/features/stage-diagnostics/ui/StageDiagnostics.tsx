@@ -29,7 +29,6 @@ type StageDiagnosticsProps = {
     missing: ReactNode
 }
 
-/** What the tool heard and showed during a session. */
 export function StageDiagnostics(props: StageDiagnosticsProps) {
     const { role } = useMembership()
 
@@ -172,9 +171,9 @@ function Numbers({
         { label: 'Steps by key', value: summary.steps.key },
         { label: 'Resets', value: summary.steps.reset },
         { label: 'Notes without a step', value: summary.idleNotes },
-        { label: 'Pauses over 5 s', value: summary.pauses },
+        { label: 'Gaps over 5 s', value: summary.pauses },
         {
-            label: 'Longest pause',
+            label: 'Longest gap',
             value: `${(summary.longestPauseMs / 1000).toFixed(1)} s`,
         },
         {

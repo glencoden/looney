@@ -113,8 +113,6 @@ export function show(view: View) {
     announce()
 }
 
-export const closeSheet = (view: View) => show({ ...view, sheet: null })
-
 /** Leaves an old join link for the session it leads to, for good. */
 export function enterSession(joinCode: string) {
     replace(sessionPath(joinCode))

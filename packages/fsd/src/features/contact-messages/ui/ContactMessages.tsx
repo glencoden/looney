@@ -1,13 +1,16 @@
 'use client'
 
 import { api } from '@looney/api/convex'
-import { Button } from '@looney/ui/components/button'
-import { busy } from '@looney/ui/lib/busy'
 import { EnvelopeSimpleIcon } from '@phosphor-icons/react'
 import { useMutation } from 'convex/react'
 import { useState } from 'react'
 import { useMembership } from '../../../entities/membership'
-import { ConfirmDialog, EmptyState, RowsPending } from '../../../shared/ui'
+import {
+    ConfirmDialog,
+    EmptyState,
+    RowsPending,
+    ShowMore,
+} from '../../../shared/ui'
 import {
     PAGE_SIZE,
     useContactMessages,
@@ -50,16 +53,7 @@ export function ContactMessages() {
                     ))}
                 </ul>
             )}
-            {(status === 'CanLoadMore' || status === 'LoadingMore') && (
-                <Button
-                    variant="outline"
-                    className="self-start"
-                    {...busy(status === 'LoadingMore')}
-                    onClick={() => loadMore(PAGE_SIZE)}
-                >
-                    Show more
-                </Button>
-            )}
+            <ShowMore status={status} onLoadMore={() => loadMore(PAGE_SIZE)} />
             {chosen && (
                 <ConfirmDialog
                     open={isDeleting}

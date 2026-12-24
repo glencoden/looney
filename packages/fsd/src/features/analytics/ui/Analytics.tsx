@@ -23,7 +23,6 @@ import { PeriodFilter } from './PeriodFilter'
 import { Ranking } from './Ranking'
 import { SignUpsOverTime } from './SignUpsOverTime'
 
-/** The sessions of a period taken together. */
 export function Analytics({
     search,
     onSearch,

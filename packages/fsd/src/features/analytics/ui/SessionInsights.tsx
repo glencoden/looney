@@ -20,7 +20,6 @@ import { CourseChart } from './CourseChart'
 import { Numbers, type Figure } from './Numbers'
 import { Outcomes } from './Outcomes'
 
-/** One session that has ended. */
 export function SessionInsights({
     sessionId,
     Link,

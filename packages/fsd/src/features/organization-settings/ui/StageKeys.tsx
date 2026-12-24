@@ -83,7 +83,7 @@ function StageKeyRow({
                 open={isRevoking}
                 onOpenChange={setIsRevoking}
                 title={`Revoke ${name}?`}
-                consequence="A stage screen that uses this key goes dark at once."
+                consequence="A stage app that uses this key goes dark at once."
                 confirmLabel="Revoke"
                 onConfirm={() => revoke({ organizationId, stageKeyId })}
             />

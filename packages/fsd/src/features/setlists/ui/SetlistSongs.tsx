@@ -5,11 +5,11 @@ import { Button } from '@looney/ui/components/button'
 import { Text } from '@looney/ui/components/text'
 import { cn } from '@looney/ui/lib/utils'
 import type { ReactNode } from 'react'
-import { DotsSixVerticalIcon, XIcon } from '@phosphor-icons/react'
+import { XIcon } from '@phosphor-icons/react'
 import { useMembership } from '../../../entities/membership'
 import { SongLabel, type Song } from '../../../entities/song'
 import { useAct } from '../../../shared/convex'
-import { moveFromDrop, Refusal } from '../../../shared/ui'
+import { DragHandle, Refusal, moveFromDrop } from '../../../shared/ui'
 import { useSetlistActs } from '../model/setlists'
 
 /** In the setlist's order. An admin drags songs by their handle and removes them. */
@@ -117,14 +117,7 @@ function SortableRow({
                     'z-10 bg-accent shadow-brutal outline-2 outline-black'
             )}
         >
-            <button
-                ref={handleRef}
-                type="button"
-                aria-label={`Move ${song.title}`}
-                className="flex h-13 w-11 shrink-0 cursor-grab touch-none items-center justify-center outline-none hover:bg-black/5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset active:cursor-grabbing active:bg-yellow-300"
-            >
-                <DotsSixVerticalIcon weight="bold" className="size-5" />
-            </button>
+            <DragHandle ref={handleRef} label={song.title} className="h-13" />
             <Position index={index} />
             <div className="min-w-0 flex-1">
                 <SongLabel song={song} />

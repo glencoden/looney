@@ -10,12 +10,7 @@ import { Card } from '@looney/ui/components/card'
 import { Input } from '@looney/ui/components/input'
 import { Text } from '@looney/ui/components/text'
 import { cn } from '@looney/ui/lib/utils'
-import {
-    CheckIcon,
-    DotsSixVerticalIcon,
-    PlusIcon,
-    TrashIcon,
-} from '@phosphor-icons/react'
+import { CheckIcon, PlusIcon, TrashIcon } from '@phosphor-icons/react'
 import {
     useRef,
     useState,
@@ -25,7 +20,7 @@ import {
 } from 'react'
 import { useMembership } from '../../../entities/membership'
 import { useAct } from '../../../shared/convex'
-import { moveFromDrop, Refusal } from '../../../shared/ui'
+import { DragHandle, Refusal, moveFromDrop } from '../../../shared/ui'
 import {
     isConfirmed,
     useEventActs,
@@ -175,15 +170,11 @@ function ScheduleRow({
     // Stays in the row while it is edited: without its handle, dnd-kit would
     // make a button of the row itself.
     const handle = (
-        <button
+        <DragHandle
             ref={handleRef}
-            type="button"
-            aria-label={`Move ${item.label}`}
+            label={item.label}
             hidden={draft !== null}
-            className="flex w-11 shrink-0 cursor-grab touch-none items-center justify-center outline-none hover:bg-black/5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset active:cursor-grabbing active:bg-yellow-300 [&[hidden]]:hidden"
-        >
-            <DotsSixVerticalIcon weight="bold" className="size-5 opacity-60" />
-        </button>
+        />
     )
 
     if (draft) {

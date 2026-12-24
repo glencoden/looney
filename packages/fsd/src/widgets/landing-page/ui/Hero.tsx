@@ -5,7 +5,6 @@ import { TeaserVideo, type TeaserSources } from './TeaserVideo'
 
 export type LogoSource = { src: string; srcSet: string }
 
-/** The old website's first screen: yellow, the tilted logo, the city, the lettering. */
 export function Hero({
     copy,
     logo,

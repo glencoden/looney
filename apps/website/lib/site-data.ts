@@ -5,9 +5,6 @@ import { PHASE_PRODUCTION_BUILD } from 'next/constants'
 import { cache } from 'react'
 import { ORGANIZATION_SLUG } from './site'
 
-/** How old a page may be before the next visit has it made anew, in seconds. */
-export const SITE_DATA_MAX_AGE = 60
-
 /**
  * What the organization shows the public, read once per rendering. A build
  * that cannot reach Convex goes on with empty lists, to be filled by the first

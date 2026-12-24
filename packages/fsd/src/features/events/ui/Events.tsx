@@ -1,9 +1,8 @@
 'use client'
 
 import { Badge } from '@looney/ui/components/badge'
-import { Button, buttonVariants } from '@looney/ui/components/button'
+import { buttonVariants } from '@looney/ui/components/button'
 import { Text } from '@looney/ui/components/text'
-import { busy } from '@looney/ui/lib/busy'
 import { cn } from '@looney/ui/lib/utils'
 import {
     CalendarDotsIcon,
@@ -15,7 +14,7 @@ import type { ReactNode } from 'react'
 import { useMembership } from '../../../entities/membership'
 import { relativeDay, useToday } from '../../../shared/calendar'
 import type { AppLink } from '../../../shared/navigation'
-import { EmptyState, PageHeader } from '../../../shared/ui'
+import { EmptyState, PageHeader, ShowMore } from '../../../shared/ui'
 import {
     PAST_PAGE_SIZE,
     usePastEvents,
@@ -134,17 +133,10 @@ export function Events({ Link }: { Link: AppLink }) {
                         ))}
                     </EventRows>
                 )}
-                {(past.status === 'CanLoadMore' ||
-                    past.status === 'LoadingMore') && (
-                    <Button
-                        variant="outline"
-                        className="self-start"
-                        {...busy(past.status === 'LoadingMore')}
-                        onClick={() => past.loadMore(PAST_PAGE_SIZE)}
-                    >
-                        Show more
-                    </Button>
-                )}
+                <ShowMore
+                    status={past.status}
+                    onLoadMore={() => past.loadMore(PAST_PAGE_SIZE)}
+                />
             </div>
         </>
     )

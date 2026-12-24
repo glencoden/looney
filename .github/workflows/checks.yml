@@ -16,7 +16,7 @@ permissions:
 jobs:
   checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -28,10 +28,12 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm test
-      - run: pnpm --filter @looney/sing build
+      - run: pnpm build
         env:
+          NEXT_PUBLIC_CONVEX_URL: https://example.convex.cloud
+          NEXT_PUBLIC_CONVEX_SITE_URL: https://example.convex.site
+          NEXT_PUBLIC_WEBSITE_URL: https://www.example.com
+          NEXT_PUBLIC_SING_URL: https://sing.example.com
           VITE_CONVEX_URL: https://example.convex.cloud
-      - run: pnpm --filter @looney/tool build
-        env:
           MAIN_VITE_CONVEX_URL: https://example.convex.cloud
           MAIN_VITE_SING_URL: https://sing.example.com

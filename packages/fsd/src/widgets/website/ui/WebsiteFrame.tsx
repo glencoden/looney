@@ -11,7 +11,6 @@ const PARTS = [
     { segment: 'messages', label: 'Messages' },
 ]
 
-/** What an admin sees of the website, one part at a time. */
 export function WebsiteFrame({
     part,
     Link,

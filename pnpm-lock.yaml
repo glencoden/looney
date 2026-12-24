@@ -466,9 +466,6 @@ importers:
       '@looney/ui':
         specifier: workspace:*
         version: link:../../packages/ui
-      '@phosphor-icons/react':
-        specifier: 'catalog:'
-        version: 2.1.10(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       convex:
         specifier: 'catalog:'
         version: 1.52.0(react@19.3.1)

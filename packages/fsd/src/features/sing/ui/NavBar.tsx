@@ -16,7 +16,6 @@ const ICONS = {
     feedback: { idle: ChatCircleDotsBoldIcon, current: ChatCircleDotsFillIcon },
 } satisfies Record<Screen, unknown>
 
-/** The three screens, under the thumb. */
 export function NavBar({
     screen,
     openLips,

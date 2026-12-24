@@ -495,7 +495,7 @@ export default function DesignPage() {
                             <Table>
                                 <TableHeader>
                                     <TableRow>
-                                        <TableHead>Slot</TableHead>
+                                        <TableHead>Lineup slot</TableHead>
                                         <TableHead>Member</TableHead>
                                         <TableHead>There</TableHead>
                                         <TableHead>Setup</TableHead>

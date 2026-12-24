@@ -8,7 +8,6 @@ import { useSongLog, type DiagnosedSong } from '../model/diagnostics'
 import { Timeline, type Mark } from './Timeline'
 import { MarkDetail } from './MarkDetail'
 
-/** One song: the notes heard above the syllables they lit. */
 export function SongNotes({
     sessionId,
     song,

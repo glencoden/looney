@@ -71,7 +71,7 @@ A context touches another context's tables only through that context's model fun
 - **Time.** An instant is epoch milliseconds. A calendar day is an ISO string `YYYY-MM-DD`. Neither is derived from the other on the server. Schedule times are free text.
 - **Public ids.** A row in a public URL has a random `publicId` that grants reading that page and nothing else. A secret that grants acting (guest token, stage key) is a separate, longer value.
 - **Side effects.** A mutation schedules mail and model calls with `ctx.scheduler.runAfter(0, …)`, so a provider outage never rolls back the row.
-- **Model calls** run in Convex actions through `packages/ai`: a mutation claims the work, the action calls the model, one mutation lands the result or the failure.
+- **Model calls** run in Convex actions through `packages/ai`: a mutation claims the work, the action calls the model, one mutation lands the result or the failure. A harness holds what is fixed about a call; `generate` is the only place that sends one, and records each request through the caller's `GenerationStore`. Tests mock `@looney/ai` itself.
 - **Mail** goes through `sendMail` in `mail/send.ts`, which never sends to a test identity.
 - **Tests.** Rules are tested in `domain`. Every refusal and every invariant of a model has a `convex-test` test beside it, built on `convex/lib/test.setup.ts`.
 
@@ -87,6 +87,7 @@ Each app's root is the FSD `app` layer and its routes are the `pages` layer. A r
 - `packages/ui/src/components` holds shadcn components restyled to the design system, ours to edit. Add one with `pnpm dlx shadcn@latest add <name>` in `packages/ui`, then restyle it like its neighbours. Product components go in `fsd`.
 - Folders and non-component files are kebab-case, component files PascalCase. Name a file by what it does; no `use` prefix.
 - No `useCallback` or `useMemo`: the React compiler does that.
+- A list with a detail beside it is a `ListDetail`, rendered by the route's layout, so that the list keeps its search and place.
 - State that must survive a reload lives in Convex or the URL.
 
 ### Cloud routes

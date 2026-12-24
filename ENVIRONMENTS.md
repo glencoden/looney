@@ -13,7 +13,7 @@
 A fresh clone needs two env files, neither committed:
 
 - `packages/api/.env.local` is written by `convex dev` on first run and names the deployment.
-- `apps/<app>/.env.local` holds `NEXT_PUBLIC_CONVEX_URL` and `NEXT_PUBLIC_CONVEX_SITE_URL`, copied from the values `convex dev` printed.
+- `apps/<app>/.env.local` holds `NEXT_PUBLIC_CONVEX_URL` and `NEXT_PUBLIC_CONVEX_SITE_URL`, copied from the values `convex dev` printed. For `cloud` it also holds `NEXT_PUBLIC_WEBSITE_URL`, the origin of the website, `http://localhost:3002` locally.
 
 ## Convex deployment variables
 
@@ -48,6 +48,17 @@ An organization's slot definitions, where it has none yet:
 pnpm --filter @looney/api exec convex run organization/slotDefinition:seed \
   '{"organizationSlug":"looneytunez","names":["Drums","Guitar","Bass","Host"]}'
 ```
+
+## Data of the old product
+
+`scripts/migrate-from-postgres.mjs` copies it into an organization, from the Postgres named by `DATABASE_URL`, which it only reads. The production address is a variable of the Vercel project `looney-cloud`, so run it from a folder outside the repo:
+
+```sh
+vercel env run -e production -p looney-cloud --scope glencoden-bbd81bf7 -- \
+  node <repo>/scripts/migrate-from-postgres.mjs looneytunez
+```
+
+Running it again overwrites changes made here to the rows it copied. `--prod` targets the production deployment.
 
 ## Test identities
 

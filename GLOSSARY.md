@@ -23,6 +23,10 @@ _Avoid_: host, permission role.
 
 **Lyrics**: A song's text, split into lines, words and syllables. The syllable is the unit the stage screen highlights.
 
+**Syllable break**: The mark between two syllables of a word in lyrics. It is not a hyphen, which is part of the text and shown.
+
+**Syllable check**: Asking a model for the breaks of the words that have none. A person accepts what it proposes.
+
 **Favourite**: A mark the organization puts on a song to recommend it to guests. It is not a guest's personal choice.
 
 **Setlist**: An ordered selection of songs offered at an occasion.

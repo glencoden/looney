@@ -56,7 +56,7 @@ export function Hero({
                             alt=""
                             aria-hidden
                             sizes="(min-width: 1024px) 320px, 224px"
-                            className="motion-safe:animate-logo-glow absolute inset-0 size-full blur-[10px] brightness-0 invert motion-reduce:opacity-50"
+                            className="motion-safe:animate-logo-glow absolute inset-0 size-full scale-110 blur-[12px] brightness-0 invert motion-reduce:opacity-60"
                         />
                         <img
                             {...logo}

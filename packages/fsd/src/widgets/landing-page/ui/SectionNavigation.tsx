@@ -1,10 +1,13 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { SECTION_IDS, type LandingCopy, type SectionId } from '../model/content'
 
 const BUTTON =
-    'relative flex h-12 touch-manipulation items-center border-[3px] border-black bg-blue-800 px-2.5 text-xs font-semibold tracking-wide text-blue-300 uppercase shadow-brutal outline-none [--neon:var(--color-blue-400)] hover:text-white focus-visible:ring-2 focus-visible:ring-pink-600 focus-visible:ring-offset-2 focus-visible:ring-offset-black aria-[current]:animate-flicker aria-[current]:text-white pressed:translate-x-0.5 pressed:translate-y-0.5 pressed:bg-blue-700 pressed:shadow-brutal-sm min-[400px]:px-3.5 min-[400px]:text-sm lg:h-14 lg:border-4 lg:px-6 lg:text-xl motion-reduce:aria-[current]:animate-none'
+    'relative flex h-12 touch-manipulation items-center overflow-hidden border-[3px] border-black bg-blue-800 px-2.5 text-xs font-semibold tracking-wide text-blue-300 uppercase shadow-brutal outline-none hover:text-white focus-visible:ring-2 focus-visible:ring-pink-600 focus-visible:ring-offset-2 focus-visible:ring-offset-black aria-[current]:animate-flicker-primary aria-[current]:text-white pressed:translate-x-0.5 pressed:translate-y-0.5 pressed:bg-blue-700 pressed:shadow-brutal-sm min-[400px]:px-3.5 min-[400px]:text-sm lg:h-14 lg:border-4 lg:px-6 lg:text-xl'
+
+// The lit button glows in a brighter blue than its own, inside its frame.
+const NEON = { '--neon': 'var(--color-blue-500)' } as CSSProperties
 
 /** The section that lies across the middle of the screen, if it has a button. */
 function useActiveSection(): SectionId | null {
@@ -78,6 +81,7 @@ export function SectionNavigation({
                                 active === id ? 'location' : undefined
                             }
                             className={BUTTON}
+                            style={NEON}
                         >
                             {copy[id]}
                         </a>

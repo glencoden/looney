@@ -45,6 +45,24 @@ export async function getSong(
         : null
 }
 
+/** Also of an archived song, for the lips that point at it. */
+export async function getSongLabel(ctx: QueryCtx, songId: Id<'song'>) {
+    const song = await ctx.db.get(songId)
+
+    if (!song) {
+        throw new Error(
+            `Song ${songId} is gone, though songs are only archived`
+        )
+    }
+
+    return {
+        _id: song._id,
+        artist: song.artist,
+        title: song.title,
+        isFavorite: song.isFavorite,
+    }
+}
+
 export async function requireSong(
     ctx: QueryCtx,
     organizationId: Id<'organization'>,

@@ -1,7 +1,11 @@
-import { ORGANIZATION_NAME } from '@looney/domain/organization'
+import {
+    LEGACY_JOIN_SECRET,
+    ORGANIZATION_NAME,
+    parseLegacyJoinSecret,
+} from '@looney/domain/organization'
 import type { Id } from '../_generated/dataModel'
 import type { MutationCtx, QueryCtx } from '../_generated/server'
-import { boundTextOrRefuse } from '../lib/refuse'
+import { boundTextOrRefuse, refuse } from '../lib/refuse'
 
 export async function getOrganizationBySlug(ctx: QueryCtx, slug: string) {
     return ctx.db
@@ -50,5 +54,41 @@ export async function renameOrganization(
 ) {
     await ctx.db.patch(organizationId, {
         name: boundTextOrRefuse(name, ORGANIZATION_NAME),
+    })
+}
+
+/** Null for an empty secret too, which no organization has. */
+export async function getOrganizationByLegacyJoinSecret(
+    ctx: QueryCtx,
+    secret: string
+) {
+    return secret === ''
+        ? null
+        : ctx.db
+              .query('organization')
+              .withIndex('by_legacyJoinSecret', (q) =>
+                  q.eq('legacyJoinSecret', secret)
+              )
+              .unique()
+}
+
+/** Takes a whole old join link too. An empty text turns those links off. */
+export async function setLegacyJoinSecret(
+    ctx: MutationCtx,
+    organizationId: Id<'organization'>,
+    typed: string
+) {
+    const secret = boundTextOrRefuse(
+        parseLegacyJoinSecret(typed) ?? refuse('SECRET_INVALID'),
+        LEGACY_JOIN_SECRET
+    )
+    const holder = await getOrganizationByLegacyJoinSecret(ctx, secret)
+
+    if (holder && holder._id !== organizationId) {
+        refuse('SECRET_TAKEN')
+    }
+
+    await ctx.db.patch(organizationId, {
+        legacyJoinSecret: secret === '' ? undefined : secret,
     })
 }

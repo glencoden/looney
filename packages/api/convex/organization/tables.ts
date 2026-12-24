@@ -13,7 +13,11 @@ export const organizationTables = {
     organization: defineTable({
         name: v.string(),
         slug: v.string(),
-    }).index('by_slug', ['slug']),
+        /** Ends the join links printed for the old product. */
+        legacyJoinSecret: v.optional(v.string()),
+    })
+        .index('by_slug', ['slug'])
+        .index('by_legacyJoinSecret', ['legacyJoinSecret']),
 
     membership: defineTable({
         organizationId: v.id('organization'),

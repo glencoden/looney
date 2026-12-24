@@ -12,3 +12,4 @@ export {
 } from './membership-role'
 export { ORGANIZATION_NAME } from './organization-name'
 export { isSameSlotName, SLOT_DEFINITION_NAME } from './slot-definition'
+export { LEGACY_JOIN_SECRET, parseLegacyJoinSecret } from './legacy-join-secret'

@@ -10,6 +10,7 @@ import {
 import type { PaginationOptions } from 'convex/server'
 import type { Id } from '../_generated/dataModel'
 import type { MutationCtx, QueryCtx } from '../_generated/server'
+import { detachSessionsFromEvent } from '../karaoke/sessionModel'
 import { boundTextOrRefuse, calendarDayOrRefuse, refuse } from '../lib/refuse'
 import { deleteLineup, fillLineup } from './lineupSlotModel'
 import { deleteSchedule } from './scheduleItemModel'
@@ -185,5 +186,6 @@ export async function deleteEvent(
     await requireEvent(ctx, organizationId, eventId)
     await deleteSchedule(ctx, eventId)
     await deleteLineup(ctx, eventId)
+    await detachSessionsFromEvent(ctx, eventId)
     await ctx.db.delete(eventId)
 }

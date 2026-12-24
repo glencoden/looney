@@ -2,7 +2,8 @@ import { expect, test } from 'vitest'
 import { api } from '../_generated/api'
 import { createTest, expectRefusal, seedOrganization } from '../lib/test.setup'
 
-const { rename } = api.organization.organization
+const { getLegacyJoinSecret, rename, setLegacyJoinSecret } =
+    api.organization.organization
 
 test('an admin renames the organization within bounds', async () => {
     const t = createTest()
@@ -22,4 +23,38 @@ test('an admin renames the organization within bounds', async () => {
         name: 'Ada’s band',
         slug: 'band',
     })
+})
+
+test('an admin sets the legacy join secret, which one organization holds', async () => {
+    const t = createTest()
+    const { organizationId, admin, member } = await seedOrganization(t)
+    const other = await seedOrganization(t, 'other')
+    const set = (secret: string) =>
+        admin.as.mutation(setLegacyJoinSecret, { organizationId, secret })
+    const read = () => admin.as.query(getLegacyJoinSecret, { organizationId })
+
+    expect(await read()).toBe('')
+    await set(' abc ')
+    await set('abc')
+    expect(await read()).toBe('abc')
+
+    await expectRefusal(set('two words'), 'SECRET_INVALID')
+    await expectRefusal(set('x'.repeat(201)), 'TEXT_TOO_LONG')
+    await expectRefusal(
+        other.admin.as.mutation(setLegacyJoinSecret, {
+            organizationId: other.organizationId,
+            secret: 'abc',
+        }),
+        'SECRET_TAKEN'
+    )
+    await expectRefusal(
+        member.as.mutation(setLegacyJoinSecret, {
+            organizationId,
+            secret: 'mine',
+        }),
+        'ADMIN_ONLY'
+    )
+
+    await set('')
+    expect(await read()).toBe('')
 })

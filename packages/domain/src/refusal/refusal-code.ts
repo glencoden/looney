@@ -16,6 +16,14 @@ export const REFUSAL_CODES = [
     'DATE_INVALID',
     'WEB_ADDRESS_INVALID',
     'NOT_A_MEMBER',
+    'SECRET_INVALID',
+    'SECRET_TAKEN',
+    'SESSION_NOT_STARTED',
+    'SESSION_STARTED',
+    'SESSION_ENDED',
+    'QUEUE_CHANGED',
+    'LIP_LIMIT_REACHED',
+    'SONG_ALREADY_CHOSEN',
 ] as const
 
 export type RefusalCode = (typeof REFUSAL_CODES)[number]

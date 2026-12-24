@@ -7,6 +7,7 @@ import { v } from 'convex/values'
 import type { Id } from '../_generated/dataModel'
 import { mutation, query, type QueryCtx } from '../_generated/server'
 import { getCurrentUser } from '../identity/userModel'
+import { getGuestByToken } from '../karaoke/guestModel'
 import { getMembership } from '../organization/membershipModel'
 import { refuse } from './refuse'
 
@@ -39,6 +40,18 @@ async function requireAdmin(ctx: QueryCtx, organizationId: Id<'organization'>) {
     return member
 }
 
+/** An unknown token is answered like one whose session has been deleted. */
+async function requireGuest(ctx: QueryCtx, guestToken: string) {
+    const guest = await getGuestByToken(ctx, guestToken)
+    const session = guest && (await ctx.db.get(guest.sessionId))
+
+    if (!session) {
+        refuse('NOT_FOUND')
+    }
+
+    return { guest, session }
+}
+
 const signedIn = customCtx(async (ctx: QueryCtx) => ({
     user: await requireUser(ctx),
 }))
@@ -61,6 +74,14 @@ const asAdmin = {
     ) => ({ ctx: await requireAdmin(ctx, organizationId), args: {} }),
 }
 
+const asGuest = {
+    args: { guestToken: v.string() },
+    input: async (ctx: QueryCtx, { guestToken }: { guestToken: string }) => ({
+        ctx: await requireGuest(ctx, guestToken),
+        args: {},
+    }),
+}
+
 export const publicQuery = query
 export const publicMutation = mutation
 
@@ -72,3 +93,6 @@ export const memberMutation = customMutation(mutation, asMember)
 
 export const adminQuery = customQuery(query, asAdmin)
 export const adminMutation = customMutation(mutation, asAdmin)
+
+export const guestQuery = customQuery(query, asGuest)
+export const guestMutation = customMutation(mutation, asGuest)

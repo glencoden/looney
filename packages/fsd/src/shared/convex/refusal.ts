@@ -22,6 +22,14 @@ const REFUSAL_COPY: Record<RefusalCode, string> = {
     DATE_INVALID: 'This is not a date.',
     WEB_ADDRESS_INVALID: 'This is not a web address.',
     NOT_A_MEMBER: 'This person is not a member.',
+    SECRET_INVALID: 'This is not an old join link.',
+    SECRET_TAKEN: 'This link belongs to another organization.',
+    SESSION_NOT_STARTED: 'This session has not started yet.',
+    SESSION_STARTED: 'This session has already started.',
+    SESSION_ENDED: 'This session has ended.',
+    QUEUE_CHANGED: 'The queue has just changed. Look again.',
+    LIP_LIMIT_REACHED: 'There are already three songs in the queue.',
+    SONG_ALREADY_CHOSEN: 'This song is already in the queue.',
 }
 
 export function refusalMessage(error: unknown): string {

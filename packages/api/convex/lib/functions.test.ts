@@ -4,11 +4,14 @@ import type { Id } from '../_generated/dataModel'
 import {
     adminMutation,
     adminQuery,
+    guestMutation,
+    guestQuery,
     memberMutation,
     memberQuery,
     userMutation,
     userQuery,
 } from './functions'
+import { hashSecret } from './secret'
 import {
     createTest,
     expectRefusal,
@@ -21,7 +24,14 @@ const handler = async (ctx: {
     organization?: { slug: string }
 }) => [ctx.user.name, ctx.organization?.slug ?? null]
 
+const readGuest = async (ctx: {
+    guest: { feedback: string }
+    session: { title: string }
+}) => [ctx.guest.feedback, ctx.session.title]
+
 const probes = {
+    guestQuery: guestQuery({ args: {}, handler: readGuest }),
+    guestMutation: guestMutation({ args: {}, handler: readGuest }),
     userQuery: userQuery({ args: {}, handler }),
     userMutation: userMutation({ args: {}, handler }),
     memberQuery: memberQuery({ args: {}, handler }),
@@ -30,7 +40,7 @@ const probes = {
     adminMutation: adminMutation({ args: {}, handler }),
 }
 
-type Args = { organizationId?: Id<'organization'> }
+type Args = { organizationId?: Id<'organization'>; guestToken?: string }
 type Caller = Pick<ReturnType<typeof createTest>, 'query' | 'mutation'>
 
 function call(caller: Caller, builder: keyof typeof probes, args: Args) {
@@ -43,6 +53,56 @@ function call(caller: Caller, builder: keyof typeof probes, args: Args) {
 
 const createProbeTest = () =>
     createTest({ '../lib/probes.ts': async () => probes })
+
+describe.each(['guestQuery', 'guestMutation'] as const)('%s', (builder) => {
+    async function seedGuest() {
+        const t = createProbeTest()
+        const { organizationId } = await seedOrganization(t)
+        const sessionId = await t.run(async (ctx) => {
+            const id = await ctx.db.insert('session', {
+                organizationId,
+                title: 'Karaoke',
+                joinCode: 'code',
+                startsAt: 0,
+                hideFavorites: false,
+            })
+
+            await ctx.db.insert('guest', {
+                organizationId,
+                sessionId: id,
+                tokenHash: await hashSecret('token'),
+                feedback: 'Wow',
+            })
+
+            return id
+        })
+
+        return { t, sessionId }
+    }
+
+    test('hands over the guest and their session', async () => {
+        const { t } = await seedGuest()
+
+        expect(await call(t, builder, { guestToken: 'token' })).toEqual([
+            'Wow',
+            'Karaoke',
+        ])
+    })
+
+    test('refuses an unknown token, and any once the session is gone', async () => {
+        const { t, sessionId } = await seedGuest()
+
+        await expectRefusal(
+            call(t, builder, { guestToken: 'other' }),
+            'NOT_FOUND'
+        )
+        await t.run((ctx) => ctx.db.delete(sessionId))
+        await expectRefusal(
+            call(t, builder, { guestToken: 'token' }),
+            'NOT_FOUND'
+        )
+    })
+})
 
 describe.each(['userQuery', 'userMutation'] as const)('%s', (builder) => {
     test('refuses a caller without a session', async () => {

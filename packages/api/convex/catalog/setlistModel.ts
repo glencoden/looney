@@ -33,6 +33,11 @@ export async function requireSetlist(
         : refuse('NOT_FOUND')
 }
 
+/** Also of an archived one, for what still points at it. */
+export async function getSetlistTitle(ctx: QueryCtx, setlistId: Id<'setlist'>) {
+    return (await ctx.db.get(setlistId))?.title ?? null
+}
+
 async function listEntries(ctx: QueryCtx, setlistId: Id<'setlist'>) {
     return ctx.db
         .query('setlist_song')
@@ -48,6 +53,43 @@ export async function listSetlistSongIds(
     setlistId: Id<'setlist'>
 ) {
     return (await listEntries(ctx, setlistId)).map(({ songId }) => songId)
+}
+
+export async function isSongInSetlist(
+    ctx: QueryCtx,
+    setlistId: Id<'setlist'>,
+    songId: Id<'song'>
+) {
+    const entries = await ctx.db
+        .query('setlist_song')
+        .withIndex('by_songId', (q) => q.eq('songId', songId))
+        .collect()
+
+    return entries.some((entry) => entry.setlistId === setlistId)
+}
+
+/** The setlist's songs in its order, whether or not it is archived. */
+export async function listSetlistSongs(
+    ctx: QueryCtx,
+    organizationId: Id<'organization'>,
+    setlistId: Id<'setlist'>
+) {
+    const songIds = await listSetlistSongIds(ctx, setlistId)
+    const songs = await Promise.all(
+        songIds.map((songId) => getSong(ctx, organizationId, songId))
+    )
+
+    return songs.flatMap((song) =>
+        song
+            ? {
+                  _id: song._id,
+                  artist: song.artist,
+                  title: song.title,
+                  genre: song.genre,
+                  isFavorite: song.isFavorite,
+              }
+            : []
+    )
 }
 
 /** What anyone holding the link may see. Null unless the setlist is public. */
@@ -68,24 +110,17 @@ export async function getPublicSetlist(ctx: QueryCtx, publicId: string) {
         return null
     }
 
-    const songIds = await listSetlistSongIds(ctx, _id)
-    const songs = await Promise.all(
-        songIds.map((songId) => getSong(ctx, organizationId, songId))
-    )
+    const songs = await listSetlistSongs(ctx, organizationId, _id)
 
     return {
         title,
         band,
-        songs: songs.flatMap((song) =>
-            song
-                ? {
-                      artist: song.artist,
-                      title: song.title,
-                      genre: song.genre,
-                      isFavorite: song.isFavorite,
-                  }
-                : []
-        ),
+        songs: songs.map(({ artist, title, genre, isFavorite }) => ({
+            artist,
+            title,
+            genre,
+            isFavorite,
+        })),
     }
 }
 

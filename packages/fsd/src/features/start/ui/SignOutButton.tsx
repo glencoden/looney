@@ -2,6 +2,7 @@
 
 import { Button } from '@looney/ui/components/button'
 import { FieldError } from '@looney/ui/components/field'
+import { busy } from '@looney/ui/lib/busy'
 import { useState, type ComponentProps, type ReactNode } from 'react'
 import { signOutTo } from '../../../shared/auth'
 
@@ -13,7 +14,6 @@ export function SignOutButton({
     children: ReactNode
 }) {
     const [state, setState] = useState<'idle' | 'pending' | 'failed'>('idle')
-    const isPending = state === 'pending'
 
     async function signOut() {
         setState('pending')
@@ -27,10 +27,8 @@ export function SignOutButton({
         <>
             <Button
                 variant={variant}
-                disabled={isPending}
-                aria-busy={isPending}
-                className="aria-busy:animate-pulse"
                 onClick={signOut}
+                {...busy(state === 'pending')}
             >
                 {children}
             </Button>

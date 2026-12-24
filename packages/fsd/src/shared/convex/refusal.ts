@@ -31,6 +31,11 @@ const REFUSAL_COPY: Record<RefusalCode, string> = {
     LIP_LIMIT_REACHED: 'There are already three songs in the queue.',
     SONG_ALREADY_CHOSEN: 'This song is already in the queue.',
     STAGE_KEY_UNKNOWN: 'This is not a valid stage key.',
+    LOGO_TOO_LARGE: 'This file is too large. A logo can have 500 kB.',
+    LOGO_NOT_AN_IMAGE: 'A logo is a PNG, JPEG, WebP or SVG file.',
+    LOGO_UNSAFE:
+        'This SVG contains scripts or links. Export it as a plain SVG or a PNG.',
+    SENT_TOO_FAST: 'That was fast. Send it once more.',
 }
 
 export function refusalMessage(error: unknown): string {

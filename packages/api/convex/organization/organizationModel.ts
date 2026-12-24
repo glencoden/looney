@@ -92,3 +92,12 @@ export async function setLegacyJoinSecret(
         legacyJoinSecret: secret === '' ? undefined : secret,
     })
 }
+
+/** `undefined` leaves the website without songs. */
+export async function setWebsiteSetlist(
+    ctx: MutationCtx,
+    organizationId: Id<'organization'>,
+    setlistId: Id<'setlist'> | undefined
+) {
+    await ctx.db.patch(organizationId, { websiteSetlistId: setlistId })
+}

@@ -4,7 +4,11 @@ import type { Id } from '../_generated/dataModel'
 import type { MutationCtx, QueryCtx } from '../_generated/server'
 import { boundTextOrRefuse, refuse } from '../lib/refuse'
 import { mintPublicId } from '../lib/secret'
-import { getOrganizationName } from '../organization/organizationModel'
+import {
+    getOrganizationBySlug,
+    getOrganizationName,
+    setWebsiteSetlist,
+} from '../organization/organizationModel'
 import { getSong, requireSong } from './songModel'
 
 /** Without the archived ones, oldest first. */
@@ -195,6 +199,44 @@ export async function archiveSetlist(
 ) {
     await requireSetlist(ctx, organizationId, setlistId)
     await ctx.db.patch(setlistId, { archivedAt: Date.now() })
+    await setSetlistOnWebsite(ctx, organizationId, setlistId, false)
+}
+
+/** The website lists one setlist: putting one on takes the other off. */
+export async function setSetlistOnWebsite(
+    ctx: MutationCtx,
+    organizationId: Id<'organization'>,
+    setlistId: Id<'setlist'>,
+    isOnWebsite: boolean
+) {
+    const organization = await ctx.db.get(organizationId)
+
+    if (isOnWebsite) {
+        await requireSetlist(ctx, organizationId, setlistId)
+        await setWebsiteSetlist(ctx, organizationId, setlistId)
+    } else if (organization?.websiteSetlistId === setlistId) {
+        await setWebsiteSetlist(ctx, organizationId, undefined)
+    }
+}
+
+/** The songs the organization shows on its website, in the setlist's order. */
+export async function listWebsiteSongs(
+    ctx: QueryCtx,
+    organizationSlug: string
+) {
+    const organization = await getOrganizationBySlug(ctx, organizationSlug)
+
+    if (!organization?.websiteSetlistId) {
+        return []
+    }
+
+    const songs = await listSetlistSongs(
+        ctx,
+        organization._id,
+        organization.websiteSetlistId
+    )
+
+    return songs.map(({ artist, title, genre }) => ({ artist, title, genre }))
 }
 
 /** Adds at the end. Adding a song that is there, or removing one that is not, does nothing. */

@@ -1,11 +1,19 @@
 import {
+    customAction,
     customCtx,
     customMutation,
     customQuery,
 } from 'convex-helpers/server/customFunctions'
 import { v } from 'convex/values'
+import { internal } from '../_generated/api'
 import type { Id } from '../_generated/dataModel'
-import { mutation, query, type QueryCtx } from '../_generated/server'
+import {
+    action,
+    mutation,
+    query,
+    type ActionCtx,
+    type QueryCtx,
+} from '../_generated/server'
 import { getCurrentUser } from '../identity/userModel'
 import { getGuestByToken } from '../karaoke/guestModel'
 import { getMembership } from '../organization/membershipModel'
@@ -31,7 +39,10 @@ async function requireMember(
     return { user, membership, organization }
 }
 
-async function requireAdmin(ctx: QueryCtx, organizationId: Id<'organization'>) {
+export async function requireAdmin(
+    ctx: QueryCtx,
+    organizationId: Id<'organization'>
+) {
     const member = await requireMember(ctx, organizationId)
 
     if (member.membership.role !== 'admin') {
@@ -114,6 +125,24 @@ export const memberMutation = customMutation(mutation, asMember)
 
 export const adminQuery = customQuery(query, asAdmin)
 export const adminMutation = customMutation(mutation, asAdmin)
+
+/**
+ * An action reads no table, so a query answers whether its caller is an admin.
+ * The handler gets `ctx.organizationId` and must write through mutations.
+ */
+export const adminAction = customAction(action, {
+    args: organizationArgs,
+    input: async (
+        ctx: ActionCtx,
+        { organizationId }: { organizationId: Id<'organization'> }
+    ) => {
+        await ctx.runQuery(internal.organization.membership.requireAdminRole, {
+            organizationId,
+        })
+
+        return { ctx: { organizationId }, args: {} }
+    },
+})
 
 export const guestQuery = customQuery(query, asGuest)
 export const guestMutation = customMutation(mutation, asGuest)

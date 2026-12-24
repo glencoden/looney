@@ -8,7 +8,15 @@ import { mailHtml } from './html'
 /** Mail to a test identity is kept to be read back, and never leaves. */
 export async function sendMail(
     ctx: ActionCtx,
-    message: { to: string; subject: string; text: string }
+    {
+        replyTo,
+        ...message
+    }: {
+        to: string
+        subject: string
+        text: string
+        replyTo?: string
+    }
 ) {
     if (isTestIdentityEmail(normalizeEmail(message.to))) {
         if (process.env.E2E_SECRET) {
@@ -25,6 +33,7 @@ export async function sendMail(
     const { error } = await resend.emails.send({
         from: requireEnv('RESEND_FROM'),
         ...message,
+        replyTo,
         html: mailHtml(message.text),
     })
 

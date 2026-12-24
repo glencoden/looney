@@ -1,7 +1,12 @@
 import { v } from 'convex/values'
-import { internalMutation } from '../_generated/server'
+import { internalMutation, internalQuery } from '../_generated/server'
 import { ensureUser } from '../identity/userModel'
-import { adminMutation, memberMutation, memberQuery } from '../lib/functions'
+import {
+    adminMutation,
+    memberMutation,
+    memberQuery,
+    requireAdmin,
+} from '../lib/functions'
 import {
     changeMembershipRole,
     endMembership,
@@ -62,5 +67,15 @@ export const leave = memberMutation({
     args: {},
     handler: async (ctx) => {
         await endMembership(ctx, ctx.organization._id, ctx.user._id)
+    },
+})
+
+/** Refuses anyone but an admin of the organization. For `adminAction`. */
+export const requireAdminRole = internalQuery({
+    args: { organizationId: v.id('organization') },
+    handler: async (ctx, { organizationId }): Promise<null> => {
+        await requireAdmin(ctx, organizationId)
+
+        return null
     },
 })

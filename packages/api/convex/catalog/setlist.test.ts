@@ -18,6 +18,8 @@ const {
     setSong,
     moveSong,
     readPublic,
+    readWebsite,
+    setOnWebsite,
 } = api.catalog.setlist
 
 /** A setlist holding the songs A, B and C. */
@@ -261,3 +263,76 @@ test('a setlist that is not public, no longer public or archived has no public p
     expect(await open()).toBeNull()
     expect(await t.query(readPublic, { publicId: 'unknown' })).toBeNull()
 })
+
+test('the website lists the songs of one setlist, which an admin chooses', async () => {
+    const { t, organizationId, admin, member, setlistId, read } =
+        await seedSetlistWithTest()
+    const other = await admin.as.mutation(create, {
+        organizationId,
+        title: 'Winter',
+    })
+    const website = () => t.query(readWebsite, { organizationSlug: 'band' })
+    const put = (id: Id<'setlist'>, isOnWebsite: boolean) =>
+        admin.as.mutation(setOnWebsite, {
+            organizationId,
+            setlistId: id,
+            isOnWebsite,
+        })
+    const onWebsite = async () =>
+        (await read()).filter((setlist) => setlist.isOnWebsite)
+
+    expect(await website()).toEqual([])
+    expect(await t.query(readWebsite, { organizationSlug: 'nobody' })).toEqual(
+        []
+    )
+
+    await put(setlistId, true)
+    expect(await website()).toEqual(
+        ['A', 'B', 'C'].map((title) => ({
+            artist: 'Band',
+            title,
+            genre: 'Rock',
+        }))
+    )
+
+    await put(other, true)
+    expect(await onWebsite()).toMatchObject([{ _id: other }])
+    expect(await website()).toEqual([])
+
+    await put(setlistId, false)
+    expect(await onWebsite()).toMatchObject([{ _id: other }])
+
+    await expectRefusal(
+        member.as.mutation(setOnWebsite, {
+            organizationId,
+            setlistId,
+            isOnWebsite: true,
+        }),
+        'ADMIN_ONLY'
+    )
+
+    await put(setlistId, true)
+    await admin.as.mutation(archive, { organizationId, setlistId })
+    expect(await website()).toEqual([])
+    await expectRefusal(put(setlistId, true), 'NOT_FOUND')
+})
+
+test('a setlist of another organization cannot go on the website', async () => {
+    const { t, organizationId, admin } = await seedSetlistWithTest()
+    const theirs = await seedSetlist(t, 'other')
+
+    await expectRefusal(
+        admin.as.mutation(setOnWebsite, {
+            organizationId,
+            setlistId: theirs.setlistId,
+            isOnWebsite: true,
+        }),
+        'NOT_FOUND'
+    )
+})
+
+async function seedSetlistWithTest() {
+    const t = createTest()
+
+    return { t, ...(await seedSetlist(t)) }
+}

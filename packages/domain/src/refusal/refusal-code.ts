@@ -25,6 +25,10 @@ export const REFUSAL_CODES = [
     'LIP_LIMIT_REACHED',
     'SONG_ALREADY_CHOSEN',
     'STAGE_KEY_UNKNOWN',
+    'LOGO_TOO_LARGE',
+    'LOGO_NOT_AN_IMAGE',
+    'LOGO_UNSAFE',
+    'SENT_TOO_FAST',
 ] as const
 
 export type RefusalCode = (typeof REFUSAL_CODES)[number]

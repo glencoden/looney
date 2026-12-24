@@ -6,8 +6,10 @@ import {
     getPublicSetlist,
     listSetlists,
     listSetlistSongIds,
+    listWebsiteSongs,
     moveSongInSetlist,
     renameSetlist,
+    setSetlistOnWebsite,
     setSetlistPublic,
     setSongInSetlist,
 } from './setlistModel'
@@ -26,6 +28,7 @@ export const list = memberQuery({
                     title,
                     publicId,
                     isPublic,
+                    isOnWebsite: _id === ctx.organization.websiteSetlistId,
                     songIds: await listSetlistSongIds(ctx, _id),
                 }))
         )
@@ -54,6 +57,25 @@ export const setPublic = adminMutation({
     args: { setlistId: v.id('setlist'), isPublic: v.boolean() },
     handler: async (ctx, { setlistId, isPublic }) => {
         await setSetlistPublic(ctx, ctx.organization._id, setlistId, isPublic)
+    },
+})
+
+/** Empty where the organization has put no setlist on its website. */
+export const readWebsite = publicQuery({
+    args: { organizationSlug: v.string() },
+    handler: async (ctx, { organizationSlug }) =>
+        listWebsiteSongs(ctx, organizationSlug),
+})
+
+export const setOnWebsite = adminMutation({
+    args: { setlistId: v.id('setlist'), isOnWebsite: v.boolean() },
+    handler: async (ctx, { setlistId, isOnWebsite }) => {
+        await setSetlistOnWebsite(
+            ctx,
+            ctx.organization._id,
+            setlistId,
+            isOnWebsite
+        )
     },
 })
 

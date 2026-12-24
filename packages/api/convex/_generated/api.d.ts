@@ -66,6 +66,12 @@ import type * as organization_organizationModel from "../organization/organizati
 import type * as organization_slotDefinition from "../organization/slotDefinition.js";
 import type * as organization_slotDefinitionModel from "../organization/slotDefinitionModel.js";
 import type * as organization_tables from "../organization/tables.js";
+import type * as site_contactMessage from "../site/contactMessage.js";
+import type * as site_contactMessageModel from "../site/contactMessageModel.js";
+import type * as site_logo from "../site/logo.js";
+import type * as site_reference from "../site/reference.js";
+import type * as site_referenceModel from "../site/referenceModel.js";
+import type * as site_tables from "../site/tables.js";
 import type * as stage_diagnostic from "../stage/diagnostic.js";
 import type * as stage_diagnosticModel from "../stage/diagnosticModel.js";
 import type * as stage_screen from "../stage/screen.js";
@@ -138,6 +144,12 @@ declare const fullApi: ApiFromModules<{
   "organization/slotDefinition": typeof organization_slotDefinition;
   "organization/slotDefinitionModel": typeof organization_slotDefinitionModel;
   "organization/tables": typeof organization_tables;
+  "site/contactMessage": typeof site_contactMessage;
+  "site/contactMessageModel": typeof site_contactMessageModel;
+  "site/logo": typeof site_logo;
+  "site/reference": typeof site_reference;
+  "site/referenceModel": typeof site_referenceModel;
+  "site/tables": typeof site_tables;
   "stage/diagnostic": typeof stage_diagnostic;
   "stage/diagnosticModel": typeof stage_diagnosticModel;
   "stage/screen": typeof stage_screen;

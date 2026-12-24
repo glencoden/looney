@@ -15,6 +15,8 @@ export const organizationTables = {
         slug: v.string(),
         /** Ends the join links printed for the old product. */
         legacyJoinSecret: v.optional(v.string()),
+        /** The setlist whose songs the website lists. */
+        websiteSetlistId: v.optional(v.id('setlist')),
     })
         .index('by_slug', ['slug'])
         .index('by_legacyJoinSecret', ['legacyJoinSecret']),

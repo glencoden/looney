@@ -125,4 +125,29 @@ pnpm --filter @looney/api exec convex run identity/testIdentity:purge '{"email":
 
 ## Production
 
-There is no production deployment yet. The apps the remake replaces keep serving the live domains until cutover.
+The Convex production deployment is `clean-whale-926`. `convex run`, `convex env` and `convex data` reach it with `--prod`. It has every variable above but `E2E_SECRET`, so the test identity routes answer 404 there.
+
+| App     | Vercel project          | Address                                  |
+| ------- | ----------------------- | ---------------------------------------- |
+| cloud   | `looney-remake-cloud`   | https://looney-remake-cloud.vercel.app   |
+| sing    | `looney-remake-sing`    | https://looney-remake-sing.vercel.app    |
+| website | `looney-remake-website` | https://looney-remake-website.vercel.app |
+
+The projects belong to the Vercel team `glencoden` (`glencoden-bbd81bf7`), each with `apps/<app>` as its root directory, and hold the same variables as the `.env.local` files above, for the production environment only. They are built into the apps, so a change takes a new deployment. The addresses of the apps name each other: when one moves, change it in the variables of the other projects, in `SITE_URL` on Convex for cloud, and in the stage app for sing.
+
+These are staging until cutover: the Vercel projects without `remake` in their name keep serving the live domains.
+
+A push to `main` runs `.github/workflows/deploy.yml`, which deploys Convex and then the three apps. The repository secrets `CONVEX_DEPLOY_KEY` and `VERCEL_TOKEN` let it. By hand, from a clean clone, since the CLI uploads the folder as it is:
+
+```sh
+pnpm --filter @looney/api exec convex deploy
+vercel deploy --prod --project looney-remake-<app> --scope glencoden-bbd81bf7
+```
+
+The stage app is packaged for production with its two variables in front of the command, which win over `apps/tool/.env.local`:
+
+```sh
+MAIN_VITE_CONVEX_URL=https://clean-whale-926.convex.cloud \
+MAIN_VITE_SING_URL=https://looney-remake-sing.vercel.app \
+  pnpm --filter @looney/tool run package
+```

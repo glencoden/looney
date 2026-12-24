@@ -19,6 +19,9 @@ const REFUSAL_COPY: Record<RefusalCode, string> = {
     INVITATION_EXPIRED: 'This invitation has expired.',
     INVITATION_WRONG_ADDRESS: 'This invitation is for another address.',
     SYLLABLE_CHECK_FAILED: 'No syllables were found this time. Try again.',
+    DATE_INVALID: 'This is not a date.',
+    WEB_ADDRESS_INVALID: 'This is not a web address.',
+    NOT_A_MEMBER: 'This person is not a member.',
 }
 
 export function refusalMessage(error: unknown): string {

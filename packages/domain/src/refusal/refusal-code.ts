@@ -24,6 +24,7 @@ export const REFUSAL_CODES = [
     'QUEUE_CHANGED',
     'LIP_LIMIT_REACHED',
     'SONG_ALREADY_CHOSEN',
+    'STAGE_KEY_UNKNOWN',
 ] as const
 
 export type RefusalCode = (typeof REFUSAL_CODES)[number]

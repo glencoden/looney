@@ -316,6 +316,67 @@ importers:
         specifier: 'catalog:'
         version: 5.9.3
 
+  apps/sing:
+    dependencies:
+      '@looney/api':
+        specifier: workspace:*
+        version: link:../../packages/api
+      '@looney/fsd':
+        specifier: workspace:*
+        version: link:../../packages/fsd
+      '@looney/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      convex:
+        specifier: 'catalog:'
+        version: 1.52.0(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@babel/core':
+        specifier: ^8.1.7
+        version: 8.1.9
+      '@looney/eslint-config':
+        specifier: workspace:*
+        version: link:../../packages/eslint-config
+      '@looney/typescript-config':
+        specifier: workspace:*
+        version: link:../../packages/typescript-config
+      '@rolldown/plugin-babel':
+        specifier: ^0.3.2
+        version: 0.3.2(@babel/core@8.1.9)(@babel/runtime@8.1.8)(rolldown@1.5.1)(vite@8.4.5(@types/node@24.19.5)(esbuild@0.27.0)(jiti@2.7.0))
+      '@tailwindcss/postcss':
+        specifier: 'catalog:'
+        version: 4.3.5
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.5
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+      '@vitejs/plugin-react':
+        specifier: ^6.4.0
+        version: 6.4.0(@rolldown/plugin-babel@0.3.2(@babel/core@8.1.9)(@babel/runtime@8.1.8)(rolldown@1.5.1)(vite@8.4.5(@types/node@24.19.5)(esbuild@0.27.0)(jiti@2.7.0)))(babel-plugin-react-compiler@1.0.0)(vite@8.4.5(@types/node@24.19.5)(esbuild@0.27.0)(jiti@2.7.0))
+      babel-plugin-react-compiler:
+        specifier: 'catalog:'
+        version: 1.0.0
+      eslint:
+        specifier: 'catalog:'
+        version: 10.17.0(jiti@2.7.0)
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.3
+      vite:
+        specifier: 'catalog:'
+        version: 8.4.5(@types/node@24.19.5)(esbuild@0.27.0)(jiti@2.7.0)
+
   apps/website:
     dependencies:
       '@looney/api':
@@ -2001,6 +2062,23 @@ packages:
     cpu: [x64]
     os: [win32]
 
+  '@rolldown/plugin-babel@0.3.2':
+    resolution: {integrity: sha512-nIv2+a7docQQnftHn6WD5cYXQrYBt7ZrbBXq46eGwX4xndGMgvQ00Keb9DUo/g9dUZjZIpkgsi578XdkqJd9gg==}
+    engines: {node: '>=22.12.0 || ^24.0.0'}
+    peerDependencies:
+      '@babel/core': ^7.29.0 || ^8.0.0-rc.1
+      '@babel/plugin-transform-runtime': ^7.29.0 || ^8.0.0-rc.1
+      '@babel/runtime': ^7.27.0 || ^8.0.0-rc.1
+      rolldown: ^1.0.0-rc.5
+      vite: ^8.0.0
+    peerDependenciesMeta:
+      '@babel/plugin-transform-runtime':
+        optional: true
+      '@babel/runtime':
+        optional: true
+      vite:
+        optional: true
+
   '@rolldown/pluginutils@1.1.2':
     resolution: {integrity: sha512-9r1cDtD0TxNBF9lVoW3Xj29xy+K+6581w4SN++wpqCDp+PG7i6hL1iU6H3pxy0ULkApALahn4s8uvN/AsKAIWA==}
 
@@ -2205,6 +2283,22 @@ packages:
     resolution: {integrity: sha512-hB5/ECra9GkJ4hVlw4aAglLe5B6HTMBcRAJqGUmWD3SoEuSksrKwjajAmnWguNPxMMioMuXN2H6rFlahV4AcaQ==}
     engines: {node: '>= 22'}
 
+  '@vitejs/plugin-react@6.4.0':
+    resolution: {integrity: sha512-U2On1kEbvl6L9okr8m5FMTwYmw/FWRStnoiDDJ0LrQFX7MlwliwaauD8xlBwCRGc+GcqqNdymcKd0fdDpAnbfw==}
+    engines: {node: ^20.19.0 || >=22.12.0}
+    peerDependencies:
+      '@rolldown/plugin-babel': ^0.1.7 || ^0.2.0 || ^0.3.0
+      babel-plugin-react-compiler: ^1.0.0
+      oxc-transform-react: '>=0.152.0 <0.165.0'
+      vite: ^8.0.0
+    peerDependenciesMeta:
+      '@rolldown/plugin-babel':
+        optional: true
+      babel-plugin-react-compiler:
+        optional: true
+      oxc-transform-react:
+        optional: true
+
   '@vitest/mocker@5.1.2':
     resolution: {integrity: sha512-UGc97wUIy0Ji2+9GxzHEJiOhiwkaukgE7VYcUNnjpX3sWnwQ8XogmNXX4WyOukxYgKb8Nh2XFa7KId0ZjpmVhQ==}
     peerDependencies:
@@ -2270,6 +2364,10 @@ packages:
 
   argparse@3.0.5:
     resolution: {integrity: sha512-U1dXhyJkpza1NJXMyVfCTWtELao3TFxb8BW060AdsHFNCOtfRxPCCB9vQTthvAJJv7WdSX1wFBc6r4/y/zeiyw==}
+
+  artichokie@0.4.6:
+    resolution: {integrity: sha512-1vpYKZI45wWwiw+lMx39oQCURKMdaOsPlM93s2hHDZFiIpa7b+64bUhxtZ4DNm3n+a2dL8kUou76rlC3s7/Yqw==}
+    engines: {node: ^18.0.0 || >=20.0.0}
 
   assertion-error@2.0.1:
     resolution: {integrity: sha512-Izi8RQcffqCeNVgFigKli1ssklIbpHnCYc6AknXGYoB6grJqyeby7jv12JUQgmTAnIDnbck1uxksT4dzN3PWBA==}
@@ -5259,6 +5357,16 @@ snapshots:
   '@rolldown/binding-win32-x64-msvc@1.5.1':
     optional: true
 
+  '@rolldown/plugin-babel@0.3.2(@babel/core@8.1.9)(@babel/runtime@8.1.8)(rolldown@1.5.1)(vite@8.4.5(@types/node@24.19.5)(esbuild@0.27.0)(jiti@2.7.0))':
+    dependencies:
+      '@babel/core': 8.1.9
+      artichokie: 0.4.6
+      picomatch: 4.0.7
+      rolldown: 1.5.1
+    optionalDependencies:
+      '@babel/runtime': 8.1.8
+      vite: 8.4.5(@types/node@24.19.5)(esbuild@0.27.0)(jiti@2.7.0)
+
   '@rolldown/pluginutils@1.1.2': {}
 
   '@sec-ant/readable-stream@0.4.1': {}
@@ -5445,6 +5553,14 @@ snapshots:
       '@vercel/cli-config': 0.6.1
       '@vercel/cli-exec': 2.0.2
 
+  '@vitejs/plugin-react@6.4.0(@rolldown/plugin-babel@0.3.2(@babel/core@8.1.9)(@babel/runtime@8.1.8)(rolldown@1.5.1)(vite@8.4.5(@types/node@24.19.5)(esbuild@0.27.0)(jiti@2.7.0)))(babel-plugin-react-compiler@1.0.0)(vite@8.4.5(@types/node@24.19.5)(esbuild@0.27.0)(jiti@2.7.0))':
+    dependencies:
+      '@rolldown/pluginutils': 1.1.2
+      vite: 8.4.5(@types/node@24.19.5)(esbuild@0.27.0)(jiti@2.7.0)
+    optionalDependencies:
+      '@rolldown/plugin-babel': 0.3.2(@babel/core@8.1.9)(@babel/runtime@8.1.8)(rolldown@1.5.1)(vite@8.4.5(@types/node@24.19.5)(esbuild@0.27.0)(jiti@2.7.0))
+      babel-plugin-react-compiler: 1.0.0
+
   '@vitest/mocker@5.1.2(vite@8.4.5(@types/node@24.19.5)(esbuild@0.27.0)(jiti@2.7.0))':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
@@ -5500,6 +5616,8 @@ snapshots:
       color-convert: 2.0.1
 
   argparse@3.0.5: {}
+
+  artichokie@0.4.6: {}
 
   assertion-error@2.0.1: {}
 

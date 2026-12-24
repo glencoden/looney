@@ -1,0 +1,36 @@
+{
+  "name": "@looney/sing",
+  "version": "0.0.1",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "vite --port 3001 --strictPort",
+    "build": "vite build",
+    "start": "vite preview --port 3001 --strictPort",
+    "lint": "eslint --max-warnings 0",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@looney/api": "workspace:*",
+    "@looney/fsd": "workspace:*",
+    "@looney/ui": "workspace:*",
+    "convex": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "devDependencies": {
+    "@babel/core": "^8.1.7",
+    "@looney/eslint-config": "workspace:*",
+    "@looney/typescript-config": "workspace:*",
+    "@rolldown/plugin-babel": "^0.3.2",
+    "@tailwindcss/postcss": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "^6.4.0",
+    "babel-plugin-react-compiler": "catalog:",
+    "eslint": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:"
+  }
+}

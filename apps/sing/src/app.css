@@ -1,0 +1,59 @@
+@import "@looney/ui/theme.css";
+
+/* Only what this app renders, so that a phone downloads no class of the
+   other apps. A slice it starts to use is added here. */
+@source "../../../packages/fsd/src/features/sing";
+@source "../../../packages/fsd/src/entities/lip";
+@source "../../../packages/fsd/src/shared/ui/Highlight.tsx";
+@source "../../../packages/fsd/src/shared/ui/QrCode.tsx";
+
+@font-face {
+  font-family: "Poppins";
+  font-weight: 500;
+  font-display: swap;
+  src: url("./fonts/poppins-latin-500-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Poppins";
+  font-weight: 700;
+  font-display: swap;
+  src: url("./fonts/poppins-latin-700-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Pacifico";
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fonts/pacifico-latin-400-normal.woff2") format("woff2");
+}
+
+/* The stage of this app is pink. */
+:root {
+  --font-poppins: "Poppins";
+  --font-pacifico: "Pacifico";
+  --background: var(--color-pink-600);
+  --muted: var(--color-pink-700);
+  --muted-foreground: var(--color-pink-100);
+  --ring: var(--color-yellow-300);
+  --refusal: var(--color-yellow-200);
+}
+
+html {
+  font-weight: 500;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* The app fills the screen and scrolls inside itself, so the page never
+   moves under a finger. */
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body {
+  background: var(--color-pink-900);
+}

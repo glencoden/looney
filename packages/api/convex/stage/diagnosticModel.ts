@@ -21,6 +21,8 @@ const BATCHES_PER_STAGE_KEY: RateLimit = {
 /** Twelve hours of a batch every ten seconds. */
 const SESSION_BATCHES = 4320
 const SONG_LOG_LENGTH = 4_000_000
+/** Of what a tool says about itself and its run. */
+const RUN_FIELD_LENGTH = 200
 
 export type LogUpload = {
     runId: string
@@ -48,6 +50,10 @@ export async function storeLog(
 
     if (!first || !last) {
         throw new Error(`Not a stretch of a tool's log: ${log.length} long`)
+    }
+
+    if (Object.values(run).some((text) => text.length > RUN_FIELD_LENGTH)) {
+        throw new Error('A tool names itself and its run in fewer letters')
     }
 
     const stored = await ctx.db

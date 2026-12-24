@@ -11,6 +11,13 @@ export const GUEST_FEEDBACK: TextBound = {
 /** How many open lips a guest may have. */
 export const GUEST_LIP_LIMIT = 3
 
+/**
+ * Beyond any hall. They keep what a stranger with the join code can add to a
+ * session within what one query reads.
+ */
+export const SESSION_GUEST_LIMIT = 2000
+export const SESSION_LIP_LIMIT = 3000
+
 type LipOfSong<SongId> = { songId: SongId; status: LipStatus }
 
 /** Why a guest with these lips may not sign up for the song. Null if they may. */

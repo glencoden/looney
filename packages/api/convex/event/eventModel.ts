@@ -71,6 +71,9 @@ export async function paginatePastEvents(
         .paginate(paginationOpts)
 }
 
+/** A caller names `today`, so the days alone would not bound what is read. */
+const PUBLIC_EVENTS_READ = 200
+
 /** Oldest first, back to `PUBLIC_EVENT_DAYS` before today. */
 export async function listPublicEvents(
     ctx: QueryCtx,
@@ -86,9 +89,12 @@ export async function listPublicEvents(
                 .eq('isPublic', true)
                 .gte('date', from)
         )
-        .collect()
+        .order('desc')
+        .take(PUBLIC_EVENTS_READ)
 
-    return events.filter(({ cancelledAt }) => cancelledAt === undefined)
+    return events
+        .reverse()
+        .filter(({ cancelledAt }) => cancelledAt === undefined)
 }
 
 function webAddressOrRefuse(value: string, field: EventWebAddressField) {

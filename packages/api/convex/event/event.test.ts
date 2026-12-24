@@ -347,3 +347,35 @@ test('the public list holds public events of the last 180 days and later, and on
     ])
     expect(await read('unknown')).toEqual([])
 })
+
+test('a caller who names an early day reads no more than the latest public events', async () => {
+    const t = createTest()
+    const { organizationId, member, plan } = await seedBand(t)
+    const eventId = await plan('2020-01-01')
+
+    await member.as.mutation(update, {
+        organizationId,
+        eventId,
+        isPublic: true,
+    })
+    await t.run(async (ctx) => {
+        const { _id, _creationTime, ...event } = (await ctx.db.get(eventId))!
+
+        for (let day = 1; day <= 200; day += 1) {
+            await ctx.db.insert('event', {
+                ...event,
+                date: new Date(Date.UTC(2021, 0, day))
+                    .toISOString()
+                    .slice(0, 10),
+            })
+        }
+    })
+
+    const events = await t.query(listPublic, {
+        organizationSlug: 'band',
+        today: '2000-01-01',
+    })
+
+    expect(events).toHaveLength(200)
+    expect(events[0]!.date).toBe('2021-01-01')
+})

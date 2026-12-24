@@ -1,5 +1,5 @@
 import { MINUTE } from '@convex-dev/rate-limiter'
-import { GUEST_FEEDBACK } from '@looney/domain/karaoke'
+import { GUEST_FEEDBACK, SESSION_GUEST_LIMIT } from '@looney/domain/karaoke'
 import type { Id } from '../_generated/dataModel'
 import type { MutationCtx, QueryCtx } from '../_generated/server'
 import { limitPerKey, type RateLimit } from '../lib/rateLimit'
@@ -44,6 +44,11 @@ export async function joinSession(
     }
 
     refuseIfEnded(session)
+
+    if ((await listGuests(ctx, session._id)).length >= SESSION_GUEST_LIMIT) {
+        refuse('SESSION_FULL')
+    }
+
     await limitPerKey(ctx, GUESTS_PER_SESSION, session._id)
 
     const token = mintSecret()
@@ -58,33 +63,31 @@ export async function joinSession(
     return token
 }
 
+const FEEDBACK_PER_GUEST: RateLimit = {
+    name: 'feedbackPerGuest',
+    config: { kind: 'token bucket', rate: 20, period: 5 * MINUTE },
+}
+
 export async function setGuestFeedback(
     ctx: MutationCtx,
     guestId: Id<'guest'>,
     feedback: string
 ) {
+    await limitPerKey(ctx, FEEDBACK_PER_GUEST, guestId)
     await ctx.db.patch(guestId, {
         feedback: boundTextOrRefuse(feedback, GUEST_FEEDBACK),
     })
 }
 
-/** Beyond any hall, and what one query can read with all their feedback. */
-const LISTED_GUESTS = 2000
-
 export async function listGuests(ctx: QueryCtx, sessionId: Id<'session'>) {
     return ctx.db
         .query('guest')
         .withIndex('by_sessionId', (q) => q.eq('sessionId', sessionId))
-        .take(LISTED_GUESTS)
+        .take(SESSION_GUEST_LIMIT)
 }
 
 export async function deleteGuests(ctx: MutationCtx, sessionId: Id<'session'>) {
-    const guests = await ctx.db
-        .query('guest')
-        .withIndex('by_sessionId', (q) => q.eq('sessionId', sessionId))
-        .collect()
-
-    for (const { _id } of guests) {
+    for (const { _id } of await listGuests(ctx, sessionId)) {
         await ctx.db.delete(_id)
     }
 }

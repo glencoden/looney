@@ -1,5 +1,5 @@
 import { v } from 'convex/values'
-import type { Doc } from '../_generated/dataModel'
+import type { Doc, Id } from '../_generated/dataModel'
 import type { QueryCtx } from '../_generated/server'
 import { getSongLabel } from '../catalog/songModel'
 import { memberMutation, memberQuery } from '../lib/functions'
@@ -15,10 +15,28 @@ import {
 import { getSession, resetLyrics as resetLyricsOf } from './sessionModel'
 import { queuedLipStatus } from './tables'
 
-async function lipOnBoard(ctx: QueryCtx, lip: Doc<'lip'>) {
+type SongLabel = Awaited<ReturnType<typeof getSongLabel>>
+
+/** Reads a song once, however many lips ask for it. */
+function songLabels(ctx: QueryCtx) {
+    const labels = new Map<Id<'song'>, Promise<SongLabel>>()
+
+    return (songId: Id<'song'>) => {
+        const label = labels.get(songId) ?? getSongLabel(ctx, songId)
+
+        labels.set(songId, label)
+
+        return label
+    }
+}
+
+async function lipOnBoard(
+    labelOf: (songId: Id<'song'>) => Promise<SongLabel>,
+    lip: Doc<'lip'>
+) {
     return {
         _id: lip._id,
-        song: await getSongLabel(ctx, lip.songId),
+        song: await labelOf(lip.songId),
         singerName: lip.singerName,
         isDemo: lip.isDemo,
         createdAt: lip.createdAt,
@@ -42,6 +60,7 @@ export const read = memberQuery({
             return null
         }
 
+        const labelOf = songLabels(ctx)
         const live = await getLiveLip(ctx, session._id)
         const upNext = await listLipsWithStatus(ctx, session._id, 'up-next')
         const waiting = await listLipsWithStatus(ctx, session._id, 'waiting')
@@ -56,12 +75,12 @@ export const read = memberQuery({
                 hideFavorites: session.hideFavorites,
                 lyricsResetAt: session.lyricsResetAt ?? null,
             },
-            live: live && (await lipOnBoard(ctx, live)),
+            live: live && (await lipOnBoard(labelOf, live)),
             upNext: await Promise.all(
-                upNext.map((lip) => lipOnBoard(ctx, lip))
+                upNext.map((lip) => lipOnBoard(labelOf, lip))
             ),
             waiting: await Promise.all(
-                waiting.map((lip) => lipOnBoard(ctx, lip))
+                waiting.map((lip) => lipOnBoard(labelOf, lip))
             ),
         }
     },

@@ -177,6 +177,35 @@ test('undoing a withdrawal puts the lip back where it was', async () => {
     expect((await lip(lips.b)).withdrawnAt).toBeUndefined()
 })
 
+test('a lip signed up meanwhile stands behind the one brought back', async () => {
+    const { sessionId, lips, names, act, addDemo } = await seedBoard()
+
+    await act(withdraw, lips.c)
+    await act(withdraw, lips.d)
+    await addDemo(sessionId, 'e')
+    await act(undoWithdraw, lips.d)
+    await act(undoWithdraw, lips.c)
+
+    expect(await names()).toBe('||abcde')
+})
+
+test('undoing gives a guest no second lip for a song', async () => {
+    const { t, sessionId, songs, join, act } = await seedBoard()
+    const { guestToken } = await join(sessionId)
+    const signUp = () =>
+        t.mutation(api.karaoke.guest.addLip, {
+            guestToken,
+            songId: songs[0]!,
+            singerName: 'Ada',
+        })
+    const lipId = await signUp()
+
+    await act(withdraw, lipId)
+    await signUp()
+
+    await expectRefusal(act(undoWithdraw, lipId), 'SONG_ALREADY_CHOSEN')
+})
+
 test('refuses a step the lip can no longer take', async () => {
     const { lips, move, call, act } = await seedBoard()
 

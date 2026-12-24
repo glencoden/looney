@@ -9,6 +9,7 @@ type GuestRefusalCode = Extract<
     | 'TEXT_TOO_LONG'
     | 'SESSION_NOT_STARTED'
     | 'SESSION_ENDED'
+    | 'SESSION_FULL'
     | 'QUEUE_CHANGED'
     | 'LIP_LIMIT_REACHED'
     | 'SONG_ALREADY_CHOSEN'
@@ -109,6 +110,7 @@ const en = {
         TEXT_TOO_LONG: 'This is too long.',
         SESSION_NOT_STARTED: 'Sign-up has not opened yet.',
         SESSION_ENDED: 'The session has ended.',
+        SESSION_FULL: 'The session is full. Ask the band.',
         QUEUE_CHANGED: 'Too late: the band has moved it already.',
         LIP_LIMIT_REACHED: 'You already have three songs in the queue.',
         SONG_ALREADY_CHOSEN: 'You already have this song in the queue.',
@@ -214,6 +216,7 @@ const de: Dictionary = {
         TEXT_TOO_LONG: 'Das ist zu lang.',
         SESSION_NOT_STARTED: 'Die Anmeldung ist noch nicht offen.',
         SESSION_ENDED: 'Die Session ist vorbei.',
+        SESSION_FULL: 'Die Session ist voll. Frag die Band.',
         QUEUE_CHANGED: 'Zu spät: Die Band hat ihn schon verschoben.',
         LIP_LIMIT_REACHED: 'Du hast schon drei Songs in der Schlange.',
         SONG_ALREADY_CHOSEN: 'Diesen Song hast du schon in der Schlange.',

@@ -1,8 +1,8 @@
 import { signUpsIn, sumDigests } from '@looney/domain/analytics'
 import type { Doc, Id } from '../_generated/dataModel'
 import type { QueryCtx } from '../_generated/server'
-import { listSetlists, listSetlistSongs } from '../catalog/setlistModel'
-import { getSongFacts } from '../catalog/songModel'
+import { listSetlists, listSetlistSongIds } from '../catalog/setlistModel'
+import { getSong, getSongFacts } from '../catalog/songModel'
 import { getSession } from '../karaoke/sessionModel'
 import { listSessionDigests } from './sessionDigestModel'
 
@@ -71,34 +71,38 @@ async function listUnrequested(
     const setlists = (await listSetlists(ctx, organizationId)).filter(
         ({ _id }) => used.has(_id)
     )
-    const songs = new Map<
-        Id<'song'>,
-        { _id: Id<'song'>; artist: string; title: string; setlists: string[] }
-    >()
+    const setlistsOf = new Map<Id<'song'>, string[]>()
 
     for (const setlist of setlists) {
-        for (const { _id, artist, title } of await listSetlistSongs(
-            ctx,
-            organizationId,
-            setlist._id
-        )) {
-            if (!requested.has(_id)) {
-                songs.set(_id, {
-                    _id,
-                    artist,
-                    title,
-                    setlists: [
-                        ...(songs.get(_id)?.setlists ?? []),
-                        setlist.title,
-                    ],
-                })
+        for (const songId of await listSetlistSongIds(ctx, setlist._id)) {
+            if (!requested.has(songId)) {
+                setlistsOf.set(songId, [
+                    ...(setlistsOf.get(songId) ?? []),
+                    setlist.title,
+                ])
             }
         }
     }
 
+    // Each song is read once, however many setlists hold it.
+    const songs = await Promise.all(
+        [...setlistsOf].map(async ([songId, titles]) => {
+            const song = await getSong(ctx, organizationId, songId)
+
+            return (
+                song && {
+                    _id: song._id,
+                    artist: song.artist,
+                    title: song.title,
+                    setlists: titles,
+                }
+            )
+        })
+    )
+
     return {
         /** How many setlists `unrequested` was looked for in. */
         setlistCount: setlists.length,
-        unrequested: [...songs.values()],
+        unrequested: songs.flatMap((song) => song ?? []),
     }
 }

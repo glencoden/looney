@@ -2,6 +2,8 @@ export {
     countSongTurns,
     GUEST_FEEDBACK,
     GUEST_LIP_LIMIT,
+    SESSION_GUEST_LIMIT,
+    SESSION_LIP_LIMIT,
     signUpRefusal,
     type SongTurns,
 } from './guest'

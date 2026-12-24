@@ -1,3 +1,4 @@
+import { SESSION_GUEST_LIMIT, SESSION_LIP_LIMIT } from '@looney/domain/karaoke'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { api } from '../_generated/api'
 import type { Id } from '../_generated/dataModel'
@@ -88,6 +89,39 @@ test('limits how many guests join a session at once', async () => {
     }
 
     await expectRefusal(t.mutation(guest.join, { joinCode }), 'RATE_LIMITED')
+})
+
+test('takes no more guests or lips than a session holds', async () => {
+    const { t, organizationId, sessionId, joinCode, songs, signUp } =
+        await seedGuest()
+    const row = { organizationId, sessionId }
+
+    await t.run(async (ctx) => {
+        for (let count = 1; count < SESSION_LIP_LIMIT; count += 1) {
+            await ctx.db.insert('lip', {
+                ...row,
+                songId: songs[1]!,
+                singerName: 'x',
+                status: 'withdrawn',
+                position: count,
+                isDemo: false,
+                createdAt: NOW,
+            })
+        }
+    })
+    await signUp(songs[0])
+    await expectRefusal(signUp(songs[2]), 'SESSION_FULL')
+
+    await t.run(async (ctx) => {
+        for (let count = 1; count < SESSION_GUEST_LIMIT; count += 1) {
+            await ctx.db.insert('guest', {
+                ...row,
+                tokenHash: `hash ${count}`,
+                feedback: '',
+            })
+        }
+    })
+    await expectRefusal(t.mutation(guest.join, { joinCode }), 'SESSION_FULL')
 })
 
 test('reads the session without lyrics, by its join code', async () => {
@@ -287,6 +321,18 @@ test('limits signing up and withdrawing in turn', async () => {
     }
 
     await expectRefusal(signUp(), 'RATE_LIMITED')
+})
+
+test('limits how often a guest rewrites their feedback', async () => {
+    const { t, guestToken } = await seedGuest()
+    const write = () =>
+        t.mutation(guest.setFeedback, { guestToken, feedback: 'Great' })
+
+    for (let count = 0; count < 20; count += 1) {
+        await write()
+    }
+
+    await expectRefusal(write(), 'RATE_LIMITED')
 })
 
 test('refuses texts out of bounds', async () => {

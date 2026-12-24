@@ -195,3 +195,19 @@ test('only admins of the organization read it', async () => {
         'NOT_FOUND'
     )
 })
+
+test('refuses a tool that names itself at length', async () => {
+    const { t, stageKey, open } = await seedStage()
+
+    await expect(
+        t.mutation(api.stage.diagnostic.upload, {
+            stageKey,
+            runId: 'run',
+            machineId: 'm'.repeat(201),
+            version: '1.0.0',
+            system: 'darwin',
+            sessionId: await open(),
+            log: LOG.slice(0, 5).map(formatLogEntry).join(''),
+        })
+    ).rejects.toThrow('fewer letters')
+})

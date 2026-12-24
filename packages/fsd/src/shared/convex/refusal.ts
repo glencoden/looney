@@ -27,6 +27,7 @@ const REFUSAL_COPY: Record<RefusalCode, string> = {
     SESSION_NOT_STARTED: 'This session has not started yet.',
     SESSION_STARTED: 'This session has already started.',
     SESSION_ENDED: 'This session has ended.',
+    SESSION_FULL: 'This session takes no more sign-ups.',
     QUEUE_CHANGED: 'The queue has just changed. Look again.',
     LIP_LIMIT_REACHED: 'There are already three songs in the queue.',
     SONG_ALREADY_CHOSEN: 'This song is already in the queue.',

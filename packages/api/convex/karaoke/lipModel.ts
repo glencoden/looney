@@ -6,6 +6,7 @@ import {
     LIP_STATUSES,
     placeInQueue,
     retiredLipStatus,
+    SESSION_LIP_LIMIT,
     signUpRefusal,
     SINGER_NAME,
     type LipStatus,
@@ -66,6 +67,18 @@ export async function listSessionLips(ctx: QueryCtx, sessionId: Id<'session'>) {
         .collect()
 }
 
+/** Up to the limit guests can fill a session to, whatever became of the lips. */
+async function countSessionLips(ctx: QueryCtx, sessionId: Id<'session'>) {
+    const lips = await ctx.db
+        .query('lip')
+        .withIndex('by_sessionId_and_status_and_position', (q) =>
+            q.eq('sessionId', sessionId)
+        )
+        .take(SESSION_LIP_LIMIT)
+
+    return lips.length
+}
+
 export async function countLipsByStatus(
     ctx: QueryCtx,
     sessionId: Id<'session'>
@@ -123,13 +136,20 @@ async function addLip(
         isDemo: boolean
     }
 ) {
-    const last = await ctx.db
-        .query('lip')
-        .withIndex('by_sessionId_and_status_and_position', (q) =>
-            q.eq('sessionId', sessionId).eq('status', 'waiting')
-        )
-        .order('desc')
-        .first()
+    const lastWith = (status: LipStatus) =>
+        ctx.db
+            .query('lip')
+            .withIndex('by_sessionId_and_status_and_position', (q) =>
+                q.eq('sessionId', sessionId).eq('status', status)
+            )
+            .order('desc')
+            .first()
+    // Behind the withdrawn ones too, which keep their place for an undo.
+    const [waiting, withdrawn] = await Promise.all([
+        lastWith('waiting'),
+        lastWith('withdrawn'),
+    ])
+    const last = Math.max(waiting?.position ?? 0, withdrawn?.position ?? 0)
 
     return ctx.db.insert('lip', {
         organizationId,
@@ -137,7 +157,7 @@ async function addLip(
         ...lip,
         singerName: boundTextOrRefuse(lip.singerName, SINGER_NAME),
         status: 'waiting',
-        position: endPosition(last?.position),
+        position: endPosition(last),
         createdAt: Date.now(),
     })
 }
@@ -166,6 +186,10 @@ export async function addGuestLip(
 
     if (refusal) {
         refuse(refusal)
+    }
+
+    if ((await countSessionLips(ctx, session._id)) >= SESSION_LIP_LIMIT) {
+        refuse('SESSION_FULL')
     }
 
     await limitPerKey(ctx, LIPS_PER_GUEST, guest._id)
@@ -341,7 +365,7 @@ export async function withdrawLip(
 /**
  * Undoes a member's withdrawal: the lip is back where it was, since a withdrawn
  * lip keeps its position. A guest who has signed up again meanwhile may then
- * have more lips than the limit.
+ * have more lips than the limit, but never two for one song.
  */
 export async function restoreLip(
     ctx: MutationCtx,
@@ -352,6 +376,14 @@ export async function restoreLip(
 
     if (lip.status !== 'withdrawn' || !lip.withdrawnFrom) {
         refuse('QUEUE_CHANGED')
+    }
+
+    if (
+        lip.guestId &&
+        signUpRefusal(await listGuestLips(ctx, lip.guestId), lip.songId) ===
+            'SONG_ALREADY_CHOSEN'
+    ) {
+        refuse('SONG_ALREADY_CHOSEN')
     }
 
     await ctx.db.patch(lipId, {

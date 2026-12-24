@@ -18,6 +18,7 @@
   },
   "dependencies": {
     "@convex-dev/better-auth": "catalog:",
+    "@dnd-kit/react": "^0.5.4",
     "@looney/api": "workspace:*",
     "@looney/domain": "workspace:*",
     "@looney/ui": "workspace:*",

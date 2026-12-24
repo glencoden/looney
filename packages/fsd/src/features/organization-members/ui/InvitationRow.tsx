@@ -7,9 +7,8 @@ import { useMutation } from 'convex/react'
 import type { FunctionReturnType } from 'convex/server'
 import { useState } from 'react'
 import { useAct } from '../../../shared/convex'
-import { ConfirmDialog, Refusal } from '../../../shared/ui'
+import { ConfirmDialog, Refusal, RowMenu } from '../../../shared/ui'
 import { expiryLabel } from '../lib/expiry-label'
-import { RowMenu } from './RowMenu'
 
 type Invitation = FunctionReturnType<
     typeof api.organization.membershipInvitation.listPending

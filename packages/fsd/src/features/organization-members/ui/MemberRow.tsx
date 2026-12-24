@@ -15,8 +15,7 @@ import type { FunctionReturnType } from 'convex/server'
 import { useState } from 'react'
 import { useMembership } from '../../../entities/membership'
 import { useAct } from '../../../shared/convex'
-import { ConfirmDialog, Refusal, UserAvatar } from '../../../shared/ui'
-import { RowMenu } from './RowMenu'
+import { ConfirmDialog, Refusal, RowMenu, UserAvatar } from '../../../shared/ui'
 
 type Member = FunctionReturnType<
     typeof api.organization.membership.list

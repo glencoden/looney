@@ -1,3 +1,5 @@
+'use client'
+
 import { Button } from '@looney/ui/components/button'
 import {
     DropdownMenu,

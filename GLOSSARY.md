@@ -35,6 +35,8 @@ _Avoid_: host, permission role.
 
 **Public setlist page**: A setlist's page for people outside the organization, reachable by link and printable.
 
+**Website setlist**: The one setlist whose songs the website lists. An organization has one or none.
+
 ## Events
 
 **Event**: An engagement the organization plays: a date, a place, the customer's contact person, a link to the venue or agency, optionally the fee, and everything else the band needs to know to turn up.
@@ -98,4 +100,6 @@ _Avoid_: internal lip.
 
 **Reference**: A customer or venue the band has played for, shown on the website by its logo.
 
-**Contact message**: What a visitor sends through the website's form.
+**Contact message**: What a visitor sends through the website's form. It is stored first and then mailed to the band's inbox; its _delivery_ says whether that mail has left.
+
+**Lettering**: The Japanese line ライブ❤カラオケ!, "live ❤ karaoke!", which the website shows large and spells out among the reference logos.

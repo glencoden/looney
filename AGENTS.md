@@ -32,7 +32,7 @@ A pnpm and turbo monorepo. Convex is the only backend: database, functions, sche
 
 - `sing` never waits for a server: the session's songs and the guest's lips are subscribed once, a screen change is local state, a write is an optimistic mutation. Opened without a join link it runs as a demo on local state.
 - `tool` receives the stage's note signal over UDP. Its main process decides what the stage screen shows and records why; its renderer only draws. See Tool.
-- `website` renders without auth or Convex providers. It reads Convex on the server and writes through one public mutation, the contact form. It also serves the public setlist pages, which read Convex on every request, so that a change or a withdrawal shows at once.
+- `website` renders without auth or Convex providers, and a visitor's browser talks to it alone: it reads Convex on the server, hands the contact form's message on through its one route handler, and passes reference logos through its image optimizer. See Website. It also serves the public setlist pages, which read Convex on every request, so that a change or a withdrawal shows at once.
 
 ## Backend
 
@@ -75,6 +75,8 @@ A context touches another context's tables only through that context's model fun
 - **Side effects.** A mutation schedules mail and model calls with `ctx.scheduler.runAfter(0, …)`, so a provider outage never rolls back the row.
 - **Model calls** run in Convex actions through `packages/ai`: a mutation claims the work, the action calls the model, one mutation lands the result or the failure. A harness holds what is fixed about a call; `generate` is the only place that sends one, and records each request through the caller's `GenerationStore`. Tests mock `@looney/ai` itself.
 - **Mail** goes through `sendMail` in `mail/send.ts`, which never sends to a test identity.
+- **Files.** An upload is judged in an action by its content, never by the type its sender named, and stored again under the type found (`site/logo.ts`). An admin's action is built with `adminAction`.
+- **Open to anyone.** A public mutation that stores what a stranger sends bounds it, limits it per sender and in total, and stores before it schedules the side effect, which records its own outcome on the row (`site/contactMessage.ts`).
 - **Reads.** `.collect()` only where the organization's own acts bound the rows: songs, setlists, members, upcoming events. What grows with use (past events, sessions, lips, guests, diagnostics) is paginated or read by a bounded index range. A list never returns lyrics.
 - **Analytics** counts a session once it has ended: its end schedules a `session_digest`, what the session adds to every sum, and a period reads one digest per session. Whatever changes the lips of an ended session writes its digest again.
 - **Tests.** Rules are tested in `domain`. Every refusal and every invariant of a model has a `convex-test` test beside it, built on `convex/lib/test.setup.ts`.
@@ -98,7 +100,7 @@ Each app's root is the FSD `app` layer and its routes are the `pages` layer. A r
 
 `/start` receives every new sign-in session and sends it on to its organization. `proxy.ts` looks only at the session cookie. `/invitation/[secret]` is open to anyone, and signing in there accepts the invitation.
 
-Signed-in routes live under `/[organizationSlug]`. The `(shell)` group renders the navigation, a left rail from `lg` up and a bottom bar below, with Events, Setlists, Songs and Analytics. Sessions belong to Events and live at `/events/sessions`. A past session's insights are at `/events/sessions/[sessionId]/insights`. A screen that fills the display, such as a session's board at `/events/sessions/[sessionId]/board`, is a sibling of the group.
+Signed-in routes live under `/[organizationSlug]`. The `(shell)` group renders the navigation, a left rail from `lg` up and a bottom bar below, with Events, Setlists, Songs and Analytics. Sessions belong to Events and live at `/events/sessions`. A past session's insights are at `/events/sessions/[sessionId]/insights`. A screen that fills the display, such as a session's board at `/events/sessions/[sessionId]/board`, is a sibling of the group. Website, for admins, is reached from the organization menu: `/website/references` and `/website/messages`.
 
 ### Sing
 
@@ -108,6 +110,17 @@ Signed-in routes live under `/[organizationSlug]`. The `(shell)` group renders t
 - The phone keeps three things in its storage: the guest token per join code, the name last sung under, and each session's songs, so that scanning again shows the list at once. `index.html` asks for the session while the app is still loading.
 - Every text comes from the slice's dictionary, in German or English by the phone's language.
 - What a phone downloads is kept small: the app imports `theme.css` and names its own Tailwind sources, draws its icons from `ui/icons.tsx`, and joins class names with `classes` without merging them. A part it starts to share with `cloud` must not bring a merging helper or an icon package along.
+
+### Website
+
+`apps/website` mounts `widgets/landing-page`: one page of scroll sections, German at `/` and English at `/en`, each language under its own root layout. Imprint and privacy are pages beside it.
+
+- Every word is in `content/de.ts` and `content/en.ts`. A text the band still has to write is marked `placeholder`. The page, its structured data, `llms.txt` and `llms-full.txt` are all made from these files and the same Convex reads, so they cannot disagree.
+- The home pages are static and made anew at most once a minute (`revalidate`), without a webhook: what they show changes in several contexts and also with the calendar day. The first visit after a change still gets the page from before. A regeneration that cannot reach Convex fails and leaves that page in place; only a build goes on with empty lists.
+- `pageMetadata` in `lib/seo/metadata.ts` gives every page its title, description, canonical address, the other languages and its share picture. `IS_LEGAL_TEXT_PENDING` in `lib/site.ts` keeps imprint and privacy out of search engines and the sitemap while they hold placeholders.
+- The origin comes from `NEXT_PUBLIC_WEBSITE_URL` alone. No file names a domain.
+- Scripts are for the navigation, the video and the form. Everything else is server-rendered: an image is a plain element made by `getImageProps`, a link to the form is styled by `CALL_TO_ACTION`, and the Japanese lettering is outlines in `model/lettering.ts`, since `next/image`, the button component and a font would each send code or bytes the page does not need. The teaser asks for nothing until the page has loaded.
+- Motion is CSS tied to scrolling (`fly`), absent where the browser cannot do that or the visitor wants less of it. The stylesheet is `app/site.css`, which names the slices it draws; what only the landing page draws is in the slice's `landing-page.css`.
 
 ### Tool
 
@@ -131,7 +144,7 @@ Signed-in routes live under `/[organizationSlug]`. The `(shell)` group renders t
 
 Neo-brutalist: square corners, black borders, hard offset shadows, three brand colours.
 
-- **Scales.** `packages/ui/src/styles/scales.css` redeclares blue, pink and yellow. A brand colour changes there and nowhere else.
+- **Scales.** `packages/ui/src/styles/scales.css` redeclares blue, pink and yellow, and holds `lemon`, the yellow of the old website. A brand colour changes there and nowhere else.
 - **Two surfaces.** The stage is the blue page with light text; paper is a white sheet on it with dark text. `globals.css` declares the semantic tokens per surface; cards, dialogs, sheets and menus switch to paper by themselves, and `surface-paper` does it for a custom box. Style with semantic tokens so a component reads on both; the text of a failure is `text-refusal`.
 - **Shadows** are `shadow-brutal-sm`, `shadow-brutal`, `shadow-brutal-lg`. A pressable moves into its shadow while pressed. On a phone `:active` comes late, so `sing` marks what a finger touches itself; the `pressed:` variant styles both.
 - **Lists.** A list or box of paper that is no card is a `paper-sheet`. Its rows are divided by `divide-y divide-black/15`, a 2 px black line separates its sections, and a row or cell that can be pressed is a `pressable-row`. A switch or checkbox stands before its label.

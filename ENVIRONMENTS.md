@@ -15,6 +15,7 @@ A fresh clone needs two env files, neither committed:
 - `packages/api/.env.local` is written by `convex dev` on first run and names the deployment.
 - `apps/<app>/.env.local` holds `NEXT_PUBLIC_CONVEX_URL` and `NEXT_PUBLIC_CONVEX_SITE_URL`, copied from the values `convex dev` printed. For `cloud` and `website` it also holds `NEXT_PUBLIC_WEBSITE_URL`, the origin of the website, `http://localhost:3002` locally. `cloud` builds join links from `NEXT_PUBLIC_SING_URL`, the origin of the sing app, which defaults to `http://localhost:3001` in development only.
 - `apps/tool/.env.local` holds `MAIN_VITE_CONVEX_URL`, the same address under another name, and `MAIN_VITE_SING_URL`, the origin of the sing app, where the join code on stage leads. Both are built into the app, and it does not build without them. `pnpm --filter @looney/tool exec install-electron` fetches Electron itself, which `pnpm install` leaves out.
+- The website shows the organization `looneytunez` (`ORGANIZATION_SLUG` in `apps/website/lib/site.ts`): its public events, its website setlist and its references. Its build succeeds without Convex, with empty lists.
 - `apps/sing/.env.local` holds `VITE_CONVEX_URL`, the same address under Vite's name, without which it does not build, and optionally `VITE_WEBSITE_URL`, the band's website, linked once a session has ended.
 
 ## Convex deployment variables
@@ -29,6 +30,7 @@ Set with `pnpm --filter @looney/api exec convex env set <NAME> <value>`. They li
 | `RESEND_API_KEY`                            | Sends mail.                                                                                                                                              |
 | `RESEND_FROM`                               | Sender, on a domain verified in Resend, for example `Looney <noreply@example.com>`.                                                                      |
 | `AI_GATEWAY_API_KEY`                        | Authenticates model calls to the Vercel AI Gateway. The key belongs to the `glencoden` Vercel team and carries its own monthly budget.                   |
+| `CONTACT_INBOX`                             | The address contact messages from the website are mailed to. Without it they are stored and marked failed.                                               |
 | `E2E_SECRET`                                | Opens the test identity routes. Set on dev deployments only, never on production.                                                                        |
 
 ## Auth requests
@@ -61,6 +63,12 @@ An admin invites members in the app. An organization and its first admin come fr
 ```sh
 pnpm --filter @looney/api exec convex run organization/membership:seed \
   '{"organizationName":"Looneytunez","organizationSlug":"looneytunez","email":"<address>","name":"<name>","role":"admin"}'
+```
+
+Its references, from the logo files the old website kept in `apps/website/public/images`:
+
+```sh
+node scripts/seed-references.mjs looneytunez <folder of the logos>
 ```
 
 An organization's slot definitions, where it has none yet:

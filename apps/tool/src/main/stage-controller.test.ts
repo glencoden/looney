@@ -124,6 +124,16 @@ test('announces the singer until the first note', () => {
     })
 })
 
+test('starting the lyrics over does not announce the singer again', () => {
+    openSession()
+    controller.setSession(session({ live: lip('l1') }))
+    note()
+    controller.setSession(session({ live: lip('l1'), lyricsResetAt: NOW }))
+
+    expect(view()).toBe('lyrics')
+    expect(beat.place.word).toBe(0)
+})
+
 test('announces the singer no longer than a moment', () => {
     openSession()
     controller.setSession(session({ live: lip('l1') }))

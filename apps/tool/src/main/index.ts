@@ -212,7 +212,7 @@ function start() {
         connect(key)
 
         try {
-            settings.change({ sealedStageKey: sealStageKey(key) })
+            settings.change({ sealedStageKey: await sealStageKey(key) })
         } catch (error) {
             // It works for tonight and has to be pasted again next time.
             log.recordError('pairing', error)
@@ -346,17 +346,31 @@ function start() {
     })
 
     const { sealedStageKey, udp } = settings.value
-    const storedKey = sealedStageKey && openStageKey(sealedStageKey)
-
-    if (storedKey) {
-        connect(storedKey)
-        resumeFromCache()
-    }
 
     void socket.listen(udp.address, udp.port)
+
+    if (sealedStageKey) {
+        openStageKey(sealedStageKey).then(
+            (key) => {
+                connect(key)
+                resumeFromCache()
+            },
+            (error) => {
+                log.recordError('pairing', error)
+                controller.setPairing('unpaired')
+            }
+        )
+    } else {
+        controller.setPairing('unpaired')
+    }
 }
 
 declareAppProtocol()
+
+// Beside the installed app, with settings of its own.
+if (!app.isPackaged && !app.commandLine.hasSwitch('user-data-dir')) {
+    app.setPath('userData', `${app.getPath('userData')} Dev`)
+}
 
 if (app.requestSingleInstanceLock()) {
     app.on('window-all-closed', () => app.quit())

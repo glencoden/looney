@@ -8,7 +8,15 @@ export default [
         rules: {
             'turbo/no-undeclared-env-vars': [
                 'warn',
-                { allowList: ['^DEV$', '^ELECTRON_RENDERER_URL$'] },
+                {
+                    allowList: [
+                        '^DEV$',
+                        '^ELECTRON_RENDERER_URL$',
+                        // Read by electron-builder, outside of turbo.
+                        '^CSC_',
+                        '^APPLE_',
+                    ],
+                },
             ],
         },
     },

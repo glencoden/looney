@@ -31,3 +31,7 @@ jobs:
       - run: pnpm --filter @looney/sing build
         env:
           VITE_CONVEX_URL: https://example.convex.cloud
+      - run: pnpm --filter @looney/tool build
+        env:
+          MAIN_VITE_CONVEX_URL: https://example.convex.cloud
+          MAIN_VITE_SING_URL: https://sing.example.com

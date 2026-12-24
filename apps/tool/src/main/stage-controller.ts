@@ -22,6 +22,9 @@ export const CALL_MS = 15_000
 
 const MAX_TIMER_MS = 2 ** 31 - 1
 
+/** `opening` until the stored stage key could be read. */
+type Pairing = 'opening' | 'unpaired' | 'refused' | 'paired'
+
 type Performed = LoggedSong & { singerName: string | null }
 
 export type ControllerDeps = {
@@ -53,7 +56,7 @@ export class StageController {
     private readonly stage: Performance
     private replay: Replay | null = null
 
-    private pairing: 'unpaired' | 'refused' | 'paired' = 'unpaired'
+    private pairing: Pairing = 'opening'
     private organization: StageOrganization | null = null
     private session: StageSession | null = null
     private songs: StageSong[] = []
@@ -63,7 +66,7 @@ export class StageController {
     private isChoosing = false
 
     private singerName: string | null = null
-    /** When the lip on screen was called, null once announced or known before. */
+    /** When the lip on screen was called. Null for one that needs no announcing. */
     private calledAt: number | null = null
 
     private status: Omit<
@@ -85,7 +88,7 @@ export class StageController {
 
     // What is known of the organization
 
-    setPairing(pairing: 'unpaired' | 'refused' | 'paired') {
+    setPairing(pairing: Exclude<Pairing, 'opening'>) {
         this.pairing = pairing
 
         if (pairing !== 'paired') {
@@ -207,7 +210,7 @@ export class StageController {
             this.putOn(next, before !== null)
         } else if (before.lyricsResetAt !== now!.lyricsResetAt) {
             if (song?.lipId === live._id) {
-                this.stage.reset()
+                this.reset()
             } else {
                 this.putOn(next)
             }
@@ -260,8 +263,14 @@ export class StageController {
     }
 
     resetLyrics() {
-        this.stage.reset()
+        this.reset()
         this.show()
+    }
+
+    /** The singer is on stage by now, so nobody is announced again. */
+    private reset() {
+        this.calledAt = null
+        this.stage.reset()
     }
 
     pickSongByLetter(letter: string) {
@@ -456,6 +465,10 @@ export class StageController {
             return performance.song
                 ? lyricsView(performance, null, null, `replay-${title}`)
                 : { name: 'loading' }
+        }
+
+        if (this.pairing === 'opening') {
+            return { name: 'loading' }
         }
 
         if (this.pairing !== 'paired') {

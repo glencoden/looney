@@ -21,6 +21,8 @@ export type Clock = {
     ms: () => number
 }
 
+const hundredths = (ms: number) => Math.round(ms * 100) / 100
+
 const NOTHING: LyricsPlay = startLyrics('')
 
 /**
@@ -36,6 +38,7 @@ export class Performance {
 
     private signal = NOTE_SIGNAL_START
     private phaseBeganAt = 0
+    private lastDatagramAt: number | null = null
 
     constructor(
         /** Answers with the entry's `seq`. */
@@ -56,9 +59,15 @@ export class Performance {
             length: hex.length / 2,
             hex,
             from,
-            phaseMs: Math.round((ms - this.phaseBeganAt) * 100) / 100,
+            phaseMs: hundredths(ms - this.phaseBeganAt),
+            pauseMs:
+                this.lastDatagramAt === null
+                    ? null
+                    : hundredths(ms - this.lastDatagramAt),
             ...reading,
         })
+
+        this.lastDatagramAt = this.song ? ms : null
 
         if (reading.isStep) {
             this.noteCount += 1
@@ -126,6 +135,7 @@ export class Performance {
             this.song = song
             this.play = song ? startLyrics(song.lyrics) : NOTHING
             this.count += 1
+            this.lastDatagramAt = null
             this.record({ kind: 'song', song })
         }
     }

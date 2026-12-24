@@ -1,4 +1,5 @@
 import { Text } from '@looney/ui/components/text'
+import { ChartBarIcon } from '@phosphor-icons/react'
 import { SessionBadge, useSessionState } from '../../../entities/session'
 import { formatInstant } from '../../../shared/calendar'
 import type { AppLink } from '../../../shared/navigation'
@@ -20,10 +21,10 @@ export function SessionRow({
     const event = isEventShown && session.event?.title
 
     return (
-        <li>
+        <li className="flex">
             <Link
                 href={`/${organizationSlug}/events/sessions/${session._id}`}
-                className="flex min-h-15 pressable-row items-center gap-3 px-4 py-2.5"
+                className="flex min-h-15 min-w-0 flex-1 pressable-row items-center gap-3 px-4 py-2.5"
             >
                 <span className="min-w-0 flex-1 group-data-pending/link:animate-pulse">
                     <Text
@@ -44,6 +45,18 @@ export function SessionRow({
                 </span>
                 {state !== 'ended' && <SessionBadge state={state} />}
             </Link>
+            {state === 'ended' && (
+                <Link
+                    href={`/${organizationSlug}/events/sessions/${session._id}/insights`}
+                    aria-label={`Insights of ${session.title}`}
+                    className="flex w-14 shrink-0 pressable-row items-center justify-center border-l border-black/15"
+                >
+                    <ChartBarIcon
+                        weight="bold"
+                        className="size-5 group-data-pending/link:animate-pulse"
+                    />
+                </Link>
+            )}
         </li>
     )
 }

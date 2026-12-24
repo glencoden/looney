@@ -7,6 +7,7 @@ import { Card } from '@looney/ui/components/card'
 import { Text } from '@looney/ui/components/text'
 import {
     CaretRightIcon,
+    ChartBarIcon,
     KanbanIcon,
     StopIcon,
     TrashIcon,
@@ -103,6 +104,15 @@ function LoadedSession({
                     </Text>
                     <SessionBadge state={state} />
                 </div>
+                {state === 'ended' && (
+                    <Link
+                        href={`/${organization.slug}/events/sessions/${session._id}/insights`}
+                        className={buttonVariants({ variant: 'accent' })}
+                    >
+                        <ChartBarIcon weight="bold" />
+                        Insights
+                    </Link>
+                )}
                 {state !== 'ended' && (
                     <div className="flex flex-wrap gap-3">
                         <Link

@@ -1,14 +1,22 @@
-import { EmptyState, PageHeader } from '@looney/fsd/shared/ui'
-import { ChartBarIcon } from '@phosphor-icons/react/dist/ssr'
-import type { Metadata } from 'next'
+'use client'
 
-export const metadata: Metadata = { title: 'Analytics' }
+import { AppLink } from '@/lib/AppLink'
+import { Analytics } from '@looney/fsd/features/analytics'
+import { useSearchParams } from 'next/navigation'
 
 export default function AnalyticsPage() {
     return (
-        <>
-            <PageHeader title="Analytics" />
-            <EmptyState icon={ChartBarIcon} line="Nothing sung yet" />
-        </>
+        <Analytics
+            search={useSearchParams().toString()}
+            // The address alone changes, without asking the server for a page.
+            onSearch={(search) =>
+                window.history.replaceState(
+                    null,
+                    '',
+                    search === '' ? window.location.pathname : `?${search}`
+                )
+            }
+            Link={AppLink}
+        />
     )
 }

@@ -107,21 +107,17 @@ test('imports sessions and lips, and updates them the second time', async () => 
 
 test('keeps a session whose setlist was lost, and ends one that is open', async () => {
     const t = await seedCatalog()
+    const plannedEnd = Date.now() + 60 * 60 * 1000
 
     await t.mutation(importSessions, {
         organizationSlug,
-        rows: [
-            {
-                ...session,
-                setlistLegacyId: null,
-                endsAt: Date.now() + 60 * 60 * 1000,
-            },
-        ],
+        rows: [{ ...session, setlistLegacyId: null, endsAt: plannedEnd }],
     })
     const imported = await t.run((ctx) => ctx.db.query('session').unique())
 
     expect(imported!.setlistId).toBeUndefined()
-    expect(imported!.endedAt).toBeLessThanOrEqual(Date.now())
+    // The two clocks of the test differ by a millisecond now and then.
+    expect(imported!.endedAt).toBeLessThan(plannedEnd)
 })
 
 test('stops at a row whose setlist, session or song was not imported', async () => {

@@ -1,4 +1,12 @@
 export {
+    findStepMismatch,
+    legacySteps,
+    lyricsSteps,
+    type LyricsStep,
+    type StepMismatch,
+} from './legacy-steps'
+export { lineParts, lineText } from './line-parts'
+export {
     lineProgress,
     LYRICS_START,
     stepLyrics,

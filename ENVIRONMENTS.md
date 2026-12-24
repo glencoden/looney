@@ -79,7 +79,7 @@ vercel env run -e production -p looney-cloud --scope glencoden-bbd81bf7 -- \
   node <repo>/scripts/migrate-from-postgres.mjs looneytunez
 ```
 
-Every session arrives ended. Running it again overwrites changes made here to the rows it copied. `--prod` targets the production deployment.
+Every session arrives ended. Running it again overwrites changes made here to the rows it copied; with `--relyric` it overwrites only the lyrics of songs. It ends by comparing every song's steps with the old tool's, and fails if any differ. `--prod` targets the production deployment.
 
 ## Test identities
 

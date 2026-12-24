@@ -48,6 +48,10 @@ test('a clean run lights a syllable as each note begins, up to the last', () => 
         { ms: 1200, syllable: 'ets' },
     ])
     expect(clean.at(-1)?.syllable).toBe('gain')
+    // The note on a pause takes its time and lights nothing.
+    expect(clean.map(({ syllable }) => syllable).join(' ')).toContain(
+        'the way,  the rest'
+    )
     expect(summarizeLog(syntheticLog('clean'))).toMatchObject({
         notes: clean.length,
         datagrams: clean.length * 6,

@@ -24,7 +24,7 @@ export type TimelineStep = {
     at: number
     cause: StepCause
     isBack: boolean
-    /** The syllable it lit, null where it moved nothing. */
+    /** The syllable it lit, empty for a pause, null where it moved nothing. */
     syllable: string | null
 }
 

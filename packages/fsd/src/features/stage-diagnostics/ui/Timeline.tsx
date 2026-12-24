@@ -1,4 +1,5 @@
 import { cn } from '@looney/ui/lib/utils'
+import { PAUSE } from '@looney/domain/catalog'
 import { useEffect, useRef, useState } from 'react'
 import {
     timelineRows,
@@ -119,7 +120,7 @@ function Row({
                         }}
                     >
                         {step.cause === 'reset' ? '↺ ' : step.isBack && '← '}
-                        {step.syllable ?? '×'}
+                        {step.syllable === '' ? PAUSE : (step.syllable ?? '×')}
                     </button>
                 ))}
             </div>

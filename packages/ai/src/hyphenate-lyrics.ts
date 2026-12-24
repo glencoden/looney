@@ -1,6 +1,6 @@
 import {
     areSplitsOf,
-    stripBreaks,
+    plainLyrics,
     SYLLABLE_BREAK,
     unsplitWords,
 } from '@looney/domain/catalog'
@@ -49,8 +49,8 @@ export async function hyphenateLyrics({
 
     const answer = await generate({
         harness: HYPHENATE_LYRICS,
-        prompt: `<lyrics>\n${stripBreaks(lyrics)}\n</lyrics>\n\n<words>\n${words.join('\n')}\n</words>`,
-        isValid: (given) => areSplitsOf(words, toSplits(given.words)),
+        prompt: `<lyrics>\n${plainLyrics(lyrics)}\n</lyrics>\n\n<words>\n${words.join('\n')}\n</words>`,
+        isValid: (given) => areSplitsOf(lyrics, toSplits(given.words)),
         store,
         apiKey,
     })

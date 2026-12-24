@@ -2,7 +2,13 @@ import { expect, test } from 'vitest'
 import { api, internal } from '../_generated/api'
 import { createTest, seedOrganization } from '../lib/test.setup'
 
-const { importSongs, importSetlists, count } = internal.catalog.legacyImport
+const {
+    importSongs,
+    importSongLyrics,
+    importSetlists,
+    listStepMismatches,
+    count,
+} = internal.catalog.legacyImport
 
 const song = (legacyId: string, title: string) => ({
     legacyId,
@@ -56,7 +62,7 @@ test('imports songs and setlists, and updates them the second time', async () =>
         artist: 'Band',
         title: 'A2',
         genre: 'Pop',
-        lyrics: 'Sing\u2027ing\n1 - 2',
+        lyrics: 'Sing\u2027ing\n1 ○○ 2',
         isFavorite: true,
     })
     expect(
@@ -70,6 +76,61 @@ test('imports songs and setlists, and updates them the second time', async () =>
         setlists: 1,
         setlistSongs: 2,
     })
+})
+
+test('imports lyrics alone, and tells which songs step differently', async () => {
+    const t = createTest()
+    const { organizationId, admin, member } = await seedOrganization(t)
+    const organizationSlug = 'band'
+    const lyrics = 'Sing-ing  it \n'
+    const read = async () => {
+        const [listed] = await member.as.query(api.catalog.song.list, {
+            organizationId,
+        })
+
+        return (await member.as.query(api.catalog.song.get, {
+            organizationId,
+            songId: listed!._id,
+        }))!
+    }
+    const check = (legacyId = 'a') =>
+        t.query(listStepMismatches, {
+            organizationSlug,
+            rows: [{ legacyId, lyrics }],
+        })
+
+    await t.mutation(importSongs, { organizationSlug, rows: [song('a', 'A')] })
+
+    const { _id: songId, artist, genre } = await read()
+
+    await admin.as.mutation(api.catalog.song.update, {
+        organizationId,
+        songId,
+        artist,
+        genre,
+        title: 'Renamed',
+        lyrics: 'Sing\u2027ing it',
+    })
+    expect(await check()).toEqual([
+        {
+            artist: 'Band',
+            title: 'Renamed',
+            step: 2,
+            legacy: { line: 0, sung: 'Singing' },
+            now: { line: 0, sung: 'Singing it' },
+        },
+    ])
+
+    await t.mutation(importSongLyrics, {
+        organizationSlug,
+        rows: [{ legacyId: 'a', lyrics }],
+    })
+    expect(await check()).toEqual([])
+    expect(await read()).toMatchObject({
+        title: 'Renamed',
+        lyrics: 'Sing\u2027ing ○ it ○\n○',
+    })
+    await expect(check('gone')).rejects.toThrow('has not been imported')
 })
 
 test('stops at a setlist whose song was not imported', async () => {

@@ -1,4 +1,4 @@
-import { parseLyrics } from '../catalog'
+import { countSteps } from '../catalog'
 import { NOTE_SIGNAL_START, readDatagram, type NoteSignal } from './note-signal'
 import type { LoggedSong, ToolLogEntry, ToolLogEvent } from './tool-log'
 
@@ -15,7 +15,7 @@ const SONG: LoggedSong = {
     lyrics: [
         'Six lit‧tle pack‧ets go out on the wire',
         'Three for the be‧gin‧ning and three for the end',
-        'Lose one a‧long the way, the rest are all late',
+        'Lose one a‧long the way, ○ the rest are all late',
         'And no‧bo‧dy tells them to count it a‧gain',
     ].join('\n'),
 }
@@ -41,11 +41,8 @@ function noteAt(ms: number, index: number): Sent[] {
     ]
 }
 
-/** One note fewer than syllables, since the first is lit from the start. */
-const NOTE_COUNT =
-    parseLyrics(SONG.lyrics)
-        .flat()
-        .reduce((sum, syllables) => sum + syllables.length, 0) - 1
+/** One note fewer than steps, since the first syllable is lit from the start. */
+const NOTE_COUNT = countSteps(SONG.lyrics) - 1
 
 const CLEAN: Sent[][] = Array.from({ length: NOTE_COUNT }, (_, index) =>
     noteAt(FIRST_NOTE_MS + index * NOTE_MS, index)

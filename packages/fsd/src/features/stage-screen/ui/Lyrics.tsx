@@ -1,9 +1,13 @@
 import type { LyricsLine } from '@looney/domain/catalog'
-import { lineProgress, type LyricsPlace } from '@looney/domain/stage'
+import {
+    lineParts,
+    lineProgress,
+    lineText,
+    type LyricsPlace,
+} from '@looney/domain/stage'
 import { cn } from '@looney/ui/lib/utils'
 import type { CSSProperties } from 'react'
 import { QrCode } from '../../../shared/ui'
-import { lineParts, lineText } from '../lib/line-parts'
 import { lineSize } from '../lib/line-size'
 import { useStageBeat } from '../model/stage'
 import type { StageTool, StageView } from '../model/stage-tool'

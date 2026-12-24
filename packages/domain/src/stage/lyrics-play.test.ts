@@ -35,6 +35,22 @@ test('steps through every syllable and back, and stops at both ends', () => {
     expect(walk(forth.play, 'previous').seen).toEqual([...syllables].reverse())
 })
 
+test('steps through pauses, also at the end, and goes on standing there', () => {
+    const seen = ['', 'Hel', '', 'lo', '', 'you', '']
+    const forth = walk(startLyrics('○Hel○lo ○\nyou ○'), 'next')
+
+    expect(forth.seen).toEqual(seen)
+
+    const after = playStep(forth.play, 'next', 5000)
+
+    expect(after.hasMoved).toBe(false)
+    expect(after.play).toMatchObject({
+        place: { line: 1, word: 1, syllable: 0 },
+        lastStepAt: 5000,
+    })
+    expect(walk(after.play, 'previous').seen).toEqual([...seen].reverse())
+})
+
 test('stands still on empty lyrics', () => {
     const play = startLyrics('')
 

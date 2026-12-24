@@ -7,10 +7,13 @@ export {
 export {
     applySplits,
     areSplitsOf,
+    countSteps,
     hasBreakBefore,
-    lyricsFromHyphenated,
+    isPauseOnly,
     normalizeLyrics,
     parseLyrics,
+    PAUSE,
+    plainLyrics,
     replaceWord,
     stripBreaks,
     SYLLABLE_BREAK,
@@ -18,6 +21,7 @@ export {
     unsplitWords,
     type LyricsLine,
 } from './lyrics'
+export { legacyLines, lyricsFromLegacy } from './legacy-lyrics'
 export { compareSetlists, SETLIST_TITLE } from './setlist'
 export { SONG_ARTIST, SONG_GENRE, SONG_LYRICS, SONG_TITLE } from './song'
 export { compareSongs, groupByGenre } from './song-order'

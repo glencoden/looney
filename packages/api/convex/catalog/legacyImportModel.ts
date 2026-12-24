@@ -1,5 +1,5 @@
 import {
-    lyricsFromHyphenated,
+    lyricsFromLegacy,
     SETLIST_TITLE,
     SONG_ARTIST,
     SONG_GENRE,
@@ -7,6 +7,7 @@ import {
     SONG_TITLE,
     UNKNOWN_GENRE,
 } from '@looney/domain/catalog'
+import { findStepMismatch } from '@looney/domain/stage'
 import type { Id } from '../_generated/dataModel'
 import type { MutationCtx, QueryCtx } from '../_generated/server'
 import { mintPublicId } from '../lib/secret'
@@ -21,6 +22,8 @@ export type LegacySong = {
     lyrics: string
     isFavorite: boolean
 }
+
+export type LegacyLyrics = Pick<LegacySong, 'legacyId' | 'lyrics'>
 
 export type LegacySetlist = {
     legacyId: string
@@ -56,6 +59,46 @@ export async function getSetlistByLegacyId(
         .unique()
 }
 
+const storedLyrics = (lyrics: string) =>
+    boundTextOrRefuse(lyricsFromLegacy(lyrics), SONG_LYRICS)
+
+async function requireSongByLegacyId(
+    ctx: QueryCtx,
+    organizationId: Id<'organization'>,
+    legacyId: string
+) {
+    const song = await getSongByLegacyId(ctx, organizationId, legacyId)
+
+    if (!song) {
+        throw new Error(`Song ${legacyId} has not been imported`)
+    }
+
+    return song
+}
+
+/** Leaves everything but the lyrics as it is here. */
+export async function importLyrics(
+    ctx: MutationCtx,
+    organizationId: Id<'organization'>,
+    { legacyId, lyrics }: LegacyLyrics
+) {
+    const song = await requireSongByLegacyId(ctx, organizationId, legacyId)
+
+    await ctx.db.patch(song._id, { lyrics: storedLyrics(lyrics) })
+}
+
+/** Null where the stage screen steps through the song as the old tool did. */
+export async function getStepMismatch(
+    ctx: QueryCtx,
+    organizationId: Id<'organization'>,
+    { legacyId, lyrics }: LegacyLyrics
+) {
+    const song = await requireSongByLegacyId(ctx, organizationId, legacyId)
+    const mismatch = findStepMismatch(lyrics, song.lyrics)
+
+    return mismatch && { artist: song.artist, title: song.title, ...mismatch }
+}
+
 /** The old product wins over changes made here since the last import. */
 export async function importSong(
     ctx: MutationCtx,
@@ -66,7 +109,7 @@ export async function importSong(
         artist: boundTextOrRefuse(artist, SONG_ARTIST),
         title: boundTextOrRefuse(title, SONG_TITLE),
         genre: boundTextOrRefuse(genre?.trim() || UNKNOWN_GENRE, SONG_GENRE),
-        lyrics: boundTextOrRefuse(lyricsFromHyphenated(lyrics), SONG_LYRICS),
+        lyrics: storedLyrics(lyrics),
         isFavorite,
     }
     const existing = await getSongByLegacyId(ctx, organizationId, legacyId)
@@ -100,11 +143,11 @@ export async function importSetlist(
     const songIds: Id<'song'>[] = []
 
     for (const songLegacyId of songLegacyIds) {
-        const song = await getSongByLegacyId(ctx, organizationId, songLegacyId)
-
-        if (!song) {
-            throw new Error(`Song ${songLegacyId} has not been imported`)
-        }
+        const song = await requireSongByLegacyId(
+            ctx,
+            organizationId,
+            songLegacyId
+        )
 
         if (song.archivedAt === undefined) {
             songIds.push(song._id)

@@ -1,7 +1,12 @@
 import { v } from 'convex/values'
 import { internalMutation, internalQuery } from '../_generated/server'
 import { requireOrganizationBySlug } from '../organization/organizationModel'
-import { importSetlist, importSong } from './legacyImportModel'
+import {
+    getStepMismatch,
+    importLyrics,
+    importSetlist,
+    importSong,
+} from './legacyImportModel'
 
 // Called by scripts/migrate-from-postgres.mjs. Importing the same rows again
 // updates them.
@@ -26,6 +31,35 @@ export const importSongs = internalMutation({
         for (const row of rows) {
             await importSong(ctx, _id, row)
         }
+    },
+})
+
+const lyricsRows = {
+    organizationSlug: v.string(),
+    rows: v.array(v.object({ legacyId: v.string(), lyrics: v.string() })),
+}
+
+export const importSongLyrics = internalMutation({
+    args: lyricsRows,
+    handler: async (ctx, { organizationSlug, rows }) => {
+        const { _id } = await requireOrganizationBySlug(ctx, organizationSlug)
+
+        for (const row of rows) {
+            await importLyrics(ctx, _id, row)
+        }
+    },
+})
+
+/** Takes the old lyrics. Returns the songs that step differently here. */
+export const listStepMismatches = internalQuery({
+    args: lyricsRows,
+    handler: async (ctx, { organizationSlug, rows }) => {
+        const { _id } = await requireOrganizationBySlug(ctx, organizationSlug)
+        const mismatches = await Promise.all(
+            rows.map((row) => getStepMismatch(ctx, _id, row))
+        )
+
+        return mismatches.filter((mismatch) => mismatch !== null)
     },
 })
 

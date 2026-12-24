@@ -1,6 +1,8 @@
-// Usage: DATABASE_URL=… node scripts/migrate-from-postgres.mjs <organization slug> [--prod]
+// Usage: DATABASE_URL=… node scripts/migrate-from-postgres.mjs <organization slug> [--prod] [--relyric]
 // Copies the old product's rows into the Convex deployment. The old database
-// is only read. Running it again updates what it copied before.
+// is only read. Running it again updates what it copied before. --relyric
+// updates the lyrics of the songs copied before and nothing else. Either way it
+// fails if a song's lyrics take other steps than in the old tool.
 import { execFile } from 'node:child_process'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
@@ -11,6 +13,7 @@ const api = join(import.meta.dirname, '..', 'packages', 'api')
 
 const args = process.argv.slice(2)
 const deployment = args.includes('--prod') ? ['--prod'] : []
+const isRelyric = args.includes('--relyric')
 const organizationSlug = args.find((arg) => !arg.startsWith('--'))
 const { DATABASE_URL } = process.env
 
@@ -113,6 +116,39 @@ const STEPS = [
     },
 ]
 
+const LYRICS_STEP = {
+    name: 'lyrics',
+    into: 'catalog/legacyImport:importSongLyrics',
+    batchSize: 20,
+    read: (tx) => tx`select id as "legacyId", lyrics from song order by id`,
+}
+
+async function verifySteps(rows) {
+    const mismatches = []
+
+    for (let from = 0; from < rows.length; from += LYRICS_STEP.batchSize) {
+        mismatches.push(
+            ...JSON.parse(
+                await callConvex('catalog/legacyImport:listStepMismatches', {
+                    organizationSlug,
+                    rows: rows.slice(from, from + LYRICS_STEP.batchSize),
+                })
+            )
+        )
+    }
+
+    const checked = rows.filter(({ lyrics }) => lyrics !== '').length
+
+    console.log(
+        `steps: ${checked} songs with lyrics checked, ${mismatches.length} differ from the old tool`
+    )
+
+    if (mismatches.length > 0) {
+        console.error(mismatches)
+        process.exitCode = 1
+    }
+}
+
 try {
     // One snapshot, so that no step sees rows an earlier one did not. The
     // database itself refuses a write inside it.
@@ -121,7 +157,7 @@ try {
         async (tx) => {
             const read = []
 
-            for (const step of STEPS) {
+            for (const step of isRelyric ? [LYRICS_STEP] : STEPS) {
                 read.push({ ...step, rows: [...(await step.read(tx))] })
             }
 
@@ -139,6 +175,10 @@ try {
 
         console.log(`${name}: ${rows.length} read`)
     }
+
+    await verifySteps(
+        tables[0].rows.map(({ legacyId, lyrics }) => ({ legacyId, lyrics }))
+    )
 
     for (const context of ['catalog', 'karaoke']) {
         console.log(

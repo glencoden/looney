@@ -25,7 +25,9 @@ _Avoid_: host, permission role.
 
 **Syllable break**: The mark between two syllables of a word in lyrics. It is not a hyphen, which is part of the text and shown.
 
-**Syllable check**: Asking a model for the breaks of the words that have none. A person accepts what it proposes.
+**Pause**: A step during which nothing new is highlighted, marked `○` in stored lyrics and in the editor. It is part of the lyrics' timing, never of the text a singer or guest reads.
+
+**Syllable check**: Asking a model for the breaks of the words that have none. A person accepts what it proposes. It never touches a pause.
 
 **Favourite**: A mark the organization puts on a song to recommend it to guests. It is not a guest's personal choice.
 
@@ -72,7 +74,7 @@ _Avoid_: internal lip.
 
 **Note signal**: The datagrams the band's plugin sends as notes are played. Each note is a begin and an end, its two _phases_, of three datagrams each.
 
-**Step**: The lyrics moving by one syllable, caused by a note or a key. A _reset_ takes them back to the start.
+**Step**: The lyrics moving by one syllable or pause, caused by a note or a key. A _reset_ takes them back to the start.
 
 **Torn phase**: A phase whose three datagrams did not arrive together, the trace of a lost or doubled one.
 

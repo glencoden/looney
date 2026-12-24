@@ -45,6 +45,18 @@ test('asks once more after an answer that altered a word', async () => {
     })
 })
 
+test('refuses an answer that adds a pause, and never shows the model one', async () => {
+    generateText
+        .mockResolvedValueOnce(answer('sing○ing'))
+        .mockResolvedValueOnce(answer('sing-ing○'))
+
+    expect(await run('singing ○ a○long')).toMatchObject({
+        splits: null,
+        outcomes: ['invalid', 'invalid'],
+    })
+    expect(generateText.mock.calls[0]![0].prompt).not.toContain('○')
+})
+
 test('gives up after two failures, and records both', async () => {
     generateText
         .mockRejectedValueOnce(new Error('down'))

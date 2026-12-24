@@ -2,18 +2,20 @@ import { describe, expect, test } from 'vitest'
 import {
     applySplits,
     areSplitsOf,
+    countSteps,
     hasBreakBefore,
-    lyricsFromHyphenated,
     normalizeLyrics,
     parseLyrics,
+    plainLyrics,
     replaceWord,
     stripBreaks,
     toggleBreak,
     unsplitWords,
 } from './lyrics'
 
-/** Writes a break as `|`, which reads better. */
-const b = (text: string) => text.replaceAll('|', '\u2027')
+/** Writes a break as `|` and a pause as `%`, which reads better. */
+const b = (text: string) =>
+    text.replaceAll('|', '\u2027').replaceAll('%', '\u25cb')
 
 test('parses lines, words and syllables', () => {
     expect(parseLyrics(b('Sing|ing  a|long\r\n\r\n ex-girl|friend\n'))).toEqual(
@@ -28,12 +30,30 @@ test('parses lines, words and syllables', () => {
     expect(parseLyrics('')).toEqual([])
 })
 
-test('two breaks in a row hold a note', () => {
-    expect(parseLyrics(b('Yay|a||ee'))).toEqual([[['Yay', 'a', '', 'ee']]])
+test('every pause is a step of its own, wherever it stands', () => {
+    const lyrics = b('%Yay|a%ee% %\n\n%%\nyou')
+
+    expect(parseLyrics(lyrics)).toEqual([
+        [['', 'Yay', 'a', '', 'ee', ''], ['']],
+        [['', '']],
+        [['you']],
+    ])
+    expect(countSteps(lyrics)).toBe(10)
+})
+
+test('neither a doubled break nor white space is a pause', () => {
+    expect(parseLyrics(b(' Yay||a  ee \n'))).toEqual([[['Yay', 'a'], ['ee']]])
+})
+
+test('reads without breaks and pauses', () => {
+    expect(plainLyrics(b('%Sing|ing % a%long %\n%\n  you'))).toBe(
+        'Singing along\n\n  you'
+    )
 })
 
 test('drops a break at the edge of a word, and carriage returns', () => {
     expect(normalizeLyrics(b('|sing|ing|\r\n| you'))).toBe(b('sing|ing\n you'))
+    expect(normalizeLyrics(b('%|sing|%|ing'))).toBe(b('%sing%ing'))
 })
 
 describe('toggling a break', () => {
@@ -77,22 +97,24 @@ test('applies splits and touches nothing else', () => {
     expect(stripBreaks(split)).toBe(stripBreaks(lyrics))
 })
 
-test('accepts only splits that leave the word as it was', () => {
-    const words = ['singing', 'along']
+test('leaves words with a pause alone', () => {
+    const lyrics = b('sing%ing % singing% singing')
 
-    expect(areSplitsOf(words, [b('sing|ing')])).toBe(true)
-    expect(areSplitsOf(words, [b('Sing|ing')])).toBe(false)
-    expect(areSplitsOf(words, [b('sin|gin')])).toBe(false)
-    expect(areSplitsOf(words, [b('sing||ing')])).toBe(false)
-    expect(areSplitsOf(words, [b('|along')])).toBe(false)
+    expect(unsplitWords(lyrics)).toEqual(['singing'])
+    expect(applySplits(lyrics, [b('sing|ing')])).toBe(
+        b('sing%ing % singing% sing|ing')
+    )
 })
 
-test.each([
-    ['gam-ble, e-le-ven', 'gam|ble, e|le|ven'],
-    ['III--EEEE--IIII', 'III||EEEE||IIII'],
-    ['INTRO - RIFF', 'INTRO - RIFF'],
-    ['Ag-ain and -again you-', 'Ag|ain and -again you-'],
-    ['*-*-*\r\n1-2-', '*|*|*\n1|2-'],
-])('converts old lyrics: %s', (old, converted) => {
-    expect(lyricsFromHyphenated(old)).toBe(b(converted))
+test('accepts only splits that leave the word and the pauses as they were', () => {
+    const lyrics = b('singing % along a%way')
+
+    expect(areSplitsOf(lyrics, [b('sing|ing')])).toBe(true)
+    expect(areSplitsOf(lyrics, [b('Sing|ing')])).toBe(false)
+    expect(areSplitsOf(lyrics, [b('sin|gin')])).toBe(false)
+    expect(areSplitsOf(lyrics, [b('sing||ing')])).toBe(false)
+    expect(areSplitsOf(lyrics, [b('|along')])).toBe(false)
+    expect(areSplitsOf(lyrics, [b('a%long')])).toBe(false)
+    expect(areSplitsOf(lyrics, [b('along%')])).toBe(false)
+    expect(areSplitsOf(lyrics, ['away'])).toBe(false)
 })

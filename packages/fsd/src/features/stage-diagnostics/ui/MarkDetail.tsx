@@ -23,7 +23,9 @@ export function MarkDetail({ mark }: { mark: Mark | null }) {
                     {mark.step.isBack && ', back'}
                     {mark.step.syllable === null
                         ? ', moved nothing'
-                        : ` to “${mark.step.syllable}”`}
+                        : mark.step.syllable === ''
+                          ? ' to a pause'
+                          : ` to “${mark.step.syllable}”`}
                 </Text>
             ) : (
                 <>

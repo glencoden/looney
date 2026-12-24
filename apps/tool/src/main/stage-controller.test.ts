@@ -162,6 +162,31 @@ test('returns to the join code after the song, and back with the next note', () 
     expect(beat.place.word).toBe(2)
 })
 
+test('a note on a pause takes a step, and notes past the end none', () => {
+    openSession({
+        live: lip('l1', { ...SONGS[0]!, lyrics: 'One ○ two○' }),
+    })
+
+    const places = Array.from({ length: 5 }, () => {
+        note()
+
+        return [beat.place.word, beat.place.syllable]
+    })
+
+    expect(places).toEqual([
+        [1, 0],
+        [2, 0],
+        [2, 1],
+        [2, 1],
+        [2, 1],
+    ])
+    expect(view()).toBe('lyrics')
+    expect(steps().slice(-2)).toEqual([
+        ['note', null],
+        ['note', null],
+    ])
+})
+
 test('the same song twice in a row begins again', () => {
     openSession({ live: lip('l1') })
     note()

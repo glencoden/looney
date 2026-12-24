@@ -12,6 +12,12 @@ import {
     UserAvatar,
 } from '@looney/fsd/shared/ui'
 import logo from '@looney/ui/assets/logo-white.png'
+import {
+    Autocomplete,
+    AutocompleteContent,
+    AutocompleteInput,
+    AutocompleteItem,
+} from '@looney/ui/components/autocomplete'
 import { Badge } from '@looney/ui/components/badge'
 import { Button, buttonVariants } from '@looney/ui/components/button'
 import {
@@ -277,6 +283,22 @@ function Controls() {
                             <SelectItem value="glen">Glen</SelectItem>
                         </SelectContent>
                     </Select>
+                </Field>
+                <Field>
+                    <FieldLabel>Genre</FieldLabel>
+                    <Autocomplete
+                        items={['Indie', 'Pop', 'Rock']}
+                        openOnInputClick
+                    >
+                        <AutocompleteInput aria-label="Genre" />
+                        <AutocompleteContent>
+                            {(genre: string) => (
+                                <AutocompleteItem key={genre} value={genre}>
+                                    {genre}
+                                </AutocompleteItem>
+                            )}
+                        </AutocompleteContent>
+                    </Autocomplete>
                 </Field>
                 <TextField
                     label="Title"

@@ -163,7 +163,7 @@ export function SongList({
                                 <span className="min-w-0 truncate font-display text-2xl leading-normal">
                                     {nameOf(genre)}
                                 </span>
-                                <span className="text-sm font-bold tabular-nums opacity-80">
+                                <span className="text-sm font-bold tabular-nums">
                                     {members.length}
                                 </span>
                             </h2>
@@ -243,10 +243,10 @@ function SongRow({
             )}
         >
             <span className="min-w-0 flex-1">
-                <span className="block truncate text-xs leading-4 font-medium text-black/65">
+                <span className="block truncate text-[0.8125rem] leading-4 font-medium text-black/65">
                     <Highlight text={song.artist} search={search} />
                 </span>
-                <span className="block truncate text-base leading-6 font-bold">
+                <span className="block truncate text-[1.0625rem] leading-6 font-bold">
                     <Highlight text={song.title} search={search} />
                 </span>
             </span>

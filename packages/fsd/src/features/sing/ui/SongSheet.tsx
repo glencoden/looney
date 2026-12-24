@@ -1,4 +1,4 @@
-import { GUEST_LIP_LIMIT, isLipOpen, SINGER_NAME } from '@looney/domain/karaoke'
+import { isLipOpen, signUpRefusal, SINGER_NAME } from '@looney/domain/karaoke'
 import { classes } from '../lib/classes'
 import {
     CheckCircleIcon,
@@ -39,6 +39,11 @@ export function SongSheet({
     const [isFresh, setIsFresh] = useState(false)
     const open = lips.filter(({ status }) => isLipOpen(status))
     const own = open.find((lip) => lip.song._id === song._id)
+    const isFull =
+        signUpRefusal(
+            open.map((lip) => ({ songId: lip.song._id, status: lip.status })),
+            song._id
+        ) === 'LIP_LIMIT_REACHED'
     const failure =
         session.failure?.kind === 'sign-up' &&
         session.failure.song._id === song._id
@@ -104,7 +109,7 @@ export function SongSheet({
             )}
             {!isStarted ? (
                 <OpensIn startsAt={session.startsAt} />
-            ) : open.length >= GUEST_LIP_LIMIT ? (
+            ) : isFull ? (
                 <>
                     <Hint icon={<HourglassMediumIcon />}>
                         {texts.signUp.limit}

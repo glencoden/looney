@@ -83,5 +83,7 @@ export function calledLip(lips: readonly StandingLip[]): StandingLip | null {
     )
 }
 
-export const openLips = (lips: readonly MyLip[]) =>
-    lips.filter(({ status }) => isLipOpen(status))
+/** The open lip whose turn comes first. `lips` are in the order of `standings`. */
+export function nextLip(lips: readonly StandingLip[]): StandingLip | null {
+    return lips.find(({ status }) => isLipOpen(status)) ?? null
+}

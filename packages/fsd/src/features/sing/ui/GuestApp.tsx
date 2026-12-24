@@ -6,7 +6,7 @@ import { useSessionState } from '../../../entities/session'
 import { useNow } from '../../../shared/calendar'
 import { countdown } from '../lib/countdown'
 import type { Sheet, View } from '../lib/place'
-import { calledLip, standings } from '../lib/standing'
+import { calledLip, nextLip, standings } from '../lib/standing'
 import { useTexts } from '../model/dictionary'
 import { failureText } from '../model/failure-text'
 import type { GuestSession } from '../model/guest-session'
@@ -14,7 +14,7 @@ import { show } from '../model/place'
 import { useWakeLock } from '../model/wake-lock'
 import { BigButton } from './BigButton'
 import { BottomSheet } from './BottomSheet'
-import { CallBanner, CallOut } from './Call'
+import { CallOut, StandingBanner } from './Call'
 import { Ended } from './Ended'
 import { FeedbackForm } from './Feedback'
 import { MySongs } from './MySongs'
@@ -23,7 +23,8 @@ import { Neon } from './Neon'
 import { SongList } from './SongList'
 import { SongSheet } from './SongSheet'
 
-const ShareSheet = lazy(() => import('./ShareSheet'))
+const loadShareSheet = () => import('./ShareSheet')
+const ShareSheet = lazy(loadShareSheet)
 
 /** The whole of the app for one session, whichever kind it is. */
 export function GuestApp({
@@ -40,6 +41,7 @@ export function GuestApp({
     const lips = standings(session.lips, session.queue)
     const open = lips.filter(({ status }) => isLipOpen(status))
     const called = calledLip(lips)
+    const next = nextLip(lips)
     const callKey = called && `${called._id}:${called.standing.kind}`
     const [seenCalls, setSeenCalls] = useState<string[]>([])
 
@@ -58,6 +60,15 @@ export function GuestApp({
             ? session.band
             : `${session.title} · ${session.band}`
     }, [session.isDemo, session.title, session.band])
+
+    // The code to draw comes after the app, and before anyone asks for it.
+    useEffect(() => {
+        if (session.joinLink !== null) {
+            const timer = setTimeout(loadShareSheet, 3000)
+
+            return () => clearTimeout(timer)
+        }
+    }, [session.joinLink])
 
     if (state === 'ended') {
         return <Ended session={session} lips={lips} websiteUrl={websiteUrl} />
@@ -95,8 +106,8 @@ export function GuestApp({
                     <span className="min-w-0 truncate">{texts.offline}</span>
                 </p>
             )}
-            {called && (
-                <CallBanner lip={called} onShow={() => showScreen('mine')} />
+            {next && (called || view.screen !== 'mine') && (
+                <StandingBanner lip={next} onShow={() => showScreen('mine')} />
             )}
             <main className="relative min-h-0 flex-1">
                 <div
@@ -248,7 +259,7 @@ export function GuestApp({
                 )}
                 {withdrawn && (
                     <div className="flex flex-col gap-4 px-4 pt-3 pb-4">
-                        <h2 className="text-2xl leading-8 font-bold break-words">
+                        <h2 className="text-2xl leading-8 font-bold break-words hyphens-auto">
                             {texts.mine.withdrawQuestion(withdrawn.song.title)}
                         </h2>
                         <div className="grid grid-cols-2 gap-3">
@@ -301,7 +312,7 @@ function StartsIn({ startsAt }: { startsAt: number }) {
                             key={index}
                             className={classes(
                                 'inline-block text-center',
-                                character === ':' ? 'w-[0.35em]' : 'w-[0.62em]'
+                                character === ':' ? 'w-[0.3em]' : 'w-[0.58em]'
                             )}
                         >
                             {character}

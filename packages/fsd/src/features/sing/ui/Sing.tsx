@@ -2,16 +2,17 @@ import { api } from '@looney/api/convex'
 import { ConvexProvider, ConvexReactClient, useQuery } from 'convex/react'
 import { useEffect } from 'react'
 import { dictionaryFor } from '../lib/dictionary'
-import type { View } from '../lib/place'
+import type { Route, View } from '../lib/place'
 import { useDemoSession } from '../model/demo-session'
 import { DictionaryContext, useTexts } from '../model/dictionary'
-import { useLiveSession } from '../model/live-session'
+import { useLiveSession, type HeadStart } from '../model/live-session'
 import { enterDemo, enterSession, usePlace } from '../model/place'
 import { watchPresses } from '../model/press'
 import { watchViewport } from '../model/viewport'
 import { BigButton } from './BigButton'
 import { Frame, Notice } from './Frame'
 import { GuestApp } from './GuestApp'
+import { Mishap } from './Mishap'
 import { Neon } from './Neon'
 import { SongListPending } from './SongList'
 
@@ -24,10 +25,12 @@ const clientFor = (url: string) => (client ??= new ConvexReactClient(url))
 export function Sing({
     convexUrl,
     websiteUrl,
+    headStart,
 }: {
     convexUrl: string
     /** Where the band is found once a session has ended. */
     websiteUrl?: string
+    headStart?: HeadStart
 }) {
     const { route, view } = usePlace()
     const texts = dictionaryFor(navigator.languages)
@@ -42,26 +45,68 @@ export function Sing({
     return (
         <DictionaryContext value={texts}>
             <Frame>
-                {route.kind === 'demo' ? (
-                    <Demo view={view} />
-                ) : route.kind === 'unknown' ? (
-                    <DeadEnd />
-                ) : (
-                    <ConvexProvider client={clientFor(convexUrl)}>
-                        {route.kind === 'session' ? (
-                            <Session
-                                key={route.joinCode}
-                                joinCode={route.joinCode}
-                                view={view}
-                                websiteUrl={websiteUrl}
-                            />
-                        ) : (
-                            <OldJoinLink secret={route.secret} />
-                        )}
-                    </ConvexProvider>
-                )}
+                <Mishap fallback={<Broken />}>
+                    <Screens
+                        route={route}
+                        view={view}
+                        convexUrl={convexUrl}
+                        websiteUrl={websiteUrl}
+                        headStart={headStart}
+                    />
+                </Mishap>
             </Frame>
         </DictionaryContext>
+    )
+}
+
+function Screens({
+    route,
+    view,
+    convexUrl,
+    websiteUrl,
+    headStart,
+}: {
+    route: Route
+    view: View
+    convexUrl: string
+    websiteUrl?: string
+    headStart?: HeadStart
+}) {
+    return route.kind === 'demo' ? (
+        <Demo view={view} />
+    ) : route.kind === 'unknown' ? (
+        <DeadEnd />
+    ) : (
+        <ConvexProvider client={clientFor(convexUrl)}>
+            {route.kind === 'session' ? (
+                <Session
+                    key={route.joinCode}
+                    joinCode={route.joinCode}
+                    view={view}
+                    websiteUrl={websiteUrl}
+                    headStart={headStart}
+                />
+            ) : (
+                <OldJoinLink secret={route.secret} />
+            )}
+        </ConvexProvider>
+    )
+}
+
+/** Something threw. Loading the address again is all there is to offer. */
+function Broken() {
+    const texts = useTexts()
+
+    return (
+        <Notice
+            action={
+                <BigButton onClick={() => location.reload()}>
+                    {texts.reload}
+                </BigButton>
+            }
+        >
+            {texts.failed}
+        </Notice>
     )
 }
 
@@ -73,12 +118,14 @@ function Session({
     joinCode,
     view,
     websiteUrl,
+    headStart,
 }: {
     joinCode: string
     view: View
     websiteUrl?: string
+    headStart?: HeadStart
 }) {
-    const session = useLiveSession(joinCode)
+    const session = useLiveSession(joinCode, headStart)
 
     if (session === undefined) {
         return <SongListPending />

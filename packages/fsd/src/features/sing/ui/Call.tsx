@@ -8,8 +8,8 @@ import { BigButton } from './BigButton'
 import { Equalizer } from './MyLip'
 import { Neon } from './Neon'
 
-/** Along the top of every screen while the guest is about to sing or singing. */
-export function CallBanner({
+/** Along the top of a screen: where the guest's next lip stands. */
+export function StandingBanner({
     lip,
     onShow,
 }: {
@@ -17,7 +17,7 @@ export function CallBanner({
     onShow: () => void
 }) {
     const texts = useTexts()
-    const isLive = lip.standing.kind === 'live'
+    const { kind } = lip.standing
 
     return (
         <button
@@ -25,12 +25,14 @@ export function CallBanner({
             onClick={onShow}
             className={classes(
                 'relative flex h-14 w-full shrink-0 touch-manipulation items-center gap-3 border-b-2 border-black px-4 text-left outline-none',
-                isLive
-                    ? 'bg-black text-yellow-300 pressed:bg-blue-950'
-                    : 'bg-accent text-black pressed:bg-yellow-200'
+                kind === 'live'
+                    ? 'bg-black text-yellow-300 pressed:bg-blue-900'
+                    : kind === 'up-next'
+                      ? 'bg-accent text-black pressed:bg-yellow-200'
+                      : 'bg-blue-950 text-white pressed:bg-blue-800'
             )}
         >
-            {isLive && <Equalizer />}
+            {kind === 'live' && <Equalizer />}
             <span className="min-w-0 flex-1">
                 <span className="block truncate text-base leading-5 font-bold">
                     {standingText(lip.standing, texts)}

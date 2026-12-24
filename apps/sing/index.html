@@ -8,11 +8,19 @@
         />
         <meta name="theme-color" content="#e60076" />
         <meta name="robots" content="noindex" />
+        <meta name="mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-title" content="Sing" />
         <meta
             name="description"
             content="Pick a song and sing it with the band."
         />
         <title>Sing</title>
+        <style>
+            /* The stage, before the stylesheet has arrived. */
+            html {
+                background: #e60076;
+            }
+        </style>
         <link rel="manifest" href="/site.webmanifest" />
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link
@@ -36,6 +44,41 @@
             crossorigin
             href="/src/fonts/poppins-latin-700-normal.woff2"
         />
+        <script>
+            // Asks for the session while the app itself is still on its
+            // way, so that a first scan shows the songs as soon as it runs.
+            ;(function () {
+                var match = location.pathname.match(/^\/j\/([^/]+)\/?$/)
+
+                if (!match) {
+                    return
+                }
+
+                var joinCode = decodeURIComponent(match[1])
+
+                window.__headStart = {
+                    joinCode: joinCode,
+                    session: fetch('%VITE_CONVEX_URL%/api/query', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            path: 'karaoke/guest:readSession',
+                            args: { joinCode: joinCode },
+                            format: 'json',
+                        }),
+                    })
+                        .then(function (response) {
+                            return response.json()
+                        })
+                        .then(function (answer) {
+                            return answer.status === 'success'
+                                ? answer.value
+                                : undefined
+                        })
+                        .catch(function () {}),
+                }
+            })()
+        </script>
     </head>
     <body>
         <div id="root"></div>

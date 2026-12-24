@@ -26,12 +26,10 @@ export function Ended({
                 <Neon as="h1" isFlickering className="text-6xl">
                     {texts.ended.title}
                 </Neon>
-                <p className="mt-2 text-lg font-bold break-words">
+                <p className="mt-2 text-lg font-bold break-words hyphens-auto">
                     {session.title}
                 </p>
-                <p className="font-medium break-words opacity-80">
-                    {session.band}
-                </p>
+                <p className="font-medium break-words">{session.band}</p>
             </header>
             {sung.length > 0 && (
                 <section>

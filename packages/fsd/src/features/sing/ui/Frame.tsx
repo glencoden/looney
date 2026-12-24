@@ -23,7 +23,7 @@ export function Notice({
 }) {
     return (
         <div className="flex h-full flex-col justify-center gap-6 px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-center">
-            <p className="text-2xl leading-8 font-bold break-words">
+            <p className="text-2xl leading-8 font-bold break-words hyphens-auto">
                 {children}
             </p>
             {action}

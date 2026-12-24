@@ -52,7 +52,6 @@ export function MyLip({
                 </span>
                 {action}
             </div>
-            {kind === 'live' && <div aria-hidden className="shimmer-border" />}
         </div>
     )
 }

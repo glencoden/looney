@@ -8,6 +8,7 @@ createRoot(document.getElementById('root')!).render(
         <Sing
             convexUrl={import.meta.env.VITE_CONVEX_URL}
             websiteUrl={import.meta.env.VITE_WEBSITE_URL}
+            headStart={window.__headStart}
         />
     </StrictMode>
 )

@@ -100,6 +100,7 @@ const en = {
         demo: 'Try the demo',
     },
     dismiss: 'Dismiss',
+    reload: 'Load again',
     failed: 'That did not work. Try again.',
     refusal: {
         NOT_FOUND: 'This is no longer on the list.',
@@ -204,6 +205,7 @@ const de: Dictionary = {
         demo: 'Demo ausprobieren',
     },
     dismiss: 'Ausblenden',
+    reload: 'Neu laden',
     failed: 'Das hat nicht geklappt. Versuch’s nochmal.',
     refusal: {
         NOT_FOUND: 'Das steht nicht mehr auf der Liste.',

@@ -8,8 +8,8 @@ import {
 } from 'react'
 
 const DRAG_STARTS_PX = 8
-const DISMISS_PX = 96
-const FLING_PX_PER_MS = 0.6
+const DISMISS_PX = 72
+const FLING_PX_PER_MS = 0.4
 
 /**
  * A sheet of paper that comes up from the foot of the app. It stays mounted
@@ -142,7 +142,7 @@ export function BottomSheet({
             className={classes(
                 'absolute inset-0 z-40 flex flex-col justify-end',
                 // Hidden only once it has slid away, and there at once.
-                !isOpen && 'invisible transition-[visibility] duration-200'
+                !isOpen && 'invisible transition-[visibility] duration-[180ms]'
             )}
             inert={!isOpen}
         >
@@ -150,7 +150,7 @@ export function BottomSheet({
                 aria-hidden
                 onClick={onClose}
                 className={classes(
-                    'absolute inset-0 bg-black/60 transition-opacity duration-200',
+                    'absolute inset-0 bg-black/60 transition-opacity duration-[180ms]',
                     !isOpen && 'opacity-0'
                 )}
             />
@@ -165,7 +165,7 @@ export function BottomSheet({
                 onPointerUp={end}
                 onPointerCancel={end}
                 className={classes(
-                    'surface-paper relative max-h-full touch-none border-t-4 border-black bg-white pb-[env(safe-area-inset-bottom)] transition-transform duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] will-change-transform outline-none',
+                    'surface-paper relative max-h-full touch-none border-t-4 border-black bg-white pb-[env(safe-area-inset-bottom)] transition-transform duration-[180ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] will-change-transform outline-none',
                     !isOpen && 'translate-y-full'
                 )}
             >

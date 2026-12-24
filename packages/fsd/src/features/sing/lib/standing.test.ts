@@ -1,6 +1,6 @@
 import type { LipStatus } from '@looney/domain/karaoke'
 import { expect, test } from 'vitest'
-import { calledLip, standings, type MyLip } from './standing'
+import { calledLip, nextLip, standings, type MyLip } from './standing'
 
 const lip = (id: string, status: LipStatus, isPending = false): MyLip => ({
     _id: id,
@@ -71,4 +71,13 @@ test('the called lip is the one on stage, else the next one up', () => {
     expect(called(lip('a', 'live'), lip('b', 'up-next'))).toBe('a')
     expect(called(lip('b', 'up-next'), lip('c', 'waiting'))).toBe('b')
     expect(called(lip('c', 'waiting'), lip('d', 'sung'))).toBeNull()
+})
+
+test('the next lip is the open one whose turn comes first', () => {
+    const next = (...lips: MyLip[]) =>
+        nextLip(standings(lips, ['b', 'c']))?._id ?? null
+
+    expect(next(lip('c', 'waiting'), lip('b', 'waiting'))).toBe('b')
+    expect(next(lip('d', 'sung'), lip('c', 'waiting'))).toBe('c')
+    expect(next(lip('d', 'sung'), lip('e', 'withdrawn'))).toBeNull()
 })

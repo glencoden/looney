@@ -16,6 +16,12 @@ type SessionContent = NonNullable<
     FunctionReturnType<typeof api.karaoke.guest.readSession>
 >
 
+/**
+ * What the page asked the server for before the app ran: the answer of
+ * `readSession` for the join code, or undefined where that failed.
+ */
+export type HeadStart = { joinCode: string; session: Promise<unknown> }
+
 const REJOIN_MS = 5000
 const SINGER = 'singer'
 
@@ -34,7 +40,8 @@ const isGone = (result: unknown) =>
  * which makes this phone the same guest every time.
  */
 export function useLiveSession(
-    joinCode: string
+    joinCode: string,
+    headStart?: HeadStart
 ): GuestSession | null | undefined {
     const tokenKey = `guest.${joinCode}`
     const sessionKey = `session.${joinCode}`
@@ -42,6 +49,7 @@ export function useLiveSession(
     const [remembered] = useState(
         () => readStoredJson<SessionContent>(sessionKey) ?? undefined
     )
+    const [early, setEarly] = useState<SessionContent | null>()
     const [singerName, setSingerName] = useState(() => readStored(SINGER) ?? '')
     const [signingUp, setSigningUp] = useState<MyLip[]>([])
     const [withdrawing, setWithdrawing] = useState<string[]>([])
@@ -49,6 +57,9 @@ export function useLiveSession(
     const [failure, setFailure] = useState<Failure | null>(null)
     const [joinAttempt, setJoinAttempt] = useState(0)
     const joining = useRef<Promise<string> | null>(null)
+    // The token a join has just given, for an act that comes before the
+    // render that knows it: asking again would make a second guest.
+    const granted = useRef<string | null>(null)
 
     // `useQueries` subscribes anew for every new object, so this one must
     // stay the same whether or not the compiler memoizes this hook.
@@ -78,7 +89,12 @@ export function useLiveSession(
     const answered: SessionContent | null | undefined = answerOf(
         results.session
     )
-    const session = answered === undefined ? remembered : answered
+    const session =
+        answered !== undefined
+            ? answered
+            : early !== undefined
+              ? early
+              : remembered
     const queue: FunctionReturnType<typeof api.karaoke.guest.readQueue> =
         answerOf(results.queue)
     const me: FunctionReturnType<typeof api.karaoke.guest.me> | undefined =
@@ -89,12 +105,15 @@ export function useLiveSession(
     const canJoin = token === null && answered?.endedAt === null && !isTokenDead
 
     function ensureToken(): Promise<string> {
-        if (token !== null) {
-            return Promise.resolve(token)
+        const known = token ?? granted.current
+
+        if (known !== null) {
+            return Promise.resolve(known)
         }
 
         joining.current ??= join({ joinCode })
             .then(({ guestToken }) => {
+                granted.current = guestToken
                 writeStored(tokenKey, guestToken)
                 setStoredToken(guestToken)
 
@@ -108,6 +127,20 @@ export function useLiveSession(
     }
 
     useEffect(() => {
+        let isWanted = headStart?.joinCode === joinCode
+
+        void headStart?.session.then((answer) => {
+            if (isWanted) {
+                setEarly(answer as SessionContent | null | undefined)
+            }
+        })
+
+        return () => {
+            isWanted = false
+        }
+    }, [headStart, joinCode])
+
+    useEffect(() => {
         if (answered !== undefined) {
             writeStored(sessionKey, answered && JSON.stringify(answered))
         }
@@ -118,6 +151,7 @@ export function useLiveSession(
             return
         }
 
+        granted.current = null
         writeStored(tokenKey, null)
         // After the render that found it dead, not within it.
         queueMicrotask(() => setStoredToken(null))

@@ -1,8 +1,19 @@
 'use client'
 
+import {
+    ConfirmDialog,
+    EmptyState,
+    Highlight,
+    matchesSearch,
+    PageHeader,
+    Refusal,
+    SearchField,
+    TextField,
+    UserAvatar,
+} from '@looney/fsd/shared/ui'
 import logo from '@looney/ui/assets/logo-white.png'
 import { Badge } from '@looney/ui/components/badge'
-import { Button } from '@looney/ui/components/button'
+import { Button, buttonVariants } from '@looney/ui/components/button'
 import {
     Card,
     CardContent,
@@ -12,6 +23,14 @@ import {
     CardTitle,
 } from '@looney/ui/components/card'
 import { Checkbox } from '@looney/ui/components/checkbox'
+import {
+    Command,
+    CommandEmpty,
+    CommandGroup,
+    CommandInput,
+    CommandItem,
+    CommandList,
+} from '@looney/ui/components/command'
 import {
     Dialog,
     DialogContent,
@@ -27,11 +46,7 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from '@looney/ui/components/dropdown-menu'
-import {
-    Field,
-    FieldDescription,
-    FieldLabel,
-} from '@looney/ui/components/field'
+import { Field, FieldLabel } from '@looney/ui/components/field'
 import { Input } from '@looney/ui/components/input'
 import {
     InputOTP,
@@ -39,12 +54,23 @@ import {
     InputOTPSlot,
 } from '@looney/ui/components/input-otp'
 import {
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
+} from '@looney/ui/components/popover'
+import { RadioGroup, RadioGroupItem } from '@looney/ui/components/radio-group'
+import { ScrollArea } from '@looney/ui/components/scroll-area'
+import {
     Select,
     SelectContent,
     SelectItem,
     SelectTrigger,
     SelectValue,
 } from '@looney/ui/components/select'
+import { Skeleton } from '@looney/ui/components/skeleton'
+import { toastFailure } from '@looney/ui/components/sonner'
+import { Spinner } from '@looney/ui/components/spinner'
+import { Switch } from '@looney/ui/components/switch'
 import {
     Table,
     TableBody,
@@ -54,27 +80,138 @@ import {
     TableRow,
 } from '@looney/ui/components/table'
 import { Tabs, TabsList, TabsTrigger } from '@looney/ui/components/tabs'
+import { Text } from '@looney/ui/components/text'
 import { Textarea } from '@looney/ui/components/textarea'
 import {
     Tooltip,
     TooltipContent,
     TooltipTrigger,
 } from '@looney/ui/components/tooltip'
-import { MicrophoneStageIcon, PlusIcon, StarIcon } from '@phosphor-icons/react'
+import { busy } from '@looney/ui/lib/busy'
+import {
+    MicrophoneStageIcon,
+    MusicNotesIcon,
+    PlusIcon,
+    StarIcon,
+} from '@phosphor-icons/react'
 import Image from 'next/image'
-import type { ReactNode } from 'react'
+import Link from 'next/link'
+import { useState, type ReactNode } from 'react'
 
 const SCALES = ['blue', 'pink', 'yellow'] as const
 const STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950] as const
+
+const SONGS = [
+    'Bohemian Rhapsody',
+    'Mr. Brightside',
+    'Déjà Vu',
+    'Schrei nach Liebe',
+    'What’s Up?',
+    'Zombie',
+]
+
+const PEOPLE = [
+    { name: 'Ada Lovelace', email: 'ada@band.test' },
+    { name: '', email: 'glen@band.test' },
+]
+
+const TITLE_BOUND = { field: 'title', maxLength: 80, required: true }
 
 const SLOTS = ['Drums', 'Guitar', 'Bass', 'Host']
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
     return (
         <section className="flex flex-col gap-4">
-            <h2 className="text-xl font-semibold">{title}</h2>
+            <Text variant="heading">{title}</Text>
             {children}
         </section>
+    )
+}
+
+function SongPicker() {
+    const [isOpen, setIsOpen] = useState(false)
+    const [song, setSong] = useState<string | null>(null)
+
+    return (
+        <Popover open={isOpen} onOpenChange={setIsOpen}>
+            <PopoverTrigger
+                render={
+                    <Button variant="outline">{song ?? 'Pick a song'}</Button>
+                }
+            />
+            <PopoverContent align="start" className="p-0">
+                <Command>
+                    <CommandInput placeholder="Search songs" />
+                    <CommandList>
+                        <CommandEmpty>No song found</CommandEmpty>
+                        <CommandGroup heading="Rock">
+                            {SONGS.map((title) => (
+                                <CommandItem
+                                    key={title}
+                                    data-checked={title === song}
+                                    onSelect={() => {
+                                        setSong(title)
+                                        setIsOpen(false)
+                                    }}
+                                >
+                                    {title}
+                                </CommandItem>
+                            ))}
+                        </CommandGroup>
+                    </CommandList>
+                </Command>
+            </PopoverContent>
+        </Popover>
+    )
+}
+
+function DeleteSetlist() {
+    const [isOpen, setIsOpen] = useState(false)
+
+    return (
+        <>
+            <Button variant="outline" onClick={() => setIsOpen(true)}>
+                Confirm
+            </Button>
+            <ConfirmDialog
+                open={isOpen}
+                onOpenChange={setIsOpen}
+                title="Delete “Summer 2026”?"
+                consequence="Its public page stops working."
+                confirmLabel="Delete"
+                onConfirm={async () => {
+                    await new Promise((resolve) => setTimeout(resolve, 1500))
+                    throw new Error('Refused, to show what that looks like')
+                }}
+            />
+        </>
+    )
+}
+
+function SongSearch() {
+    const [search, setSearch] = useState('')
+
+    return (
+        <div className="flex flex-col gap-4">
+            <SearchField
+                label="Search songs"
+                value={search}
+                onValueChange={setSearch}
+            />
+            <Card size="sm" className="py-0">
+                <ScrollArea className="h-44">
+                    <ul className="divide-y-2 divide-black">
+                        {SONGS.filter((title) =>
+                            matchesSearch(title, search)
+                        ).map((title) => (
+                            <li key={title} className="px-3 py-3 font-medium">
+                                <Highlight text={title} search={search} />
+                            </li>
+                        ))}
+                    </ul>
+                </ScrollArea>
+            </Card>
+        </div>
     )
 }
 
@@ -90,6 +227,7 @@ function Controls() {
                 <Button variant="ghost">Ghost</Button>
                 <Button variant="link">Link</Button>
                 <Button disabled>Disabled</Button>
+                <Button {...busy(true)}>Saving</Button>
             </div>
             <div className="flex flex-wrap items-center gap-4">
                 <Button size="lg" variant="secondary">
@@ -117,11 +255,11 @@ function Controls() {
                 <Badge variant="destructive">Cancelled</Badge>
             </div>
             <div className="grid max-w-xl gap-4 sm:grid-cols-2">
-                <Field>
-                    <FieldLabel htmlFor="design-title">Title</FieldLabel>
-                    <Input id="design-title" placeholder="Kiezkaraoke" />
-                    <FieldDescription>Shown on the event.</FieldDescription>
-                </Field>
+                <TextField
+                    label="Title"
+                    bound={TITLE_BOUND}
+                    placeholder="Kiezkaraoke"
+                />
                 <Field>
                     <FieldLabel>Member</FieldLabel>
                     <Select
@@ -140,7 +278,13 @@ function Controls() {
                         </SelectContent>
                     </Select>
                 </Field>
-                <Field className="sm:col-span-2">
+                <TextField
+                    label="Title"
+                    bound={TITLE_BOUND}
+                    defaultValue=" "
+                    error="This cannot be empty."
+                />
+                <Field className="max-sm:order-last sm:col-span-2">
                     <FieldLabel htmlFor="design-note">Note</FieldLabel>
                     <Textarea id="design-note" placeholder="Free text" />
                 </Field>
@@ -155,6 +299,33 @@ function Controls() {
                         {label}
                     </label>
                 ))}
+            </div>
+            <div className="flex flex-wrap items-center gap-6">
+                <label className="flex items-center gap-3 text-sm font-medium">
+                    <Switch defaultChecked />
+                    Public
+                </label>
+                <RadioGroup
+                    defaultValue="member"
+                    aria-label="Role"
+                    className="flex w-auto gap-6"
+                >
+                    {['admin', 'member'].map((role) => (
+                        <label
+                            key={role}
+                            className="flex items-center gap-2 text-sm font-medium capitalize"
+                        >
+                            <RadioGroupItem value={role} />
+                            {role}
+                        </label>
+                    ))}
+                </RadioGroup>
+                <div className="flex items-center gap-2">
+                    {PEOPLE.map((person) => (
+                        <UserAvatar key={person.email} user={person} />
+                    ))}
+                </div>
+                <Spinner />
             </div>
             <InputOTP maxLength={6} value="123" onChange={() => {}}>
                 <InputOTPGroup>
@@ -192,6 +363,14 @@ function Controls() {
                         </DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>
+                <SongPicker />
+                <DeleteSetlist />
+                <Button
+                    variant="outline"
+                    onClick={() => toastFailure('The song was not saved.')}
+                >
+                    Fail
+                </Button>
                 <Tabs defaultValue="events">
                     <TabsList>
                         <TabsTrigger value="events">Events</TabsTrigger>
@@ -206,7 +385,7 @@ function Controls() {
 
 export default function DesignPage() {
     return (
-        <main className="mx-auto flex max-w-6xl flex-col gap-12 px-main py-main">
+        <main className="mx-auto flex max-w-6xl flex-col gap-12 py-main px-main">
             <header className="flex flex-wrap items-center gap-8">
                 <Image src={logo} alt="Looneytunez" className="w-40" priority />
                 <h1 className="animate-flicker-secondary font-display text-5xl">
@@ -237,21 +416,29 @@ export default function DesignPage() {
 
             <Section title="Type">
                 <div className="flex flex-col gap-3">
-                    <p className="animate-flicker-primary font-display text-5xl">
+                    <Text variant="display" className="animate-flicker-primary">
                         Looneytunez
-                    </p>
-                    <p className="animate-flicker-accent font-display text-4xl">
-                        Live Karaoke
-                    </p>
-                    <p className="text-3xl font-black">Poppins Black 900</p>
-                    <p className="text-xl font-semibold">Poppins Semibold</p>
-                    <p className="max-w-prose">
-                        Body text on the stage. Pick a song, put your name on
-                        the list and the band plays it live with you.
-                    </p>
-                    <p className="text-sm text-muted-foreground">
-                        Muted text on the stage.
-                    </p>
+                    </Text>
+                    <Text variant="title" as="p">
+                        Title
+                    </Text>
+                    <Text variant="heading" as="p">
+                        Heading
+                    </Text>
+                    <Text className="max-w-prose">
+                        Body. Pick a song, put your name on the list and the
+                        band plays it live with you.
+                    </Text>
+                    <Text variant="support">Support</Text>
+                    <Text variant="support" strong>
+                        Support, strong
+                    </Text>
+                    <Text variant="support" muted>
+                        Support, muted
+                    </Text>
+                    <Text variant="meta" muted numeric>
+                        Meta, 12:30
+                    </Text>
                 </div>
             </Section>
 
@@ -263,9 +450,6 @@ export default function DesignPage() {
                 <Card>
                     <CardHeader>
                         <CardTitle>Controls inside a card</CardTitle>
-                        <CardDescription>
-                            The same components, reading the paper tokens.
-                        </CardDescription>
                     </CardHeader>
                     <CardContent>
                         <Controls />
@@ -348,6 +532,46 @@ export default function DesignPage() {
                                 </div>
                             )
                         )}
+                    </div>
+                </div>
+            </Section>
+
+            <Section title="Screen parts">
+                <div className="grid gap-6 lg:grid-cols-2">
+                    <div>
+                        <PageHeader
+                            title="Setlists"
+                            actions={
+                                <Button variant="accent">
+                                    <PlusIcon weight="bold" />
+                                    New setlist
+                                </Button>
+                            }
+                        />
+                        <EmptyState
+                            icon={MusicNotesIcon}
+                            line="No setlists yet"
+                            action={
+                                <Button variant="secondary">New setlist</Button>
+                            }
+                        />
+                    </div>
+                    <div className="flex flex-col gap-6">
+                        <SongSearch />
+                        <Refusal error={new Error('Unknown')} />
+                        <div className="flex flex-col gap-3">
+                            <Skeleton className="h-7 w-40" />
+                            <Skeleton className="h-16" />
+                        </div>
+                        <Link
+                            href="/design/full-screen"
+                            className={buttonVariants({
+                                variant: 'outline',
+                                className: 'self-start',
+                            })}
+                        >
+                            Full-screen frame
+                        </Link>
                     </div>
                 </div>
             </Section>

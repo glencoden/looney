@@ -11,6 +11,7 @@ import { adminMutation, adminQuery } from '../lib/functions'
 import { catalogTables } from './tables'
 import {
     claimSyllableCheck,
+    getSyllableCheckState,
     recordGeneration,
     settleSyllableCheck,
 } from './syllableCheckModel'
@@ -24,13 +25,8 @@ export const request = adminMutation({
 /** Null once it has expired. */
 export const get = adminQuery({
     args: { syllableCheckId: v.id('syllable_check') },
-    handler: async (ctx, { syllableCheckId }) => {
-        const check = await ctx.db.get(syllableCheckId)
-
-        return check?.organizationId === ctx.organization._id
-            ? check.state
-            : null
-    },
+    handler: async (ctx, { syllableCheckId }) =>
+        getSyllableCheckState(ctx, ctx.organization._id, syllableCheckId),
 })
 
 export const read = internalQuery({

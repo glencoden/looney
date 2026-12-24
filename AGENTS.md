@@ -73,6 +73,7 @@ A context touches another context's tables only through that context's model fun
 - **Side effects.** A mutation schedules mail and model calls with `ctx.scheduler.runAfter(0, …)`, so a provider outage never rolls back the row.
 - **Model calls** run in Convex actions through `packages/ai`: a mutation claims the work, the action calls the model, one mutation lands the result or the failure. A harness holds what is fixed about a call; `generate` is the only place that sends one, and records each request through the caller's `GenerationStore`. Tests mock `@looney/ai` itself.
 - **Mail** goes through `sendMail` in `mail/send.ts`, which never sends to a test identity.
+- **Reads.** `.collect()` only where the organization's own acts bound the rows: songs, setlists, members, upcoming events. What grows with use (past events, sessions, lips, guests, diagnostics) is paginated or read by a bounded index range. A list never returns lyrics.
 - **Tests.** Rules are tested in `domain`. Every refusal and every invariant of a model has a `convex-test` test beside it, built on `convex/lib/test.setup.ts`.
 
 ## Frontend
@@ -82,7 +83,7 @@ Each app's root is the FSD `app` layer and its routes are the `pages` layer. A r
 - A slice has segments (`ui`, `model`, `lib`) and a named-export `index.ts`. Imports are relative inside a slice and `@looney/fsd/<layer>/<slice>` across slices. A layer imports only from layers below.
 - `packages/fsd` imports nothing from Next.js or Electron. Navigation enters a slice as a prop: a link as `AppLink` from `shared/navigation`, which `cloud` implements in `lib/AppLink.tsx`.
 - A slice in an organization reads it, the user and their role from `useMembership()` in `entities/membership`.
-- `shared/ui` holds the parts screens are made of (`PageHeader`, `EmptyState`, `TextField`, `EditableText`, `ConfirmDialog`, …). An act's wait and refusal come from `useAct()` in `shared/convex`, shown with `busy()` on its button and `Refusal` beside it.
+- `shared/ui` holds the parts screens are made of (`PageHeader`, `EmptyState`, `TextField`, `EditableText`, `ConfirmDialog`, …). An act's wait and refusal come from `useAct()` in `shared/convex`, shown with `busy()` on its button and `Refusal` beside it. An act that removes its own row runs in the part that stays, so its refusal has a place. An optimistic update changes a query's result with `changeQuery`.
 - An `entities` slice exists only where more than one feature reshapes the same Convex type.
 - `packages/ui/src/components` holds shadcn components restyled to the design system, ours to edit. Add one with `pnpm dlx shadcn@latest add <name>` in `packages/ui`, then restyle it like its neighbours. Product components go in `fsd`.
 - Folders and non-component files are kebab-case, component files PascalCase. Name a file by what it does; no `use` prefix.
@@ -102,7 +103,7 @@ Signed-in routes live under `/[organizationSlug]`. The `(shell)` group renders t
 - **Instant feedback.** Every pressable shows a pressed state on touch-down. A write is optimistic where its result is predictable; otherwise the control that started it shows the wait and keeps its label.
 - **Pending is designed.** A loading view has the geometry of the loaded one.
 - **Success is the changed thing itself**, not a toast. A refusal appears next to the control that caused it.
-- **Destructive acts** ask once, in a dialog that names the thing.
+- **Destructive acts** ask once, in a dialog that names the thing. Taking one line out of a list that is retyped in a moment (a schedule item, a song of a setlist) asks nothing.
 - Every screen works at 360 px wide and on a desktop.
 
 ## Design system
@@ -112,6 +113,7 @@ Neo-brutalist: square corners, black borders, hard offset shadows, three brand c
 - **Scales.** `packages/ui/src/styles/scales.css` redeclares blue, pink and yellow. A brand colour changes there and nowhere else.
 - **Two surfaces.** The stage is the blue page with light text; paper is a white sheet on it with dark text. `globals.css` declares the semantic tokens per surface; cards, dialogs, sheets and menus switch to paper by themselves, and `surface-paper` does it for a custom box. Style with semantic tokens so a component reads on both; the text of a failure is `text-refusal`.
 - **Shadows** are `shadow-brutal-sm`, `shadow-brutal`, `shadow-brutal-lg`. A pressable moves into its shadow while pressed.
+- **Lists.** A list or box of paper that is no card is a `paper-sheet`. Its rows are divided by `divide-y divide-black/15`, a 2 px black line separates its sections, and a row or cell that can be pressed is a `pressable-row`. A switch or checkbox stands before its label.
 - **Type.** `Text` carries the roles. Poppins for text; Pacifico (`font-display`) for display lines, which may flicker with `animate-flicker-primary`, `-secondary` or `-accent`.
 - `/design` in `cloud` shows every token and component on both surfaces. Extend it when adding one.
 

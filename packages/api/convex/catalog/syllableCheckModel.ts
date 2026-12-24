@@ -2,7 +2,7 @@ import type { GenerationRecord } from '@looney/ai'
 import { SONG_LYRICS } from '@looney/domain/catalog'
 import { internal } from '../_generated/api'
 import type { Id } from '../_generated/dataModel'
-import type { MutationCtx } from '../_generated/server'
+import type { MutationCtx, QueryCtx } from '../_generated/server'
 import { limitPerKey, type RateLimit } from '../lib/rateLimit'
 import { boundTextOrRefuse } from '../lib/refuse'
 
@@ -47,6 +47,17 @@ export async function claimSyllableCheck(
     )
 
     return syllableCheckId
+}
+
+/** Null for a check that has expired or belongs to another organization. */
+export async function getSyllableCheckState(
+    ctx: QueryCtx,
+    organizationId: Id<'organization'>,
+    syllableCheckId: Id<'syllable_check'>
+) {
+    const check = await ctx.db.get(syllableCheckId)
+
+    return check?.organizationId === organizationId ? check.state : null
 }
 
 /** The first outcome stands. */

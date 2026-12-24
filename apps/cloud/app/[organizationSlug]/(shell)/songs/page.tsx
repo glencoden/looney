@@ -1,14 +1,4 @@
-import { EmptyState, PageHeader } from '@looney/fsd/shared/ui'
-import { MusicNotesIcon } from '@phosphor-icons/react/dist/ssr'
-import type { Metadata } from 'next'
-
-export const metadata: Metadata = { title: 'Songs' }
-
+// The layout shows the list.
 export default function SongsPage() {
-    return (
-        <>
-            <PageHeader title="Songs" />
-            <EmptyState icon={MusicNotesIcon} line="No songs yet" />
-        </>
-    )
+    return null
 }

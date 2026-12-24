@@ -10,7 +10,7 @@ function Place({ event }: { event: PublicEvent }) {
         <a
             href={event.locationUrl}
             rel="noopener"
-            className="underline decoration-2 underline-offset-4 outline-none hover:decoration-pink-600 focus-visible:ring-2 focus-visible:ring-pink-600 active:opacity-70"
+            className="-my-2.5 inline-block py-2.5 underline decoration-2 underline-offset-4 outline-none hover:decoration-pink-600 focus-visible:ring-2 focus-visible:ring-pink-600 active:opacity-70"
         >
             {event.location}
         </a>

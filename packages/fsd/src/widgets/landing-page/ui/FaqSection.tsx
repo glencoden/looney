@@ -4,12 +4,19 @@ import { SectionHeading } from './SectionHeading'
 
 const TILTS = ['-rotate-1', 'rotate-[0.75deg]', 'rotate-1', '-rotate-[0.5deg]']
 
-/** The answers with the song count filled in, as the page and its markup give them. */
+/**
+ * The answers with the song count filled in, as the page and its markup give
+ * them. An answer that counts songs is left out while there are none to count.
+ */
 export function faqItems(copy: LandingCopy, songCount: number) {
-    return copy.faq.items.map(({ question, answer }) => ({
-        question,
-        answer: fill(answer, { songCount }),
-    }))
+    return copy.faq.items
+        .filter(
+            ({ answer }) => songCount > 0 || !answer.includes('{songCount}')
+        )
+        .map(({ question, answer }) => ({
+            question,
+            answer: fill(answer, { songCount }),
+        }))
 }
 
 export function FaqSection({

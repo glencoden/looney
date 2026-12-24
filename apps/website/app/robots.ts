@@ -35,6 +35,5 @@ export default function robots(): MetadataRoute.Robots {
             { userAgent: CRAWLERS, allow: '/', disallow: PRIVATE },
         ],
         sitemap: absoluteUrl('/sitemap.xml'),
-        host: absoluteUrl('/').replace(/\/$/, ''),
     }
 }

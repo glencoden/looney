@@ -117,6 +117,17 @@ test('an answer states the number of songs the page lists', () => {
     expect(text).not.toContain('{songCount}')
 })
 
+test('without songs no answer counts them', () => {
+    const [faq] = typed(
+        nodesOf(homeJsonLd('de', { ...DATA, songs: [] })),
+        'FAQPage'
+    )
+    const questions = faq!.mainEntity as unknown[]
+
+    expect(questions).toHaveLength(5)
+    expect(JSON.stringify(faq)).not.toMatch(/Aktuell|songCount/)
+})
+
 test('no profile is claimed while none is known', () => {
     const [band] = typed(nodesOf(homeJsonLd('de', DATA)), 'MusicGroup')
 

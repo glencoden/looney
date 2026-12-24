@@ -48,13 +48,13 @@ export function SongsSection({
                     </p>
                 )}
 
-                <div className="gap-6 lg:columns-2 xl:columns-3">
+                <div className="flex flex-col gap-6 lg:gap-8">
                     {genres.map(({ genre, songs: members }, index) => (
                         <details
                             key={genre}
                             open
                             suppressHydrationWarning
-                            className="group mb-6 break-inside-avoid border-4 border-black bg-white shadow-brutal-lg"
+                            className="group border-4 border-black bg-white shadow-brutal-lg"
                         >
                             <summary
                                 className={`flex min-h-14 cursor-pointer touch-manipulation list-none items-center justify-between gap-3 px-4 py-2 outline-none group-open:border-b-4 group-open:border-black focus-visible:ring-4 focus-visible:ring-blue-800 focus-visible:ring-inset pressed:brightness-90 [&::-webkit-details-marker]:hidden ${SUMMARY_COLORS[index % SUMMARY_COLORS.length]}`}
@@ -75,11 +75,11 @@ export function SongsSection({
                                     </svg>
                                 </span>
                             </summary>
-                            <ul className="divide-y divide-black/15">
+                            <ul className="gap-0 [column-rule:2px_solid_#000] md:columns-2 xl:columns-3">
                                 {members.map(({ artist, title }) => (
                                     <li
                                         key={`${artist} ${title}`}
-                                        className="grid grid-cols-[2fr_3fr] items-baseline gap-x-3 px-4 py-2"
+                                        className="grid break-inside-avoid grid-cols-[2fr_3fr] items-baseline gap-x-3 border-b border-black/15 px-4 py-2"
                                     >
                                         <span className="font-display leading-snug break-words text-pink-700">
                                             {artist}

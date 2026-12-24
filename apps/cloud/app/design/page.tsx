@@ -433,6 +433,9 @@ export default function DesignPage() {
                             ))}
                         </div>
                     ))}
+                    <div className="flex h-12 items-end border-2 border-black bg-lemon p-1 text-[10px] font-semibold text-black">
+                        lemon, the old website’s ground
+                    </div>
                 </div>
             </Section>
 

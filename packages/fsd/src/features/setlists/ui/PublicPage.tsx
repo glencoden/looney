@@ -5,7 +5,7 @@ import { Text } from '@looney/ui/components/text'
 import { ArrowSquareOutIcon } from '@phosphor-icons/react'
 import { useMembership } from '../../../entities/membership'
 import { useAct } from '../../../shared/convex'
-import { CopyLinkButton, Refusal } from '../../../shared/ui'
+import { CopyButton, Refusal } from '../../../shared/ui'
 import { useSetlistActs, type Setlist } from '../model/setlists'
 
 export function PublicPage({
@@ -49,7 +49,7 @@ export function PublicPage({
                 </label>
                 {isPublic && (
                     <div className="flex gap-3 pb-1">
-                        <CopyLinkButton url={url} run={run} />
+                        <CopyButton text={url} run={run} />
                         <a
                             href={url}
                             target="_blank"

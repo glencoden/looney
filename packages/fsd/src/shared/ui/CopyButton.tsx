@@ -6,18 +6,20 @@ import { useState } from 'react'
 
 const COPIED_MS = 2000
 
-export function CopyLinkButton({
-    url,
+export function CopyButton({
+    text,
+    label = 'Copy link',
     run,
 }: {
-    url: string
+    text: string
+    label?: string
     /** From the `useAct` whose refusal is shown nearby. */
     run: (act: () => Promise<unknown>) => Promise<boolean>
 }) {
     const [isCopied, setIsCopied] = useState(false)
 
     async function copy() {
-        if (await run(() => navigator.clipboard.writeText(url))) {
+        if (await run(() => navigator.clipboard.writeText(text))) {
             setIsCopied(true)
             setTimeout(() => setIsCopied(false), COPIED_MS)
         }
@@ -33,10 +35,10 @@ export function CopyLinkButton({
             <span className="grid text-left" aria-live="polite">
                 {/* Holds the width, so that the button stays put. */}
                 <span aria-hidden className="invisible col-start-1 row-start-1">
-                    Copy link
+                    {label}
                 </span>
                 <span className="col-start-1 row-start-1">
-                    {isCopied ? 'Copied' : 'Copy link'}
+                    {isCopied ? 'Copied' : label}
                 </span>
             </span>
         </Button>

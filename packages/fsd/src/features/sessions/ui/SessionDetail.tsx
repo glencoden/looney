@@ -5,7 +5,12 @@ import type { LipStatus } from '@looney/domain/karaoke'
 import { Button, buttonVariants } from '@looney/ui/components/button'
 import { Card } from '@looney/ui/components/card'
 import { Text } from '@looney/ui/components/text'
-import { KanbanIcon, StopIcon, TrashIcon } from '@phosphor-icons/react'
+import {
+    CaretRightIcon,
+    KanbanIcon,
+    StopIcon,
+    TrashIcon,
+} from '@phosphor-icons/react'
 import { useMutation } from 'convex/react'
 import { useState, type ReactNode } from 'react'
 import { useMembership } from '../../../entities/membership'
@@ -195,10 +200,10 @@ function LipCounts({ counts }: { counts: SessionDetails['lipCounts'] }) {
 }
 
 function Facts({ session, Link }: { session: SessionDetails; Link: AppLink }) {
-    const { organization } = useMembership()
+    const { organization, role } = useMembership()
 
     return (
-        <Card className="gap-0 py-0">
+        <Card className="gap-0 divide-y-2 divide-black py-0">
             <dl className="divide-y divide-black/15">
                 <Fact label="Start">{formatInstant(session.startsAt)}</Fact>
                 {session.endedAt !== null && (
@@ -221,6 +226,15 @@ function Facts({ session, Link }: { session: SessionDetails; Link: AppLink }) {
                     <Fact label="Favourites">Hidden from guests</Fact>
                 )}
             </dl>
+            {role === 'admin' && (
+                <Link
+                    href={`/${organization.slug}/events/sessions/${session._id}/diagnostics`}
+                    className="flex min-h-12 pressable-row items-center justify-between gap-3 px-4 text-base font-semibold"
+                >
+                    Stage diagnostics
+                    <CaretRightIcon weight="bold" />
+                </Link>
+            )}
         </Card>
     )
 }

@@ -5,5 +5,10 @@ import ShellNotFound from '../not-found'
 export const metadata: Metadata = { title: 'Settings' }
 
 export default function SettingsPage() {
-    return <OrganizationSettings missing={<ShellNotFound />} />
+    return (
+        <OrganizationSettings
+            missing={<ShellNotFound />}
+            stageAppUrl={process.env.NEXT_PUBLIC_STAGE_APP_URL || null}
+        />
+    )
 }

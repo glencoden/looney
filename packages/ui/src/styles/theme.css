@@ -327,3 +327,13 @@
     padding-block: 4rem;
   }
 }
+
+/* A note of the stage diagnostics whose datagrams did not arrive together. The
+   stripes tell it from the others without its colour. */
+@utility torn-note {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--color-pink-600) 0 4px,
+    var(--color-pink-200) 4px 7px
+  );
+}

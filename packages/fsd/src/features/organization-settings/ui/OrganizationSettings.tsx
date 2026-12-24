@@ -1,17 +1,23 @@
 'use client'
 
+import { Text } from '@looney/ui/components/text'
 import type { ReactNode } from 'react'
 import { useMembership } from '../../../entities/membership'
 import { PageHeader } from '../../../shared/ui'
 import { LegacyJoinSecretForm } from './LegacyJoinSecretForm'
 import { OrganizationNameForm } from './OrganizationNameForm'
 import { SlotDefinitions } from './SlotDefinitions'
+import { StageKeys } from './StageKeys'
+import { StageApp } from './StageApp'
 
 export function OrganizationSettings({
     missing,
+    stageAppUrl,
 }: {
     /** Shown to a member who is not an admin. */
     missing: ReactNode
+    /** Where the built stage app can be downloaded, if anywhere. */
+    stageAppUrl: string | null
 }) {
     const { organization, role } = useMembership()
 
@@ -32,6 +38,11 @@ export function OrganizationSettings({
                     key={`join-${organization._id}`}
                     organizationId={organization._id}
                 />
+                <section className="flex flex-col gap-3">
+                    <Text variant="heading">Stage</Text>
+                    <StageKeys organizationId={organization._id} />
+                    <StageApp url={stageAppUrl} />
+                </section>
             </div>
         </div>
     )

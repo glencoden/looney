@@ -1,6 +1,6 @@
 export { BackLink } from './BackLink'
 export { ConfirmDialog } from './ConfirmDialog'
-export { CopyLinkButton } from './CopyLinkButton'
+export { CopyButton } from './CopyButton'
 export { EditableText } from './EditableText'
 export { EmptyState } from './EmptyState'
 export { FormScreen } from './FormScreen'

@@ -131,6 +131,16 @@
     }
   }
 
+  /* Behind the stage screen, on a display that shows it all evening. */
+  --animate-beams: spin 90s linear infinite;
+  --animate-drift: drift 23s ease-in-out infinite alternate;
+
+  @keyframes drift {
+    to {
+      transform: translate(6vw, -14vh) scale(1.3);
+    }
+  }
+
   --animate-neon: neon 1.5s infinite alternate;
 
   /* The flicker of a sign that reads from close up: the glow stays near the

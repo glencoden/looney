@@ -7,8 +7,7 @@ import {
     WifiSlashIcon,
 } from './icons'
 import { useRef, useState, type FormEvent } from 'react'
-import { useNow } from '../../../shared/calendar'
-import { countdown } from '../lib/countdown'
+import { countdown, useNow } from '../../../shared/calendar'
 import { songHint } from '../lib/song-hint'
 import type { StandingLip } from '../lib/standing'
 import { useTexts } from '../model/dictionary'

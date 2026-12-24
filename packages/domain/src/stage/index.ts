@@ -42,6 +42,7 @@ export {
     STEP_CAUSES,
     type LogEntryOf,
     type LoggedSong,
+    type SignalStart,
     type StepCause,
     type ToolLogEntry,
     type ToolLogEvent,

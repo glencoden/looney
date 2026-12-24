@@ -1,0 +1,38 @@
+@import "@looney/ui/globals.css";
+
+@font-face {
+  font-family: "Poppins";
+  font-weight: 500;
+  src: url("./fonts/poppins-latin-500-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Poppins";
+  font-weight: 700;
+  src: url("./fonts/poppins-latin-700-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Pacifico";
+  font-weight: 400;
+  src: url("./fonts/pacifico-latin-400-normal.woff2") format("woff2");
+}
+
+:root {
+  --font-poppins: "Poppins";
+  --font-pacifico: "Pacifico";
+}
+
+html {
+  font-weight: 500;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  background: var(--color-blue-950);
+}

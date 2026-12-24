@@ -15,6 +15,9 @@ export type ToolLogEntry = {
     ms: number
 } & ToolLogEvent
 
+/** Each of these gave the old relay a new socket, and with it a new count. */
+export type SignalStart = 'port-opened' | 'screen-loaded' | 'auto-lyrics-on'
+
 export const STEP_CAUSES = ['note', 'key', 'reset'] as const
 
 /** `reset` is a jump back to the start of the lyrics. */
@@ -49,7 +52,7 @@ export type ToolLogEvent =
           phaseMs: number
       } & DatagramReading)
     /** The count of datagrams started over. */
-    | { kind: 'signal-start'; why: 'screen-loaded' | 'auto-lyrics-on' }
+    | { kind: 'signal-start'; why: SignalStart }
     | { kind: 'auto-lyrics'; isOn: boolean }
     | {
           kind: 'step'

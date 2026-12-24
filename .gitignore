@@ -19,7 +19,9 @@ out/
 
 # production
 build
+!apps/tool/build
 dist
+release
 
 # turbo
 .turbo

@@ -30,6 +30,7 @@ minimumReleaseAgeExclude:
 
 allowBuilds:
   ai: false
+  electron-winstaller: false
   esbuild: true
   msw: false
   sharp: true

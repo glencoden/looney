@@ -56,6 +56,24 @@ export function useSetlistActs() {
             isPublic: args.isPublic,
         }))
     )
+    const setOnWebsite = useMutation(
+        api.catalog.setlist.setOnWebsite
+    ).withOptimisticUpdate(
+        (store, { organizationId, setlistId, isOnWebsite }) =>
+            changeQuery(
+                store,
+                api.catalog.setlist.list,
+                { organizationId },
+                (setlists) =>
+                    setlists.map((setlist) => ({
+                        ...setlist,
+                        isOnWebsite:
+                            setlist._id === setlistId
+                                ? isOnWebsite
+                                : setlist.isOnWebsite && !isOnWebsite,
+                    }))
+            )
+    )
     const setSong = useMutation(
         api.catalog.setlist.setSong
     ).withOptimisticUpdate((store, args) =>
@@ -81,5 +99,5 @@ export function useSetlistActs() {
         }))
     )
 
-    return { rename, setPublic, setSong, moveSong }
+    return { rename, setPublic, setOnWebsite, setSong, moveSong }
 }

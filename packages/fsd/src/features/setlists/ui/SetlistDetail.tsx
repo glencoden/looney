@@ -32,6 +32,7 @@ import { PublicPage } from './PublicPage'
 import { RenameSetlist } from './RenameSetlist'
 import { SetlistPending } from './SetlistPending'
 import { SetlistSongs } from './SetlistSongs'
+import { WebsiteSetlist } from './WebsiteSetlist'
 
 export function SetlistDetail({
     setlistId,
@@ -133,6 +134,15 @@ export function SetlistDetail({
             </header>
             <div className="flex flex-col gap-5">
                 <PublicPage setlist={setlist} websiteUrl={websiteUrl} />
+                {isAdmin && (
+                    <WebsiteSetlist
+                        setlist={setlist}
+                        replaced={setlists?.find(
+                            ({ _id, isOnWebsite }) =>
+                                isOnWebsite && _id !== setlist._id
+                        )}
+                    />
+                )}
                 {entries.length > 0 && chooseSongs && <div>{chooseSongs}</div>}
                 <SetlistSongs
                     setlistId={setlist._id}
@@ -155,9 +165,7 @@ export function SetlistDetail({
                 open={dialog === 'archive'}
                 onOpenChange={(open) => setDialog(open ? 'archive' : null)}
                 title={`Archive ${setlist.title}?`}
-                consequence={
-                    setlist.isPublic ? 'Its public page goes too.' : undefined
-                }
+                consequence={archiveConsequence(setlist)}
                 confirmLabel="Archive"
                 onConfirm={() =>
                     remove(() =>
@@ -170,4 +178,13 @@ export function SetlistDetail({
             />
         </article>
     )
+}
+
+function archiveConsequence({ isPublic, isOnWebsite }: Setlist) {
+    const lines = [
+        isPublic && 'Its public page goes too.',
+        isOnWebsite && 'The website will list no songs.',
+    ].filter(Boolean)
+
+    return lines.length > 0 ? lines.join(' ') : undefined
 }

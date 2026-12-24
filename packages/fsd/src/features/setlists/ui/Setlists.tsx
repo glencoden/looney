@@ -62,46 +62,56 @@ export function Setlists({
             list={
                 setlists ? (
                     <ul className="divide-y divide-black/15">
-                        {setlists.map(({ _id, title, isPublic, songIds }) => (
-                            <li
-                                key={_id}
-                                data-last-chosen={
-                                    _id === lastChosen || undefined
-                                }
-                            >
-                                <Link
-                                    href={`${base}/${_id}`}
-                                    aria-current={
-                                        _id === chosen ? 'page' : undefined
+                        {setlists.map(
+                            ({
+                                _id,
+                                title,
+                                isPublic,
+                                isOnWebsite,
+                                songIds,
+                            }) => (
+                                <li
+                                    key={_id}
+                                    data-last-chosen={
+                                        _id === lastChosen || undefined
                                     }
-                                    className={cn(
-                                        'flex min-h-15 touch-manipulation items-center px-4 py-2 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset active:bg-yellow-300',
-                                        _id === chosen
-                                            ? 'bg-accent'
-                                            : 'hover:bg-black/5'
-                                    )}
                                 >
-                                    <span className="min-w-0 group-data-pending/link:animate-pulse">
-                                        <Text
-                                            as="span"
-                                            variant="support"
-                                            strong
-                                            className="block break-words"
-                                        >
-                                            {title}
-                                        </Text>
-                                        <Text
-                                            as="span"
-                                            variant="meta"
-                                            className="block opacity-75"
-                                        >
-                                            {songCount(songIds.length)}
-                                            {isPublic && ' · public'}
-                                        </Text>
-                                    </span>
-                                </Link>
-                            </li>
-                        ))}
+                                    <Link
+                                        href={`${base}/${_id}`}
+                                        aria-current={
+                                            _id === chosen ? 'page' : undefined
+                                        }
+                                        className={cn(
+                                            'flex min-h-15 touch-manipulation items-center px-4 py-2 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset active:bg-yellow-300',
+                                            _id === chosen
+                                                ? 'bg-accent'
+                                                : 'hover:bg-black/5'
+                                        )}
+                                    >
+                                        <span className="min-w-0 group-data-pending/link:animate-pulse">
+                                            <Text
+                                                as="span"
+                                                variant="support"
+                                                strong
+                                                className="block break-words"
+                                            >
+                                                {title}
+                                            </Text>
+                                            <Text
+                                                as="span"
+                                                variant="meta"
+                                                className="block opacity-75"
+                                            >
+                                                {songCount(songIds.length)}
+                                                {isPublic && ' · public'}
+                                                {isOnWebsite &&
+                                                    ' · on the website'}
+                                            </Text>
+                                        </span>
+                                    </Link>
+                                </li>
+                            )
+                        )}
                     </ul>
                 ) : (
                     <RowsPending count={6} />

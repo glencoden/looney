@@ -1,33 +1,29 @@
 'use client'
 
-import { api } from '@looney/api/convex'
 import { Skeleton } from '@looney/ui/components/skeleton'
-import { Text } from '@looney/ui/components/text'
-import type { FunctionReturnType } from 'convex/server'
 import type { ReactNode } from 'react'
 import {
     useMembershipIfLoaded,
     type Membership,
 } from '../../../entities/membership'
-import { SessionBadge, useSessionState } from '../../../entities/session'
-import { useAuthenticatedQuery } from '../../../shared/convex'
+import { useRemoval } from '../../../shared/convex'
+import type { AppLink } from '../../../shared/navigation'
 import { FullScreenFrame } from '../../../shared/ui'
+import { useBoard } from '../model/board'
+import { LoadedBoard } from './LoadedBoard'
 
-type BoardContent = NonNullable<
-    FunctionReturnType<typeof api.karaoke.board.read>
->
-type Lip = BoardContent['waiting'][number]
-
-type Shared = {
+type BoardProps = {
     /** As the address carries it. */
     sessionId: string
+    Link: AppLink
     /** Shown for an address that names no session. */
     missing: ReactNode
     onClose: () => void
+    onDeleted: () => void
 }
 
 /** Stands outside the shell, and so waits for the membership itself. */
-export function Board(props: Shared) {
+export function Board(props: BoardProps) {
     const membership = useMembershipIfLoaded()
 
     return membership ? (
@@ -37,12 +33,24 @@ export function Board(props: Shared) {
     )
 }
 
-function BoardPending({ onClose }: Pick<Shared, 'onClose'>) {
+function BoardPending({ onClose }: Pick<BoardProps, 'onClose'>) {
     return (
-        <FullScreenFrame title="" onClose={onClose}>
-            <div aria-busy className="grid gap-8 md:grid-cols-2">
-                <Skeleton className="h-60" />
-                <Skeleton className="h-96" />
+        <FullScreenFrame title="" onClose={onClose} isBodyFixed>
+            <div
+                aria-busy
+                className="mx-auto grid h-full max-w-6xl md:grid-cols-2"
+            >
+                <div className="hidden pt-4 px-shell md:block">
+                    <Skeleton className="mx-auto h-36 max-w-lg" />
+                </div>
+                <div className="px-shell">
+                    <div className="mx-auto flex max-w-lg flex-col gap-3 pt-4">
+                        <Skeleton className="mb-12 h-11" />
+                        <Skeleton className="h-24" />
+                        <Skeleton className="h-24" />
+                        <Skeleton className="h-24" />
+                    </div>
+                </div>
             </div>
         </FullScreenFrame>
     )
@@ -51,72 +59,29 @@ function BoardPending({ onClose }: Pick<Shared, 'onClose'>) {
 function BoardOfSession({
     organization,
     sessionId,
+    Link,
     missing,
     onClose,
-}: Shared & { organization: Membership['organization'] }) {
-    const board = useAuthenticatedQuery(api.karaoke.board.read, {
-        organizationId: organization._id,
-        sessionId,
-    })
+    onDeleted,
+}: BoardProps & { organization: Membership['organization'] }) {
+    const ids = { organizationId: organization._id, sessionId }
+    const board = useBoard(ids)
+    const { isRemoved, remove } = useRemoval(onDeleted)
 
-    if (board === null) {
+    if (board === null && !isRemoved) {
         return missing
     }
 
     return board ? (
-        <LoadedBoard board={board} onClose={onClose} />
+        <LoadedBoard
+            ids={ids}
+            board={board}
+            sessionHref={`/${organization.slug}/events/sessions/${sessionId}`}
+            Link={Link}
+            remove={remove}
+            onClose={onClose}
+        />
     ) : (
         <BoardPending onClose={onClose} />
-    )
-}
-
-function LoadedBoard({
-    board: { session, live, upNext, waiting },
-    onClose,
-}: {
-    board: BoardContent
-    onClose: () => void
-}) {
-    return (
-        <FullScreenFrame
-            title={session.title}
-            controls={<SessionBadge state={useSessionState(session)} />}
-            onClose={onClose}
-        >
-            <div className="grid gap-8 md:grid-cols-2">
-                <div className="flex min-w-0 flex-col gap-8">
-                    <Lips title="Live" lips={live ? [live] : []} />
-                    <Lips title="Up next" lips={upNext} />
-                </div>
-                <Lips title="Waiting" lips={waiting} />
-            </div>
-        </FullScreenFrame>
-    )
-}
-
-function Lips({ title, lips }: { title: string; lips: Lip[] }) {
-    return (
-        <section className="min-w-0">
-            <div className="mb-3 flex items-baseline justify-between gap-3">
-                <Text variant="heading">{title}</Text>
-                <Text variant="support" strong numeric>
-                    {lips.length}
-                </Text>
-            </div>
-            {lips.length > 0 && (
-                <ol className="divide-y divide-black/15 paper-sheet">
-                    {lips.map(({ _id, singerName, song }) => (
-                        <li key={_id} className="px-4 py-2.5">
-                            <Text strong className="leading-snug break-words">
-                                {singerName}
-                            </Text>
-                            <Text variant="support" className="break-words">
-                                {song.artist} · {song.title}
-                            </Text>
-                        </li>
-                    ))}
-                </ol>
-            )}
-        </section>
     )
 }

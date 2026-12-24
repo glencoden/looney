@@ -1,5 +1,6 @@
 'use client'
 
+import { AppLink } from '@/lib/AppLink'
 import { Board } from '@looney/fsd/features/board'
 import { NotFoundState } from '@looney/fsd/shared/ui'
 import { buttonVariants } from '@looney/ui/components/button'
@@ -18,6 +19,7 @@ export default function BoardPage() {
         <Board
             key={sessionId}
             sessionId={sessionId}
+            Link={AppLink}
             missing={
                 <main className="flex min-h-dvh flex-col items-center justify-center px-main">
                     <NotFoundState
@@ -34,6 +36,7 @@ export default function BoardPage() {
                     />
                 </main>
             }
+            onDeleted={() => router.replace(sessions)}
             onClose={() => router.push(`${sessions}/${sessionId}`)}
         />
     )

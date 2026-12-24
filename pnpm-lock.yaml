@@ -525,6 +525,9 @@ importers:
       '@convex-dev/better-auth':
         specifier: 'catalog:'
         version: 0.13.1(@standard-schema/spec@1.1.0)(better-auth@1.7.31(@opentelemetry/api@1.9.1)(next@16.5.3(@babel/core@8.1.9)(@opentelemetry/api@1.9.1)(@types/node@24.19.5)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2(@edge-runtime/vm@5.0.0)(@opentelemetry/api@1.9.1)(@types/node@24.19.5)(vite@8.4.5(@types/node@24.19.5)(esbuild@0.27.0)(jiti@2.7.0))))(convex@1.52.0(react@19.3.1))(prettier@3.10.3)(react@19.3.1)(typescript@5.9.3)
+      '@dnd-kit/dom':
+        specifier: ^0.5.4
+        version: 0.5.4
       '@dnd-kit/react':
         specifier: ^0.5.4
         version: 0.5.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)

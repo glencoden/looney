@@ -12,6 +12,7 @@ export const REFUSAL_CODES = [
     'ALREADY_INVITED',
     'INVITATION_EXPIRED',
     'INVITATION_WRONG_ADDRESS',
+    'SYLLABLE_CHECK_FAILED',
 ] as const
 
 export type RefusalCode = (typeof REFUSAL_CODES)[number]

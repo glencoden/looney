@@ -159,7 +159,7 @@ function EventHeader({
                         isLabelShown={false}
                         value={event.title}
                         bound={EVENT_TEXT_BOUNDS.title}
-                        className="px-2 py-1"
+                        className="items-start px-2 py-1 [&>svg]:mt-2.5"
                         textClassName={
                             event.isCancelled
                                 ? 'text-2xl font-black line-through lg:text-3xl'

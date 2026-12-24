@@ -23,7 +23,7 @@ export function PendingInvitations({
         <section className="flex flex-col gap-3">
             <Text variant="heading">Invited</Text>
             <Card className="py-0">
-                <ul className="divide-y-2">
+                <ul className="divide-y divide-black/15">
                     {invitations.map((invitation) => (
                         <InvitationRow
                             key={invitation._id}

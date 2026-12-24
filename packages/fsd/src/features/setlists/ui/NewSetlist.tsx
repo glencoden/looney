@@ -94,6 +94,7 @@ export function NewSetlist({
                     </>
                 }
             />
+            <Refusal error={error} className="mb-4" />
             <Card>
                 <CardContent className="flex flex-col gap-4">
                     <TextField
@@ -133,7 +134,6 @@ export function NewSetlist({
                             </SelectContent>
                         </Select>
                     </Field>
-                    <Refusal error={error} />
                 </CardContent>
             </Card>
         </form>

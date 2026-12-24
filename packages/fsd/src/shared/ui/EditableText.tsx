@@ -176,8 +176,8 @@ export function EditableText({
             type="button"
             autoFocus={wasLeftByKey}
             className={cn(
-                row,
-                'flex min-h-11 w-full touch-manipulation items-center gap-3 text-left outline-none hover:bg-foreground/5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset active:bg-yellow-300 active:text-black'
+                'flex min-h-11 w-full touch-manipulation items-center gap-3 text-left outline-none hover:bg-foreground/5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset active:bg-yellow-300 active:text-black',
+                row
             )}
             onClick={open}
         >

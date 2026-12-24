@@ -19,22 +19,18 @@ export function WebsiteListing({
 
     return (
         <Card className="gap-0 py-0">
-            <label className="flex min-h-15 items-center justify-between gap-3 px-4 py-2 active:bg-yellow-300">
-                <Text as="span" strong>
-                    Listed on the website
-                </Text>
+            <label className="flex min-h-15 items-center gap-3 px-4 py-2">
                 <Switch
                     checked={isPublic}
                     onCheckedChange={(next) =>
                         run(() => update({ ...ids, isPublic: next }))
                     }
                 />
+                <Text as="span" variant="support" strong>
+                    Listed on the website
+                </Text>
             </label>
-            {error !== null && (
-                <div className="px-4 pb-3">
-                    <Refusal error={error} />
-                </div>
-            )}
+            <Refusal error={error} className="mx-4 mb-3" />
             {isPublic && (
                 <EditableText
                     label="Note for visitors"

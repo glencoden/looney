@@ -5,7 +5,7 @@ import type { OptimisticLocalStore } from 'convex/browser'
 import { useMutation } from 'convex/react'
 import type { FunctionReturnType } from 'convex/server'
 import { useMembership } from '../../../entities/membership'
-import { useAuthenticatedQuery } from '../../../shared/convex'
+import { changeQuery, useAuthenticatedQuery } from '../../../shared/convex'
 
 export type Setlist = FunctionReturnType<
     typeof api.catalog.setlist.list
@@ -28,19 +28,15 @@ function changeSetlist(
     }: { organizationId: Id<'organization'>; setlistId: Id<'setlist'> },
     change: (setlist: Setlist) => Setlist
 ) {
-    const setlists = store.getQuery(api.catalog.setlist.list, {
-        organizationId,
-    })
-
-    if (setlists) {
-        store.setQuery(
-            api.catalog.setlist.list,
-            { organizationId },
+    changeQuery(
+        store,
+        api.catalog.setlist.list,
+        { organizationId },
+        (setlists) =>
             setlists.map((setlist) =>
                 setlist._id === setlistId ? change(setlist) : setlist
             )
-        )
-    }
+    )
 }
 
 /** The changes to a setlist that show before the server confirms them. */

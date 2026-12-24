@@ -28,7 +28,7 @@ export function GenreSongs({
         <section
             id={id}
             className={cn(
-                'surface-paper min-w-0 grow basis-full scroll-mt-4 border-2 border-black bg-white shadow-brutal print:mb-4 print:border-0 print:shadow-none',
+                'min-w-0 grow basis-full scroll-mt-4 paper-sheet print:mb-4 print:border-0 print:shadow-none',
                 sheetWidth(songs.length),
                 songs.length <= 8 && 'print:break-inside-avoid'
             )}

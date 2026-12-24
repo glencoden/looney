@@ -17,18 +17,27 @@ import {
 import { GoogleLogoIcon } from '@phosphor-icons/react'
 import { Text } from '@looney/ui/components/text'
 import { useState, type FormEvent } from 'react'
-import { authClient } from '../../../shared/auth'
+import { busy } from '@looney/ui/lib/busy'
+import { authClient, authErrorOf } from '../../../shared/auth'
 
 // Better Auth's default length for an email code.
 const CODE_LENGTH = 6
 const CODE_SLOTS = Array.from({ length: CODE_LENGTH }, (_, slot) => slot)
 
-type Failure = 'send-failed' | 'too-many-codes' | 'wrong-code' | 'google-failed'
+type Failure =
+    | 'send-failed'
+    | 'too-many-codes'
+    | 'wrong-code'
+    | 'no-answer'
+    | 'google-failed'
+
+type Act = 'code' | 'verify' | 'google'
 
 const FAILURE_COPY: Record<Failure, string> = {
     'send-failed': 'The code could not be sent. Try again.',
     'too-many-codes': 'Too many codes were requested. Try again later.',
     'wrong-code': 'That code is wrong or has expired.',
+    'no-answer': 'That did not work. Check your connection and try again.',
     'google-failed': 'Google sign-in did not start. Try again.',
 }
 
@@ -49,19 +58,23 @@ export function EmailCodeSignIn({
     const [email, setEmail] = useState(address ?? '')
     const [code, setCode] = useState('')
     const [isCodeSent, setIsCodeSent] = useState(false)
-    const [isPending, setIsPending] = useState(false)
+    // The act that is running. Its button shows the wait, the others rest.
+    const [pending, setPending] = useState<Act | null>(null)
+    const isPending = pending !== null
     const [failure, setFailure] = useState<Failure | null>(null)
 
     async function sendCode() {
-        setIsPending(true)
+        setPending('code')
         setFailure(null)
 
-        const { error } = await authClient.emailOtp.sendVerificationOtp({
-            email: email.trim(),
-            type: 'sign-in',
-        })
+        const error = await authErrorOf(
+            authClient.emailOtp.sendVerificationOtp({
+                email: email.trim(),
+                type: 'sign-in',
+            })
+        )
 
-        setIsPending(false)
+        setPending(null)
 
         if (error) {
             setFailure(error.status === 429 ? 'too-many-codes' : 'send-failed')
@@ -79,19 +92,18 @@ export function EmailCodeSignIn({
     }
 
     async function verifyCode(otp: string) {
-        setIsPending(true)
+        setPending('verify')
         setFailure(null)
 
-        const { error } = await authClient.signIn.emailOtp({
-            email: email.trim(),
-            otp,
-        })
+        const error = await authErrorOf(
+            authClient.signIn.emailOtp({ email: email.trim(), otp })
+        )
 
         if (error) {
             // Emptied so that the next sixth digit submits again.
             setCode('')
-            setFailure('wrong-code')
-            setIsPending(false)
+            setFailure(error.status === 0 ? 'no-answer' : 'wrong-code')
+            setPending(null)
 
             return
         }
@@ -101,19 +113,21 @@ export function EmailCodeSignIn({
     }
 
     async function continueWithGoogle() {
-        setIsPending(true)
+        setPending('google')
         setFailure(null)
 
-        // The browser leaves for Google inside this call, so a resolved
-        // promise means it did not.
-        const { error } = await authClient.signIn.social({
-            provider: 'google',
-            callbackURL: target,
-        })
+        // The browser leaves for Google inside this call, so an error is the
+        // only way back.
+        const error = await authErrorOf(
+            authClient.signIn.social({
+                provider: 'google',
+                callbackURL: target,
+            })
+        )
 
         if (error) {
             setFailure('google-failed')
-            setIsPending(false)
+            setPending(null)
         }
     }
 
@@ -148,6 +162,7 @@ export function EmailCodeSignIn({
                         <Button
                             variant="link"
                             className="self-start px-0"
+                            {...busy(pending === 'code')}
                             disabled={isPending}
                             onClick={
                                 address ? sendCode : () => setIsCodeSent(false)
@@ -162,6 +177,7 @@ export function EmailCodeSignIn({
                     <>
                         <Button
                             variant="accent"
+                            {...busy(pending === 'google')}
                             disabled={isPending}
                             onClick={continueWithGoogle}
                         >
@@ -189,7 +205,11 @@ export function EmailCodeSignIn({
                                     />
                                 </Field>
                             )}
-                            <Button type="submit" disabled={isPending}>
+                            <Button
+                                type="submit"
+                                {...busy(pending === 'code')}
+                                disabled={isPending}
+                            >
                                 Email me a code
                             </Button>
                         </form>

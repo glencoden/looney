@@ -304,8 +304,7 @@ function Controls() {
                 <TextField
                     label="Title"
                     bound={TITLE_BOUND}
-                    defaultValue=" "
-                    error="This cannot be empty."
+                    defaultValue="Bohemian Rhapsody"
                 />
                 <Field className="max-sm:order-last sm:col-span-2">
                     <FieldLabel htmlFor="design-note">Note</FieldLabel>

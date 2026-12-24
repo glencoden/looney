@@ -4,6 +4,7 @@ import { moveStep } from '@looney/domain/ordering'
 import type { OptimisticLocalStore } from 'convex/browser'
 import { useMutation } from 'convex/react'
 import type { FunctionReturnType } from 'convex/server'
+import { changeQuery } from '../../../shared/convex'
 
 export type SlotDefinition = FunctionReturnType<
     typeof api.organization.slotDefinition.list
@@ -14,17 +15,12 @@ function changeList(
     organizationId: Id<'organization'>,
     change: (definitions: SlotDefinition[]) => SlotDefinition[]
 ) {
-    const definitions = store.getQuery(api.organization.slotDefinition.list, {
-        organizationId,
-    })
-
-    if (definitions) {
-        store.setQuery(
-            api.organization.slotDefinition.list,
-            { organizationId },
-            change(definitions)
-        )
-    }
+    changeQuery(
+        store,
+        api.organization.slotDefinition.list,
+        { organizationId },
+        change
+    )
 }
 
 /** The changes to one slot definition that show before the server confirms them. */

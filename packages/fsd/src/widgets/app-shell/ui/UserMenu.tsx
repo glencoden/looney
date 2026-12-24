@@ -10,23 +10,13 @@ import {
 import { FieldError } from '@looney/ui/components/field'
 import { Text } from '@looney/ui/components/text'
 import { SignOutIcon } from '@phosphor-icons/react'
-import { useState } from 'react'
 import type { Membership } from '../../../entities/membership'
-import { signOutTo } from '../../../shared/auth'
+import { useSignOut } from '../../../shared/auth'
 import { UserAvatar } from '../../../shared/ui'
 
 export function UserMenu({ user }: { user: Membership['user'] }) {
-    const [state, setState] = useState<'idle' | 'pending' | 'failed'>('idle')
-    const isPending = state === 'pending'
+    const { signOut, isPending, failure } = useSignOut('/sign-in')
     const label = userLabel(user)
-
-    async function signOut() {
-        setState('pending')
-
-        if (!(await signOutTo('/sign-in'))) {
-            setState('failed')
-        }
-    }
 
     return (
         <DropdownMenu>
@@ -64,10 +54,8 @@ export function UserMenu({ user }: { user: Membership['user'] }) {
                     <SignOutIcon weight="bold" />
                     Sign out
                 </DropdownMenuItem>
-                {state === 'failed' && (
-                    <FieldError className="px-3 pb-3">
-                        Signing out failed. Try again.
-                    </FieldError>
+                {failure && (
+                    <FieldError className="px-3 pb-3">{failure}</FieldError>
                 )}
             </DropdownMenuContent>
         </DropdownMenu>

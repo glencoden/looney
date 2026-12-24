@@ -30,7 +30,7 @@ export function SlotDefinitions({
             <Card className="gap-0 divide-y-2 py-0">
                 {definitions ? (
                     definitions.length > 0 && (
-                        <ul className="divide-y-2">
+                        <ul className="divide-y divide-black/15">
                             {definitions.map((definition, index) => (
                                 <SlotDefinitionRow
                                     key={definition._id}
@@ -43,7 +43,7 @@ export function SlotDefinitions({
                         </ul>
                     )
                 ) : (
-                    <div aria-busy className="divide-y-2">
+                    <div aria-busy className="divide-y divide-black/15">
                         {[0, 1, 2, 3].map((row) => (
                             <div key={row} className="p-3">
                                 <Skeleton className="h-11" />

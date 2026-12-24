@@ -9,6 +9,7 @@ import { useDeferredValue, useState, type ReactNode } from 'react'
 import { useMembership } from '../../../entities/membership'
 import {
     GenreHeading,
+    NoSongs,
     searchByGenre,
     SongLabel,
     useSongs,
@@ -83,16 +84,8 @@ export function SetlistSongPicker({
                 </div>
                 <Refusal error={error} />
             </div>
-            <div className="surface-paper border-2 border-black bg-white shadow-brutal">
-                {groups.length === 0 && (
-                    <Text
-                        variant="support"
-                        strong
-                        className="px-4 py-6 break-words"
-                    >
-                        No song matches “{deferredSearch.trim()}”
-                    </Text>
-                )}
+            <div className="paper-sheet">
+                {groups.length === 0 && <NoSongs search={deferredSearch} />}
                 {groups.map(({ genre, songs: members }) => (
                     <section key={genre} className="group/genre">
                         <GenreHeading genre={genre} count={members.length} />
@@ -106,7 +99,7 @@ export function SetlistSongPicker({
                                             type="button"
                                             role="checkbox"
                                             aria-checked={isIncluded}
-                                            className="flex min-h-15 w-full touch-manipulation items-center gap-4 px-4 py-2 text-left outline-none hover:bg-black/5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset active:bg-yellow-300"
+                                            className="flex min-h-15 w-full pressable-row items-center gap-4 px-4 py-2 text-left"
                                             onClick={() =>
                                                 run(() =>
                                                     setSong({

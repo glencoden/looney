@@ -22,7 +22,6 @@ export function ConfirmDialog({
     consequence,
     confirmLabel,
     dismissLabel = 'Cancel',
-    destructive = true,
     onConfirm,
 }: {
     open: boolean
@@ -33,7 +32,6 @@ export function ConfirmDialog({
     consequence?: string
     confirmLabel: string
     dismissLabel?: string
-    destructive?: boolean
     onConfirm: () => Promise<unknown>
 }) {
     const { run, isPending, error, dismissError } = useAct()
@@ -70,7 +68,7 @@ export function ConfirmDialog({
                         {dismissLabel}
                     </AlertDialogCancel>
                     <AlertDialogAction
-                        variant={destructive ? 'destructive' : 'default'}
+                        variant="destructive"
                         onClick={confirm}
                         {...busy(isPending)}
                     >

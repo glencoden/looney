@@ -7,3 +7,17 @@ import { createAuthClient } from 'better-auth/react'
 export const authClient = createAuthClient({
     plugins: [convexClient(), emailOTPClient()],
 })
+
+/**
+ * The error of an auth call, or null. Better Auth resolves with an error the
+ * server gave and rejects when no answer arrived: that one has status 0 here.
+ */
+export async function authErrorOf(
+    call: Promise<{ error: { status: number } | null }>
+): Promise<{ status: number } | null> {
+    try {
+        return (await call).error
+    } catch {
+        return { status: 0 }
+    }
+}

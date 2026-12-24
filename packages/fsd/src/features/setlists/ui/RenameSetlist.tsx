@@ -51,7 +51,10 @@ export function RenameSetlist({
     }
 
     return (
-        <Dialog open={open} onOpenChange={changeOpen}>
+        <Dialog
+            open={open}
+            onOpenChange={(next) => !isPending && changeOpen(next)}
+        >
             <DialogContent>
                 <DialogHeader>
                     <DialogTitle>Rename setlist</DialogTitle>

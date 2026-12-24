@@ -56,7 +56,7 @@ export function CompareSetlists({
                                 <li key={_id}>
                                     <Link
                                         href={`${detail}/compare/${_id}`}
-                                        className="flex min-h-15 items-center justify-between gap-4 px-4 py-2 outline-none hover:bg-black/5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset active:bg-yellow-300"
+                                        className="flex min-h-15 pressable-row items-center justify-between gap-4 px-4 py-2"
                                     >
                                         <Text
                                             as="span"

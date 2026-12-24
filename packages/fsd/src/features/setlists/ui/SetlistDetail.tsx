@@ -148,18 +148,18 @@ export function SetlistDetail({
             </header>
             <div className="flex flex-col gap-5">
                 <PublicPage setlist={setlist} websiteUrl={websiteUrl} />
-                {entries.length > 0 ? (
-                    <>
-                        {chooseSongs && <div>{chooseSongs}</div>}
-                        <SetlistSongs setlistId={setlist._id} songs={entries} />
-                    </>
-                ) : (
-                    <EmptyState
-                        icon={MusicNotesIcon}
-                        line="No songs in this setlist"
-                        action={chooseSongs}
-                    />
-                )}
+                {entries.length > 0 && chooseSongs && <div>{chooseSongs}</div>}
+                <SetlistSongs
+                    setlistId={setlist._id}
+                    songs={entries}
+                    empty={
+                        <EmptyState
+                            icon={MusicNotesIcon}
+                            line="No songs in this setlist"
+                            action={chooseSongs}
+                        />
+                    }
+                />
             </div>
             <RenameSetlist
                 setlist={setlist}

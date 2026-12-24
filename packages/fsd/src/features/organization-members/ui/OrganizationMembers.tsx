@@ -36,7 +36,7 @@ export function OrganizationMembers() {
             <div className="flex flex-col gap-8">
                 {byLabel ? (
                     <Card className="py-0">
-                        <ul className="divide-y-2">
+                        <ul className="divide-y divide-black/15">
                             {byLabel.map((member) => (
                                 <MemberRow
                                     key={member.user._id}

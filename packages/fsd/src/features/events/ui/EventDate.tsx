@@ -59,11 +59,7 @@ export function EventDate({
                     onClick={(event) => event.currentTarget.showPicker()}
                 />
             </label>
-            {error !== null && (
-                <div className="px-4 pb-3">
-                    <Refusal error={error} />
-                </div>
-            )}
+            <Refusal error={error} className="mx-4 mb-3" />
         </div>
     )
 }

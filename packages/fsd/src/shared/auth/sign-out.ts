@@ -1,17 +1,25 @@
-import { authClient } from './client'
+'use client'
 
-/**
- * Leaves by a full page load, which drops every query result the client
- * holds. Resolves to false, without leaving, when signing out failed.
- */
-export async function signOutTo(path: string): Promise<boolean> {
-    const { error } = await authClient.signOut()
+import { useAct } from '../convex'
+import { authClient, authErrorOf } from './client'
 
-    if (error) {
-        return false
+/** Leaves by a full page load, which drops every query result the client holds. */
+export function useSignOut(to: string) {
+    const { run, isPending, error } = useAct()
+
+    function signOut() {
+        return run(async () => {
+            if (await authErrorOf(authClient.signOut())) {
+                throw new Error('Signing out failed')
+            }
+
+            window.location.assign(to)
+        })
     }
 
-    window.location.assign(path)
-
-    return true
+    return {
+        signOut,
+        isPending,
+        failure: error === null ? null : 'Signing out failed. Try again.',
+    }
 }

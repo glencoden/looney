@@ -1,13 +1,13 @@
 'use client'
 
 import { buttonVariants } from '@looney/ui/components/button'
-import { Text } from '@looney/ui/components/text'
 import { cn } from '@looney/ui/lib/utils'
 import { MusicNotesIcon, PlusIcon } from '@phosphor-icons/react'
 import { useDeferredValue, useState, type ReactNode } from 'react'
 import { useMembership } from '../../../entities/membership'
 import {
     GenreHeading,
+    NoSongs,
     searchByGenre,
     SongLabel,
     useSongs,
@@ -113,7 +113,7 @@ export function Songs({
                                                         ? 'page'
                                                         : undefined
                                                 }
-                                                className="flex min-h-15 min-w-0 flex-1 touch-manipulation items-center py-2 pl-4 outline-none hover:bg-black/5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset active:bg-yellow-300"
+                                                className="flex min-h-15 min-w-0 flex-1 pressable-row items-center py-2 pl-4"
                                             >
                                                 <span className="min-w-0 group-data-pending/link:animate-pulse">
                                                     <SongLabel
@@ -132,13 +132,7 @@ export function Songs({
                             </section>
                         ))
                     ) : (
-                        <Text
-                            variant="support"
-                            strong
-                            className="px-4 py-6 break-words"
-                        >
-                            No song matches “{deferredSearch.trim()}”
-                        </Text>
+                        <NoSongs search={deferredSearch} />
                     )
                 ) : (
                     <RowsPending />

@@ -7,11 +7,12 @@ import { useMutation } from 'convex/react'
 import type { FunctionReturnType } from 'convex/server'
 import { useMembership } from '../../../entities/membership'
 import {
+    changeQuery,
     useAuthenticatedPaginatedQuery,
     useAuthenticatedQuery,
 } from '../../../shared/convex'
 
-const PAST_PAGE_SIZE = 20
+export const PAST_PAGE_SIZE = 20
 
 export type EventDetails = NonNullable<
     FunctionReturnType<typeof api.event.event.get>
@@ -77,12 +78,12 @@ export function useEventActs(eventId: Id<'event'>) {
         store: OptimisticLocalStore,
         apply: (event: EventDetails) => EventDetails
     ) {
-        const args = { organizationId, eventId }
-        const event = store.getQuery(api.event.event.get, args)
-
-        if (event) {
-            store.setQuery(api.event.event.get, args, apply(event))
-        }
+        changeQuery(
+            store,
+            api.event.event.get,
+            { organizationId, eventId },
+            apply
+        )
     }
 
     function changeSchedule(

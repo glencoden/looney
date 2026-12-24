@@ -39,8 +39,11 @@ export function Schedule({
     event: EventDetails
 }) {
     const { organization } = useMembership()
-    const { moveItem } = useEventActs(eventId)
+    const { moveItem, removeItem } = useEventActs(eventId)
     const { run, error } = useAct()
+    const unconfirmed = new Set<string | null>(
+        schedule.filter((item) => !isConfirmed(item)).map(({ _id }) => _id)
+    )
 
     return (
         <section className="min-w-0">
@@ -48,11 +51,7 @@ export function Schedule({
                 Schedule
             </Text>
             <Card className="gap-0 overflow-visible py-0">
-                {error !== null && (
-                    <div className="p-3">
-                        <Refusal error={error} />
-                    </div>
-                )}
+                <Refusal error={error} className="m-3" />
                 {schedule.length > 0 && (
                     <DragDropProvider
                         onDragEnd={(event) => {
@@ -61,7 +60,7 @@ export function Schedule({
                                 event
                             )
 
-                            if (move) {
+                            if (move && !unconfirmed.has(move.before)) {
                                 void run(() =>
                                     moveItem({
                                         organizationId: organization._id,
@@ -79,6 +78,15 @@ export function Schedule({
                                     eventId={eventId}
                                     item={item}
                                     index={index}
+                                    onRemove={() =>
+                                        run(() =>
+                                            removeItem({
+                                                organizationId:
+                                                    organization._id,
+                                                scheduleItemId: item._id,
+                                            })
+                                        )
+                                    }
                                 />
                             ))}
                         </ol>
@@ -94,13 +102,16 @@ function ScheduleRow({
     eventId,
     item,
     index,
+    onRemove,
 }: {
     eventId: EventDetails['_id']
     item: ScheduleItem
     index: number
+    /** Run by the schedule, which is still there to show a refusal once the row is gone. */
+    onRemove: () => void
 }) {
     const { organization } = useMembership()
-    const { updateItem, removeItem } = useEventActs(eventId)
+    const { updateItem } = useEventActs(eventId)
     const { run, error, dismissError } = useAct()
     // Null while nothing is being edited.
     const [draft, setDraft] = useState<{
@@ -215,10 +226,7 @@ function ScheduleRow({
                     // not first a blur that closes the row under the finger.
                     onMouseDown={(event) => event.preventDefault()}
                 >
-                    <Button
-                        variant="outline"
-                        onClick={() => run(() => removeItem(ids))}
-                    >
+                    <Button variant="outline" onClick={onRemove}>
                         <TrashIcon weight="bold" />
                         Remove
                     </Button>
@@ -233,7 +241,7 @@ function ScheduleRow({
     }
 
     const part =
-        'min-h-12 touch-manipulation py-2 text-left leading-snug break-words outline-none hover:bg-black/5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset active:bg-yellow-300'
+        'pressable-row min-h-12 py-2 text-left leading-snug break-words'
 
     return (
         <li

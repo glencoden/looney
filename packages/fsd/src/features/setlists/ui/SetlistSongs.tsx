@@ -4,6 +4,7 @@ import type { Id } from '@looney/api/convex/dataModel'
 import { Button } from '@looney/ui/components/button'
 import { Text } from '@looney/ui/components/text'
 import { cn } from '@looney/ui/lib/utils'
+import type { ReactNode } from 'react'
 import { DotsSixVerticalIcon, XIcon } from '@phosphor-icons/react'
 import { useMembership } from '../../../entities/membership'
 import { SongLabel, type Song } from '../../../entities/song'
@@ -15,9 +16,12 @@ import { useSetlistActs } from '../model/setlists'
 export function SetlistSongs({
     setlistId,
     songs,
+    empty,
 }: {
     setlistId: Id<'setlist'>
     songs: Song[]
+    /** Stands in for the list once the last song is removed. */
+    empty: ReactNode
 }) {
     const { organization, role } = useMembership()
     const { moveSong, setSong } = useSetlistActs()
@@ -27,6 +31,7 @@ export function SetlistSongs({
     return (
         <div className="flex flex-col gap-3">
             <Refusal error={error} />
+            {songs.length === 0 && empty}
             <DragDropProvider
                 onDragEnd={(event) => {
                     const move = moveFromDrop(
@@ -45,7 +50,10 @@ export function SetlistSongs({
                     }
                 }}
             >
-                <ol className="surface-paper divide-y divide-black/15 border-2 border-black bg-white shadow-brutal">
+                <ol
+                    hidden={songs.length === 0}
+                    className="divide-y divide-black/15 paper-sheet"
+                >
                     {songs.map((song, index) =>
                         role === 'admin' ? (
                             <SortableRow
@@ -113,7 +121,7 @@ function SortableRow({
                 ref={handleRef}
                 type="button"
                 aria-label={`Move ${song.title}`}
-                className="flex h-13 w-11 shrink-0 cursor-grab touch-none items-center justify-center outline-none hover:bg-black/5 focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing active:bg-yellow-300"
+                className="flex h-13 w-11 shrink-0 cursor-grab touch-none items-center justify-center outline-none hover:bg-black/5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset active:cursor-grabbing active:bg-yellow-300"
             >
                 <DotsSixVerticalIcon weight="bold" className="size-5" />
             </button>

@@ -1,4 +1,5 @@
 export { useAct } from './act'
 export { useAuthenticatedQuery } from './authenticated-query'
+export { changeQuery } from './change-query'
 export { useAuthenticatedPaginatedQuery } from './paginated-query'
 export { refusalMessage } from './refusal'

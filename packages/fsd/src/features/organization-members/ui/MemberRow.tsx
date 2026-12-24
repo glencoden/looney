@@ -14,7 +14,7 @@ import { useMutation } from 'convex/react'
 import type { FunctionReturnType } from 'convex/server'
 import { useState } from 'react'
 import { useMembership } from '../../../entities/membership'
-import { useAct } from '../../../shared/convex'
+import { changeQuery, useAct } from '../../../shared/convex'
 import { ConfirmDialog, Refusal, RowMenu, UserAvatar } from '../../../shared/ui'
 
 type Member = FunctionReturnType<
@@ -30,23 +30,19 @@ export function MemberRow({ member: { user, role } }: { member: Member }) {
 
     const changeRole = useMutation(
         api.organization.membership.changeRole
-    ).withOptimisticUpdate((store, change) => {
-        const members = store.getQuery(api.organization.membership.list, {
-            organizationId,
-        })
-
-        if (members) {
-            store.setQuery(
-                api.organization.membership.list,
-                { organizationId },
+    ).withOptimisticUpdate((store, change) =>
+        changeQuery(
+            store,
+            api.organization.membership.list,
+            { organizationId },
+            (members) =>
                 members.map((member) =>
                     member.user._id === change.userId
                         ? { ...member, role: change.role }
                         : member
                 )
-            )
-        }
-    })
+        )
+    )
     const remove = useMutation(api.organization.membership.remove)
     const leave = useMutation(api.organization.membership.leave)
 
@@ -86,7 +82,7 @@ export function MemberRow({ member: { user, role } }: { member: Member }) {
                         )}
                     </div>
                     {label !== user.email && (
-                        <Text variant="meta" muted className="break-words">
+                        <Text variant="meta" muted className="truncate">
                             {user.email}
                         </Text>
                     )}

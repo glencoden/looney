@@ -12,6 +12,7 @@ import { relativeDay, useToday } from '../../../shared/calendar'
 import type { AppLink } from '../../../shared/navigation'
 import { EmptyState, PageHeader } from '../../../shared/ui'
 import {
+    PAST_PAGE_SIZE,
     usePastEvents,
     useUpcomingEvents,
     type PastEvent,
@@ -111,7 +112,7 @@ export function Events({ Link }: { Link: AppLink }) {
                         variant="outline"
                         className="self-start"
                         {...busy(past.status === 'LoadingMore')}
-                        onClick={() => past.loadMore(20)}
+                        onClick={() => past.loadMore(PAST_PAGE_SIZE)}
                     >
                         Show more
                     </Button>
@@ -199,9 +200,7 @@ function EventRows({
             <Text variant="heading" className="mb-3">
                 {title}
             </Text>
-            <ul className="surface-paper divide-y divide-black/15 border-2 border-black bg-white shadow-brutal">
-                {children}
-            </ul>
+            <ul className="divide-y divide-black/15 paper-sheet">{children}</ul>
         </section>
     )
 }
@@ -225,7 +224,7 @@ function EventRow({
         <li>
             <Link
                 href={href}
-                className="flex touch-manipulation items-start gap-3 p-3 outline-none hover:bg-black/5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset active:bg-yellow-300 lg:gap-5"
+                className="flex pressable-row items-start gap-3 p-3 lg:gap-5"
             >
                 <DateBlock
                     date={date}

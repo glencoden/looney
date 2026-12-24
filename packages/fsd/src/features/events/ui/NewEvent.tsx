@@ -71,6 +71,7 @@ export function NewEvent({
                     </>
                 }
             />
+            <Refusal error={error} className="mb-4" />
             <Card>
                 <CardContent className="flex flex-col gap-4">
                     <TextField
@@ -97,7 +98,6 @@ export function NewEvent({
                         value={location}
                         onChange={(event) => setLocation(event.target.value)}
                     />
-                    <Refusal error={error} />
                 </CardContent>
             </Card>
         </form>

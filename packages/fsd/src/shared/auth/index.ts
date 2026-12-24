@@ -1,4 +1,4 @@
-export { authClient } from './client'
+export { authClient, authErrorOf } from './client'
 export { ConvexProvider } from './ConvexProvider'
 export { SignOutButton } from './SignOutButton'
-export { signOutTo } from './sign-out'
+export { useSignOut } from './sign-out'

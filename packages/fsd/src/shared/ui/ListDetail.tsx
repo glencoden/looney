@@ -51,7 +51,7 @@ export function ListDetail({
                 )}
             >
                 {header}
-                <div className="surface-paper min-h-0 border-2 border-black bg-white shadow-brutal lg:overflow-y-auto">
+                <div className="min-h-0 paper-sheet lg:overflow-y-auto">
                     {list}
                 </div>
             </div>

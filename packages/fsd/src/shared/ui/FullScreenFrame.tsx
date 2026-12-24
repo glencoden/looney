@@ -2,18 +2,25 @@
 
 import { Button } from '@looney/ui/components/button'
 import { Text } from '@looney/ui/components/text'
+import { cn } from '@looney/ui/lib/utils'
 import { XIcon } from '@phosphor-icons/react'
 import type { ReactNode } from 'react'
 
 /** A screen without the shell. It fills the display and its body scrolls. */
 export function FullScreenFrame({
     title,
+    detail,
     controls,
+    isBodyFixed = false,
     onClose,
     children,
 }: {
     title: string
+    /** One line under the title, for what changes by itself. */
+    detail?: ReactNode
     controls?: ReactNode
+    /** The body scrolls its own parts, and sets its gutter and safe areas. */
+    isBodyFixed?: boolean
     onClose: () => void
     children: ReactNode
 }) {
@@ -30,13 +37,12 @@ export function FullScreenFrame({
                     >
                         <XIcon weight="bold" className="size-5" />
                     </Button>
-                    <Text
-                        variant="heading"
-                        as="h1"
-                        className="min-w-0 flex-1 truncate"
-                    >
-                        {title}
-                    </Text>
+                    <div className="min-w-0 flex-1">
+                        <Text variant="heading" as="h1" className="truncate">
+                            {title}
+                        </Text>
+                        {detail}
+                    </div>
                     {controls && (
                         <div className="flex shrink-0 items-center gap-3">
                             {controls}
@@ -44,7 +50,14 @@ export function FullScreenFrame({
                     )}
                 </div>
             </header>
-            <main className="min-h-0 flex-1 overflow-y-auto pt-5 px-shell pb-[calc(2rem+env(safe-area-inset-bottom))]">
+            <main
+                className={cn(
+                    'min-h-0 flex-1',
+                    isBodyFixed
+                        ? 'overflow-hidden'
+                        : 'overflow-y-auto pt-5 px-shell pb-[calc(2rem+env(safe-area-inset-bottom))]'
+                )}
+            >
                 {children}
             </main>
         </div>

@@ -57,6 +57,34 @@
   --animate-flicker-secondary: flicker 1.5s infinite alternate;
   --animate-flicker-accent: flicker 1.5s infinite alternate;
 
+  --animate-shimmer: shimmer 11s linear infinite;
+  --animate-arrive: arrive 6s ease-out;
+
+  @keyframes shimmer {
+    0%,
+    100% {
+      background-position: 0% 0%;
+    }
+    50% {
+      background-position: 100% 100%;
+    }
+  }
+
+  @keyframes arrive {
+    0%,
+    20%,
+    40% {
+      background-color: var(--color-yellow-400);
+    }
+    10%,
+    30% {
+      background-color: var(--color-yellow-200);
+    }
+    100% {
+      background-color: transparent;
+    }
+  }
+
   --animate-equalize: equalize 0.9s ease-in-out infinite alternate;
 
   @keyframes equalize {
@@ -191,6 +219,24 @@
 /* The hover, focus and pressed state of a row or cell on paper. */
 @utility pressable-row {
   @apply touch-manipulation outline-none hover:bg-black/5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset active:bg-yellow-300;
+}
+
+/* A band of moving colour along the inside of a box, laid over it. */
+@utility shimmer-border {
+  @apply pointer-events-none absolute inset-0 p-1.5 motion-safe:animate-shimmer;
+  background-image: radial-gradient(
+    transparent,
+    transparent,
+    #a07cfe,
+    #fe8fb5,
+    #ffbe7b,
+    transparent,
+    transparent
+  );
+  background-size: 300% 300%;
+  mask:
+    linear-gradient(#fff 0 0) content-box exclude,
+    linear-gradient(#fff 0 0);
 }
 
 /* The page gutter every app shares. */

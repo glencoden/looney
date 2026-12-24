@@ -4,6 +4,7 @@ import { FullScreenFrame } from '@looney/fsd/shared/ui'
 import { Badge } from '@looney/ui/components/badge'
 import { Button } from '@looney/ui/components/button'
 import { Card, CardHeader, CardTitle } from '@looney/ui/components/card'
+import { Text } from '@looney/ui/components/text'
 import { useRouter } from 'next/navigation'
 
 const SINGERS = Array.from({ length: 14 }, (_, index) => `Singer ${index + 1}`)
@@ -14,6 +15,7 @@ export default function FullScreenDesignPage() {
     return (
         <FullScreenFrame
             title="Kiezkaraoke in the Monarch with a long title"
+            detail={<Text variant="meta">Starts in 4:07</Text>}
             controls={
                 <>
                     <Badge variant="secondary">Live</Badge>

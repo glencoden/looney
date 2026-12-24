@@ -134,6 +134,7 @@
 }
 
 .surface-paper,
+.paper-sheet,
 [data-slot="card"],
 [data-slot="dialog-content"],
 [data-slot="alert-dialog-content"],
@@ -180,6 +181,16 @@
   body {
     @apply bg-background font-sans text-foreground;
   }
+}
+
+/* A sheet of paper that is no Card: a list, or a box of rows. */
+@utility paper-sheet {
+  @apply border-2 border-black bg-white shadow-brutal;
+}
+
+/* The hover, focus and pressed state of a row or cell on paper. */
+@utility pressable-row {
+  @apply touch-manipulation outline-none hover:bg-black/5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset active:bg-yellow-300;
 }
 
 /* The page gutter every app shares. */

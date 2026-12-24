@@ -6,7 +6,7 @@ const pressable =
   "border-2 border-black shadow-brutal active:not-aria-[haspopup]:translate-x-0.5 active:not-aria-[haspopup]:translate-y-0.5 active:not-aria-[haspopup]:shadow-brutal-sm"
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-none bg-clip-padding text-sm font-semibold whitespace-nowrap outline-none select-none relative touch-manipulation appearance-none transition-[color,background-color] duration-75 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-black disabled:pointer-events-none disabled:opacity-50 aria-busy:animate-pulse aria-busy:disabled:opacity-75 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 items-center justify-center rounded-none bg-clip-padding text-sm font-semibold whitespace-nowrap outline-none select-none relative touch-manipulation appearance-none transition-[color,background-color] duration-75 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-black disabled:pointer-events-none disabled:opacity-50 disabled:not-aria-busy:shadow-none aria-busy:animate-pulse aria-busy:disabled:opacity-75 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {

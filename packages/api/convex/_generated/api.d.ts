@@ -9,6 +9,15 @@
  */
 
 import type * as auth from "../auth.js";
+import type * as catalog_legacyImport from "../catalog/legacyImport.js";
+import type * as catalog_legacyImportModel from "../catalog/legacyImportModel.js";
+import type * as catalog_setlist from "../catalog/setlist.js";
+import type * as catalog_setlistModel from "../catalog/setlistModel.js";
+import type * as catalog_song from "../catalog/song.js";
+import type * as catalog_songModel from "../catalog/songModel.js";
+import type * as catalog_syllableCheck from "../catalog/syllableCheck.js";
+import type * as catalog_syllableCheckModel from "../catalog/syllableCheckModel.js";
+import type * as catalog_tables from "../catalog/tables.js";
 import type * as http from "../http.js";
 import type * as identity_authIdentity from "../identity/authIdentity.js";
 import type * as identity_signInCode from "../identity/signInCode.js";
@@ -43,6 +52,15 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   auth: typeof auth;
+  "catalog/legacyImport": typeof catalog_legacyImport;
+  "catalog/legacyImportModel": typeof catalog_legacyImportModel;
+  "catalog/setlist": typeof catalog_setlist;
+  "catalog/setlistModel": typeof catalog_setlistModel;
+  "catalog/song": typeof catalog_song;
+  "catalog/songModel": typeof catalog_songModel;
+  "catalog/syllableCheck": typeof catalog_syllableCheck;
+  "catalog/syllableCheckModel": typeof catalog_syllableCheckModel;
+  "catalog/tables": typeof catalog_tables;
   http: typeof http;
   "identity/authIdentity": typeof identity_authIdentity;
   "identity/signInCode": typeof identity_signInCode;

@@ -10,6 +10,17 @@ export async function getOrganizationBySlug(ctx: QueryCtx, slug: string) {
         .unique()
 }
 
+/** For functions run from the CLI, where a wrong slug is a mistake to report. */
+export async function requireOrganizationBySlug(ctx: QueryCtx, slug: string) {
+    const organization = await getOrganizationBySlug(ctx, slug)
+
+    if (!organization) {
+        throw new Error(`No organization has the slug ${slug}`)
+    }
+
+    return organization
+}
+
 export async function ensureOrganization(
     ctx: MutationCtx,
     { name, slug }: { name: string; slug: string }

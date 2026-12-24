@@ -1,0 +1,81 @@
+import { v } from 'convex/values'
+import { adminMutation, memberQuery } from '../lib/functions'
+import {
+    archiveSetlist,
+    createSetlist,
+    listSetlists,
+    listSetlistSongIds,
+    moveSongInSetlist,
+    renameSetlist,
+    setSetlistPublic,
+    setSongInSetlist,
+} from './setlistModel'
+
+/** Newest first. The songs themselves are in `song:list`. */
+export const list = memberQuery({
+    args: {},
+    handler: async (ctx) => {
+        const setlists = await listSetlists(ctx, ctx.organization._id)
+
+        return Promise.all(
+            setlists
+                .reverse()
+                .map(async ({ _id, title, publicId, isPublic }) => ({
+                    _id,
+                    title,
+                    publicId,
+                    isPublic,
+                    songIds: await listSetlistSongIds(ctx, _id),
+                }))
+        )
+    },
+})
+
+export const create = adminMutation({
+    args: { title: v.string(), copyOf: v.optional(v.id('setlist')) },
+    handler: async (ctx, args) =>
+        createSetlist(ctx, ctx.organization._id, args),
+})
+
+export const rename = adminMutation({
+    args: { setlistId: v.id('setlist'), title: v.string() },
+    handler: async (ctx, { setlistId, title }) => {
+        await renameSetlist(ctx, ctx.organization._id, setlistId, title)
+    },
+})
+
+export const setPublic = adminMutation({
+    args: { setlistId: v.id('setlist'), isPublic: v.boolean() },
+    handler: async (ctx, { setlistId, isPublic }) => {
+        await setSetlistPublic(ctx, ctx.organization._id, setlistId, isPublic)
+    },
+})
+
+export const archive = adminMutation({
+    args: { setlistId: v.id('setlist') },
+    handler: async (ctx, { setlistId }) => {
+        await archiveSetlist(ctx, ctx.organization._id, setlistId)
+    },
+})
+
+export const setSong = adminMutation({
+    args: {
+        setlistId: v.id('setlist'),
+        songId: v.id('song'),
+        isIncluded: v.boolean(),
+    },
+    handler: async (ctx, args) => {
+        await setSongInSetlist(ctx, ctx.organization._id, args)
+    },
+})
+
+export const moveSong = adminMutation({
+    args: {
+        setlistId: v.id('setlist'),
+        songId: v.id('song'),
+        beforeSongId: v.union(v.id('song'), v.null()),
+    },
+    handler: async (ctx, args) => {
+        await moveSongInSetlist(ctx, ctx.organization._id, args)
+    },
+})

@@ -1,7 +1,7 @@
 import { v } from 'convex/values'
 import { internalMutation } from '../_generated/server'
 import { adminMutation, memberQuery } from '../lib/functions'
-import { getOrganizationBySlug } from './organizationModel'
+import { requireOrganizationBySlug } from './organizationModel'
 import {
     addSlotDefinition,
     archiveSlotDefinition,
@@ -64,11 +64,10 @@ export const archive = adminMutation({
 export const seed = internalMutation({
     args: { organizationSlug: v.string(), names: v.array(v.string()) },
     handler: async (ctx, { organizationSlug, names }) => {
-        const organization = await getOrganizationBySlug(ctx, organizationSlug)
-
-        if (!organization) {
-            throw new Error(`No organization has the slug ${organizationSlug}`)
-        }
+        const organization = await requireOrganizationBySlug(
+            ctx,
+            organizationSlug
+        )
 
         if ((await listSlotDefinitions(ctx, organization._id)).length > 0) {
             return

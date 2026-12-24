@@ -9,7 +9,7 @@ import {
     deleteMembershipsOfUser,
     setMembershipRole,
 } from '../organization/membershipModel'
-import { getOrganizationBySlug } from '../organization/organizationModel'
+import { requireOrganizationBySlug } from '../organization/organizationModel'
 import { membershipRole } from '../organization/tables'
 import { deleteAuthIdentity } from './authIdentity'
 import {
@@ -81,11 +81,10 @@ export const grantRole = internalMutation({
     },
     handler: async (ctx, { email, role, organizationSlug = 'looneytunez' }) => {
         const address = requireTestAddress(email)
-        const organization = await getOrganizationBySlug(ctx, organizationSlug)
-
-        if (!organization) {
-            throw new Error(`No organization has the slug ${organizationSlug}`)
-        }
+        const organization = await requireOrganizationBySlug(
+            ctx,
+            organizationSlug
+        )
 
         await setMembershipRole(ctx, {
             organizationId: organization._id,

@@ -18,6 +18,7 @@ const REFUSAL_COPY: Record<RefusalCode, string> = {
     ALREADY_INVITED: 'This address is already invited.',
     INVITATION_EXPIRED: 'This invitation has expired.',
     INVITATION_WRONG_ADDRESS: 'This invitation is for another address.',
+    SYLLABLE_CHECK_FAILED: 'No syllables were found this time. Try again.',
 }
 
 export function refusalMessage(error: unknown): string {

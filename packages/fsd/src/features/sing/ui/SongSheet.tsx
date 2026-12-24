@@ -61,7 +61,7 @@ export function SongSheet({
         return (
             <div className="flex flex-col gap-4 px-4 pt-3 pb-4">
                 {isFresh && (
-                    <div className="relative flex justify-center bg-pink-600 py-2">
+                    <div className="relative -mx-4 flex justify-center border-y-2 border-black bg-pink-600 py-2">
                         <Confetti />
                         <Neon className="animate-pop text-4xl">
                             {texts.signUp.done}

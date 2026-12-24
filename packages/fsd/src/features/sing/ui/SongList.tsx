@@ -123,7 +123,7 @@ export function SongList({
                     <div
                         role="toolbar"
                         aria-label={texts.genres}
-                        className="flex min-w-0 flex-1 gap-2 overflow-x-auto overscroll-contain py-3 pr-2 pl-4 [scrollbar-width:none]"
+                        className="flex min-w-0 flex-1 gap-2 overflow-x-auto overscroll-contain py-3 pr-3 pl-4 [scrollbar-width:none]"
                     >
                         {groups.map(({ genre }) => (
                             <button
@@ -139,14 +139,17 @@ export function SongList({
                         ))}
                     </div>
                     {onShare && (
-                        <button
-                            type="button"
-                            aria-label={texts.share.open}
-                            onClick={onShare}
-                            className="relative mr-4 ml-1 flex size-10 shrink-0 touch-manipulation items-center justify-center border-2 border-black bg-blue-800 text-white shadow-brutal-sm outline-none after:absolute after:-inset-1.5 focus-visible:ring-2 focus-visible:ring-ring pressed:translate-0.5 pressed:bg-blue-600 pressed:shadow-none"
-                        >
-                            <QrCodeIcon className="size-6" />
-                        </button>
+                        // A plate of the stage, under which the genres end.
+                        <div className="relative flex shrink-0 items-center self-stretch bg-background pr-4 pl-2 shadow-[-0.5rem_0_0.5rem_var(--background)]">
+                            <button
+                                type="button"
+                                aria-label={texts.share.open}
+                                onClick={onShare}
+                                className="relative flex size-10 touch-manipulation items-center justify-center border-2 border-black bg-blue-800 text-white shadow-brutal-sm outline-none after:absolute after:-inset-1.5 focus-visible:ring-2 focus-visible:ring-ring pressed:translate-0.5 pressed:bg-blue-600 pressed:shadow-none"
+                            >
+                                <QrCodeIcon className="size-6" />
+                            </button>
+                        </div>
                     )}
                 </div>
                 {groups.length === 0 && (

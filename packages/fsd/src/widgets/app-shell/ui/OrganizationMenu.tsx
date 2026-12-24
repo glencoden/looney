@@ -8,7 +8,12 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@looney/ui/components/dropdown-menu'
-import { CaretDownIcon, GearSixIcon, UsersIcon } from '@phosphor-icons/react'
+import {
+    CaretDownIcon,
+    GearSixIcon,
+    GlobeSimpleIcon,
+    UsersIcon,
+} from '@phosphor-icons/react'
 import type { Membership } from '../../../entities/membership'
 import type { AppLink } from '../../../shared/navigation'
 
@@ -42,14 +47,24 @@ export function OrganizationMenu({
                     Members
                 </DropdownMenuLinkItem>
                 {role === 'admin' && (
-                    <DropdownMenuLinkItem
-                        render={
-                            <Link href={`/${organization.slug}/settings`} />
-                        }
-                    >
-                        <GearSixIcon weight="bold" />
-                        Settings
-                    </DropdownMenuLinkItem>
+                    <>
+                        <DropdownMenuLinkItem
+                            render={
+                                <Link href={`/${organization.slug}/website`} />
+                            }
+                        >
+                            <GlobeSimpleIcon weight="bold" />
+                            Website
+                        </DropdownMenuLinkItem>
+                        <DropdownMenuLinkItem
+                            render={
+                                <Link href={`/${organization.slug}/settings`} />
+                            }
+                        >
+                            <GearSixIcon weight="bold" />
+                            Settings
+                        </DropdownMenuLinkItem>
+                    </>
                 )}
                 {otherOrganizations.length > 0 && (
                     <>

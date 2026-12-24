@@ -6,7 +6,7 @@ const pressable =
   "border-2 border-black shadow-brutal active:not-aria-[haspopup]:translate-x-0.5 active:not-aria-[haspopup]:translate-y-0.5 active:not-aria-[haspopup]:shadow-brutal-sm"
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-none bg-clip-padding text-sm font-semibold whitespace-nowrap outline-none select-none touch-manipulation transition-[color,background-color] duration-75 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-black disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 items-center justify-center rounded-none bg-clip-padding text-sm font-semibold whitespace-nowrap outline-none select-none relative touch-manipulation appearance-none transition-[color,background-color] duration-75 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-black disabled:pointer-events-none disabled:opacity-50 aria-busy:animate-pulse aria-busy:disabled:opacity-75 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -32,17 +32,17 @@ const buttonVariants = cva(
         ),
         ghost:
           "hover:bg-foreground/10 active:bg-foreground/20 aria-expanded:bg-foreground/10",
-        link: "underline-offset-4 hover:underline",
+        link: "underline-offset-4 hover:underline active:underline active:opacity-70",
       },
       size: {
         default:
-          "h-10 gap-2 px-4 has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3",
-        xs: "h-7 gap-1 px-2 text-xs [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-8 gap-1.5 px-3 text-xs [&_svg:not([class*='size-'])]:size-3.5",
+          "h-11 gap-2 px-4 has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3",
+        xs: "h-7 gap-1 after:absolute after:-inset-x-0.5 after:-inset-y-2.5 px-2 text-xs [&_svg:not([class*='size-'])]:size-3",
+        sm: "h-8 gap-1.5 after:absolute after:-inset-x-0.5 after:-inset-y-2 px-3 text-xs [&_svg:not([class*='size-'])]:size-3.5",
         lg: "h-12 gap-2 border-4 px-6 text-base",
-        icon: "size-10",
-        "icon-xs": "size-7 [&_svg:not([class*='size-'])]:size-3",
-        "icon-sm": "size-8",
+        icon: "size-11",
+        "icon-xs": "size-7 after:absolute after:-inset-2.5 [&_svg:not([class*='size-'])]:size-3",
+        "icon-sm": "size-8 after:absolute after:-inset-2",
         "icon-lg": "size-12 border-4",
       },
     },

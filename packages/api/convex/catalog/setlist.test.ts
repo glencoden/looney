@@ -9,8 +9,16 @@ import {
     type Test,
 } from '../lib/test.setup'
 
-const { list, create, rename, setPublic, archive, setSong, moveSong } =
-    api.catalog.setlist
+const {
+    list,
+    create,
+    rename,
+    setPublic,
+    archive,
+    setSong,
+    moveSong,
+    readPublic,
+} = api.catalog.setlist
 
 /** A setlist holding the songs A, B and C. */
 async function seedSetlist(t: Test = createTest(), slug?: string) {
@@ -201,4 +209,55 @@ test('only an admin of that organization changes setlists', async () => {
     for (const act of foreignActs) {
         await expectRefusal(act, 'NOT_FOUND')
     }
+})
+
+test('anyone reads a public setlist by its public id, and only what the page shows', async () => {
+    const t = createTest()
+    const { organizationId, admin, setlistId, songs, read } = await seedSetlist(
+        t,
+        'band'
+    )
+    const { publicId } = (await read())[0]!
+
+    await admin.as.mutation(setPublic, {
+        organizationId,
+        setlistId,
+        isPublic: true,
+    })
+    await admin.as.mutation(api.catalog.song.setFavorite, {
+        organizationId,
+        songId: songs.B,
+        isFavorite: true,
+    })
+
+    const song = { artist: 'Band', genre: 'Rock', isFavorite: false }
+
+    expect(await t.query(readPublic, { publicId })).toEqual({
+        title: 'Summer',
+        band: 'band',
+        songs: [
+            { ...song, title: 'A' },
+            { ...song, title: 'B', isFavorite: true },
+            { ...song, title: 'C' },
+        ],
+    })
+})
+
+test('a setlist that is not public, no longer public or archived has no public page', async () => {
+    const t = createTest()
+    const { organizationId, admin, setlistId, read } = await seedSetlist(t)
+    const { publicId } = (await read())[0]!
+    const open = () => t.query(readPublic, { publicId })
+    const show = (isPublic: boolean) =>
+        admin.as.mutation(setPublic, { organizationId, setlistId, isPublic })
+
+    expect(await open()).toBeNull()
+    await show(true)
+    expect(await open()).not.toBeNull()
+    await show(false)
+    expect(await open()).toBeNull()
+    await show(true)
+    await admin.as.mutation(archive, { organizationId, setlistId })
+    expect(await open()).toBeNull()
+    expect(await t.query(readPublic, { publicId: 'unknown' })).toBeNull()
 })

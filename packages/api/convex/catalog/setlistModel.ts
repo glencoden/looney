@@ -4,7 +4,8 @@ import type { Id } from '../_generated/dataModel'
 import type { MutationCtx, QueryCtx } from '../_generated/server'
 import { boundTextOrRefuse, refuse } from '../lib/refuse'
 import { mintPublicId } from '../lib/secret'
-import { requireSong } from './songModel'
+import { getOrganizationName } from '../organization/organizationModel'
+import { getSong, requireSong } from './songModel'
 
 /** Without the archived ones, oldest first. */
 export async function listSetlists(
@@ -47,6 +48,45 @@ export async function listSetlistSongIds(
     setlistId: Id<'setlist'>
 ) {
     return (await listEntries(ctx, setlistId)).map(({ songId }) => songId)
+}
+
+/** What anyone holding the link may see. Null unless the setlist is public. */
+export async function getPublicSetlist(ctx: QueryCtx, publicId: string) {
+    const setlist = await ctx.db
+        .query('setlist')
+        .withIndex('by_publicId', (q) => q.eq('publicId', publicId))
+        .unique()
+
+    if (!setlist?.isPublic || setlist.archivedAt !== undefined) {
+        return null
+    }
+
+    const { _id, organizationId, title } = setlist
+    const band = await getOrganizationName(ctx, organizationId)
+
+    if (band === null) {
+        return null
+    }
+
+    const songIds = await listSetlistSongIds(ctx, _id)
+    const songs = await Promise.all(
+        songIds.map((songId) => getSong(ctx, organizationId, songId))
+    )
+
+    return {
+        title,
+        band,
+        songs: songs.flatMap((song) =>
+            song
+                ? {
+                      artist: song.artist,
+                      title: song.title,
+                      genre: song.genre,
+                      isFavorite: song.isFavorite,
+                  }
+                : []
+        ),
+    }
 }
 
 async function insertEntries(

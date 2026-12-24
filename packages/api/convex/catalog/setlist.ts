@@ -1,8 +1,9 @@
 import { v } from 'convex/values'
-import { adminMutation, memberQuery } from '../lib/functions'
+import { adminMutation, memberQuery, publicQuery } from '../lib/functions'
 import {
     archiveSetlist,
     createSetlist,
+    getPublicSetlist,
     listSetlists,
     listSetlistSongIds,
     moveSongInSetlist,
@@ -29,6 +30,11 @@ export const list = memberQuery({
                 }))
         )
     },
+})
+
+export const readPublic = publicQuery({
+    args: { publicId: v.string() },
+    handler: async (ctx, { publicId }) => getPublicSetlist(ctx, publicId),
 })
 
 export const create = adminMutation({

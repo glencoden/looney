@@ -10,6 +10,13 @@ export async function getOrganizationBySlug(ctx: QueryCtx, slug: string) {
         .unique()
 }
 
+export async function getOrganizationName(
+    ctx: QueryCtx,
+    organizationId: Id<'organization'>
+) {
+    return (await ctx.db.get(organizationId))?.name ?? null
+}
+
 /** For functions run from the CLI, where a wrong slug is a mistake to report. */
 export async function requireOrganizationBySlug(ctx: QueryCtx, slug: string) {
     const organization = await getOrganizationBySlug(ctx, slug)

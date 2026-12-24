@@ -1,11 +1,10 @@
-import { ConvexError } from 'convex/values'
 import { Resend } from 'resend'
 
 function requireEnv(name: string): string {
     const value = process.env[name]
 
     if (!value) {
-        throw new ConvexError(`${name} is not set on this deployment`)
+        throw new Error(`${name} is not set on this deployment`)
     }
 
     return value
@@ -25,6 +24,6 @@ export async function sendMail(message: {
     })
 
     if (error) {
-        throw new ConvexError(`Resend rejected the message: ${error.message}`)
+        throw new Error(`Resend rejected the message: ${error.message}`)
     }
 }

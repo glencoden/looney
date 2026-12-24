@@ -1,0 +1,16 @@
+import type { MutationCtx, QueryCtx } from '../_generated/server'
+
+export async function getCode(ctx: QueryCtx, email: string) {
+    return ctx.db
+        .query('test_identity_code')
+        .withIndex('by_email', (q) => q.eq('email', email))
+        .unique()
+}
+
+export async function deleteCode(ctx: MutationCtx, email: string) {
+    const row = await getCode(ctx, email)
+
+    if (row) {
+        await ctx.db.delete(row._id)
+    }
+}

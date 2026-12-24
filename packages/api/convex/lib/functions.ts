@@ -1,0 +1,74 @@
+import {
+    customCtx,
+    customMutation,
+    customQuery,
+} from 'convex-helpers/server/customFunctions'
+import { v } from 'convex/values'
+import type { Id } from '../_generated/dataModel'
+import { mutation, query, type QueryCtx } from '../_generated/server'
+import { getCurrentUser } from '../identity/userModel'
+import { getMembership } from '../organization/membershipModel'
+import { refuse } from './refuse'
+
+async function requireUser(ctx: QueryCtx) {
+    return (await getCurrentUser(ctx)) ?? refuse('NOT_SIGNED_IN')
+}
+
+async function requireMember(
+    ctx: QueryCtx,
+    organizationId: Id<'organization'>
+) {
+    const user = await requireUser(ctx)
+    const membership = await getMembership(ctx, organizationId, user._id)
+    const organization = await ctx.db.get(organizationId)
+
+    if (!membership || !organization) {
+        refuse('NOT_FOUND')
+    }
+
+    return { user, membership, organization }
+}
+
+async function requireAdmin(ctx: QueryCtx, organizationId: Id<'organization'>) {
+    const member = await requireMember(ctx, organizationId)
+
+    if (member.membership.role !== 'admin') {
+        refuse('ADMIN_ONLY')
+    }
+
+    return member
+}
+
+const signedIn = customCtx(async (ctx: QueryCtx) => ({
+    user: await requireUser(ctx),
+}))
+
+const organizationArgs = { organizationId: v.id('organization') }
+
+const asMember = {
+    args: organizationArgs,
+    input: async (
+        ctx: QueryCtx,
+        { organizationId }: { organizationId: Id<'organization'> }
+    ) => ({ ctx: await requireMember(ctx, organizationId), args: {} }),
+}
+
+const asAdmin = {
+    args: organizationArgs,
+    input: async (
+        ctx: QueryCtx,
+        { organizationId }: { organizationId: Id<'organization'> }
+    ) => ({ ctx: await requireAdmin(ctx, organizationId), args: {} }),
+}
+
+export const publicQuery = query
+export const publicMutation = mutation
+
+export const userQuery = customQuery(query, signedIn)
+export const userMutation = customMutation(mutation, signedIn)
+
+export const memberQuery = customQuery(query, asMember)
+export const memberMutation = customMutation(mutation, asMember)
+
+export const adminQuery = customQuery(query, asAdmin)
+export const adminMutation = customMutation(mutation, asAdmin)

@@ -1,3 +1,4 @@
+import { isTestIdentityEmail, normalizeEmail } from '@looney/domain/identity'
 import {
     createClient,
     type AuthFunctions,
@@ -10,7 +11,7 @@ import { emailOTP } from 'better-auth/plugins'
 import { components, internal } from './_generated/api'
 import type { DataModel } from './_generated/dataModel'
 import { betterAuthProvider } from './auth.config'
-import { syncAuthUserCreated, syncAuthUserUpdated } from './identity/user'
+import { syncAuthUserCreated, syncAuthUserUpdated } from './identity/userModel'
 
 const siteUrl = process.env.SITE_URL
 
@@ -72,7 +73,20 @@ export const createAuth = (ctx: GenericCtx<DataModel>) =>
                         )
                     }
 
-                    await requireActionCtx(ctx).runAction(
+                    const actionCtx = requireActionCtx(ctx)
+
+                    if (
+                        process.env.E2E_SECRET &&
+                        isTestIdentityEmail(normalizeEmail(email))
+                    ) {
+                        await actionCtx.runMutation(
+                            internal.identity.testIdentity.recordCode,
+                            { email, code: otp }
+                        )
+                        return
+                    }
+
+                    await actionCtx.runAction(
                         internal.identity.signInCode.send,
                         {
                             to: email,

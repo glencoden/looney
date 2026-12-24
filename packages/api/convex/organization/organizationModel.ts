@@ -1,0 +1,25 @@
+import { ORGANIZATION_NAME } from '@looney/domain/organization'
+import type { MutationCtx, QueryCtx } from '../_generated/server'
+import { boundTextOrRefuse } from '../lib/refuse'
+
+export async function getOrganizationBySlug(ctx: QueryCtx, slug: string) {
+    return ctx.db
+        .query('organization')
+        .withIndex('by_slug', (q) => q.eq('slug', slug))
+        .unique()
+}
+
+export async function ensureOrganization(
+    ctx: MutationCtx,
+    { name, slug }: { name: string; slug: string }
+) {
+    const organization = await getOrganizationBySlug(ctx, slug)
+
+    return (
+        organization?._id ??
+        (await ctx.db.insert('organization', {
+            name: boundTextOrRefuse(name, ORGANIZATION_NAME),
+            slug,
+        }))
+    )
+}

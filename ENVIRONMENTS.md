@@ -27,6 +27,7 @@ Set with `pnpm --filter @looney/api exec convex env set <NAME> <value>`. They li
 | `RESEND_API_KEY`                            | Sends mail.                                                                                                                                              |
 | `RESEND_FROM`                               | Sender, on a domain verified in Resend, for example `Looney <noreply@example.com>`.                                                                      |
 | `AI_GATEWAY_API_KEY`                        | Authenticates model calls to the Vercel AI Gateway. The key belongs to the `glencoden` Vercel team and carries its own monthly budget.                   |
+| `E2E_SECRET`                                | Opens the test identity routes. Set on dev deployments only, never on production.                                                                        |
 
 ## Auth requests
 
@@ -39,6 +40,34 @@ Nobody can found an organization or join one from the UI. A person is given a ro
 ```sh
 pnpm --filter @looney/api exec convex run organization/membership:seed \
   '{"organizationName":"Looneytunez","organizationSlug":"looneytunez","email":"<address>","name":"<name>","role":"admin"}'
+```
+
+## Test identities
+
+An address `looney.<stamp>+e2e@example.com` is a test identity. Where `E2E_SECRET` is set, its sign-in code is stored instead of mailed. The scripts read the same secret from `.scratch/remake/e2e.env` (`E2E_SECRET=…`).
+
+To sign in through the form, request the code there and read it:
+
+```sh
+node scripts/e2e-sign-in.mjs <stamp> --read
+```
+
+To skip the form, leave out `--read`, which requests a code too, and run this on any page of the cloud app:
+
+```js
+await fetch("/api/auth/sign-in/email-otp", {
+  method: "POST",
+  headers: { "content-type": "application/json" },
+  body: JSON.stringify({ email, otp }),
+});
+location.assign("/start");
+```
+
+A role in an organization (`organizationSlug` defaults to `looneytunez`), and removing the person afterwards:
+
+```sh
+pnpm --filter @looney/api exec convex run identity/testIdentity:grantRole '{"email":"looney.<stamp>+e2e@example.com","role":"admin"}'
+pnpm --filter @looney/api exec convex run identity/testIdentity:purge '{"email":"looney.<stamp>+e2e@example.com"}'
 ```
 
 ## Production

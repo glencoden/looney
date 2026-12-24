@@ -20,6 +20,7 @@ catalog:
   steiger: ^0.11.0
   tailwindcss: ^4.3.5
   typescript: ^5.9.3
+  vite: ^8.4.5
   vitest: ^5.1.2
 
 minimumReleaseAge: 1440

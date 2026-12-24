@@ -58,7 +58,7 @@ A context touches another context's tables only through that context's model fun
 
 1. **Rules** in `packages/domain/src/<context>`: pure, no Convex import, unit-tested. A bound on a typed string is declared once here; the mutation refuses beyond it and the field carries it as `maxLength`.
 2. **Tables** in `convex/<context>/tables.ts`, composed in `convex/schema.ts`. Validators derive unions from the domain's constant arrays.
-3. **Model** functions take `ctx` and hold the reads and writes of one aggregate, including invariants that span rows.
+3. **Model** functions, in `convex/<context>/<aggregate>Model.ts`, take `ctx` and hold the reads and writes of one aggregate, including invariants that span rows.
 4. **Functions** are thin: validate, authorize, call the model. Every public function declares `args` and authorizes itself. A route or proxy is never a permission surface.
 
 `auth.ts`, `auth.config.ts`, `http.ts`, `convex.config.ts` and `schema.ts` stay at the root of `convex/`. Module files are camelCase, since Convex allows no hyphens.
@@ -72,7 +72,7 @@ A context touches another context's tables only through that context's model fun
 - **Public ids.** A row in a public URL has a random `publicId` that grants reading that page and nothing else. A secret that grants acting (guest token, stage key) is a separate, longer value.
 - **Side effects.** A mutation schedules mail and model calls with `ctx.scheduler.runAfter(0, …)`, so a provider outage never rolls back the row.
 - **Model calls** run in Convex actions through `packages/ai`: a mutation claims the work, the action calls the model, one mutation lands the result or the failure.
-- **Tests.** Rules are tested in `domain`. Every refusal and every invariant of a model has a `convex-test` test beside it.
+- **Tests.** Rules are tested in `domain`. Every refusal and every invariant of a model has a `convex-test` test beside it, built on `convex/lib/test.setup.ts`.
 
 ## Frontend
 
@@ -87,6 +87,8 @@ Each app's root is the FSD `app` layer and its routes are the `pages` layer. A r
 - State that must survive a reload lives in Convex or the URL.
 
 ### Cloud routes
+
+`/start` receives every new sign-in session and sends it on to its organization. `proxy.ts` looks only at the session cookie.
 
 Signed-in routes live under `/[organizationSlug]`. The `(shell)` group renders the navigation, a left rail from `lg` up and a bottom bar below, with Events, Setlists, Songs and Analytics. A screen that fills the display, such as a session's board, is a sibling of the group.
 

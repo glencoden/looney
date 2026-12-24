@@ -1,7 +1,9 @@
 import { v } from 'convex/values'
 import { internalMutation } from '../_generated/server'
+import { ensureUser } from '../identity/userModel'
+import { setMembershipRole } from './membershipModel'
+import { ensureOrganization } from './organizationModel'
 import { membershipRole } from './tables'
-import { getUserByEmail, normalizeEmail } from '../identity/user'
 
 /**
  * Idempotent: creates the organization and the person's user row where
@@ -17,40 +19,13 @@ export const seed = internalMutation({
         role: membershipRole,
     },
     handler: async (ctx, args) => {
-        const organization = await ctx.db
-            .query('organization')
-            .withIndex('by_slug', (q) => q.eq('slug', args.organizationSlug))
-            .unique()
+        const organizationId = await ensureOrganization(ctx, {
+            name: args.organizationName,
+            slug: args.organizationSlug,
+        })
+        const userId = await ensureUser(ctx, args)
 
-        const organizationId =
-            organization?._id ??
-            (await ctx.db.insert('organization', {
-                name: args.organizationName,
-                slug: args.organizationSlug,
-            }))
-
-        const user = await getUserByEmail(ctx, args.email)
-
-        const userId =
-            user?._id ??
-            (await ctx.db.insert('user', {
-                email: normalizeEmail(args.email),
-                name: args.name,
-            }))
-
-        const membership = await ctx.db
-            .query('membership')
-            .withIndex('by_organizationId_and_userId', (q) =>
-                q.eq('organizationId', organizationId).eq('userId', userId)
-            )
-            .unique()
-
-        if (membership) {
-            await ctx.db.patch(membership._id, { role: args.role })
-            return
-        }
-
-        await ctx.db.insert('membership', {
+        await setMembershipRole(ctx, {
             organizationId,
             userId,
             role: args.role,

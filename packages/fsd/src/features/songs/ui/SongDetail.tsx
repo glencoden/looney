@@ -1,7 +1,7 @@
 'use client'
 
 import { api } from '@looney/api/convex'
-import { stripBreaks } from '@looney/domain/catalog'
+import { plainLyrics } from '@looney/domain/catalog'
 import { Badge } from '@looney/ui/components/badge'
 import { buttonVariants } from '@looney/ui/components/button'
 import { Card, CardContent } from '@looney/ui/components/card'
@@ -106,7 +106,7 @@ export function SongDetail({
                 <CardContent>
                     {song.lyrics ? (
                         <Text className="break-words whitespace-pre-wrap">
-                            {stripBreaks(song.lyrics)}
+                            {plainLyrics(song.lyrics)}
                         </Text>
                     ) : (
                         <Text muted>No lyrics yet</Text>

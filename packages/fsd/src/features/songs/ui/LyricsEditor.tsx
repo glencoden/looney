@@ -8,15 +8,18 @@ import {
     TabsTrigger,
 } from '@looney/ui/components/tabs'
 import { Text } from '@looney/ui/components/text'
-import { Textarea } from '@looney/ui/components/textarea'
 import { busy } from '@looney/ui/lib/busy'
 import { SparkleIcon } from '@phosphor-icons/react'
+import { useState } from 'react'
 import { Refusal } from '../../../shared/ui'
 import { useSyllableCheck } from '../model/syllable-check'
+import { LyricsBar } from './LyricsBar'
+import { LyricsText } from './LyricsText'
+import { StepCount } from './StepCount'
 import { SyllableProposal } from './SyllableProposal'
 import { SyllableWords } from './SyllableWords'
 
-/** Shows a syllable break as the dot it is stored as. */
+/** Shows syllable breaks and pauses as the marks they are stored as. */
 export function LyricsEditor({
     organizationId,
     maxLength,
@@ -32,6 +35,10 @@ export function LyricsEditor({
         useSyllableCheck(organizationId)
     // The lyrics may have changed since the model was asked.
     const proposed = splits && applySplits(value, splits)
+    const [savedLyrics] = useState(value)
+    const stepCount = (
+        <StepCount lyrics={proposed ?? value} savedLyrics={savedLyrics} />
+    )
 
     return (
         <section aria-label="Lyrics" className="flex flex-col gap-4">
@@ -45,6 +52,7 @@ export function LyricsEditor({
                         dismiss()
                     }}
                     onDiscard={dismiss}
+                    stepCount={stepCount}
                 />
             ) : (
                 <Tabs defaultValue="text" className="gap-4">
@@ -78,19 +86,15 @@ export function LyricsEditor({
                         </Text>
                     )}
                     <TabsContent value="text">
-                        <Textarea
-                            aria-label="Lyrics"
-                            autoComplete="off"
-                            spellCheck={false}
+                        <LyricsText
                             maxLength={maxLength}
-                            className="min-h-96 leading-relaxed"
                             value={value}
-                            onChange={(event) =>
-                                onValueChange(event.target.value)
-                            }
+                            onValueChange={onValueChange}
+                            stepCount={stepCount}
                         />
                     </TabsContent>
                     <TabsContent value="syllables">
+                        <LyricsBar>{stepCount}</LyricsBar>
                         <SyllableWords
                             lyrics={value}
                             onLyricsChange={onValueChange}

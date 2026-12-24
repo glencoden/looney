@@ -1,0 +1,28 @@
+{
+  "name": "@looney/ai",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./generation-record": "./src/generation-record.ts"
+  },
+  "scripts": {
+    "lint": "eslint . --max-warnings 0",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ai-sdk/gateway": "^4.0.178",
+    "@looney/domain": "workspace:*",
+    "ai": "^7.1.17",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@looney/eslint-config": "workspace:*",
+    "@looney/typescript-config": "workspace:*",
+    "eslint": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

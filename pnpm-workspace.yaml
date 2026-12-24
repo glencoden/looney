@@ -29,6 +29,7 @@ minimumReleaseAgeExclude:
   - '@types/*'
 
 allowBuilds:
+  ai: false
   esbuild: true
   msw: false
   sharp: true

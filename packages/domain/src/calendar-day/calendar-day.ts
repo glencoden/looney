@@ -39,3 +39,29 @@ export function addDays(day: string, count: number): string {
 export function daysBetween(from: string, to: string): number {
     return (dayAsUtcDate(to).getTime() - dayAsUtcDate(from).getTime()) / DAY_MS
 }
+
+/** Where the band is at home. Its analytics count in the days of this place. */
+export const HOME_TIME_ZONE = 'Europe/Berlin'
+
+/** The day it is at that moment in a time zone, wherever the code runs. */
+export function calendarDayIn(instant: number, timeZone: string): string {
+    // Swedish writes a date as ISO does.
+    return new Intl.DateTimeFormat('sv-SE', { timeZone }).format(instant)
+}
+
+/** The moment a day begins in a time zone. */
+export function startOfDayIn(day: string, timeZone: string): number {
+    const utc = dayAsUtcDate(day).getTime()
+    const offsetAt = (instant: number) => {
+        const wallClock = new Intl.DateTimeFormat('sv-SE', {
+            timeZone,
+            dateStyle: 'short',
+            timeStyle: 'medium',
+        }).format(instant)
+
+        return Date.parse(`${wallClock.replace(' ', 'T')}Z`) - instant
+    }
+
+    // The offset at midnight UTC can be that of the other side of a clock change.
+    return utc - offsetAt(utc - offsetAt(utc))
+}

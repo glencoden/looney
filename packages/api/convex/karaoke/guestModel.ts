@@ -68,6 +68,16 @@ export async function setGuestFeedback(
     })
 }
 
+/** Beyond any hall, and what one query can read with all their feedback. */
+const LISTED_GUESTS = 2000
+
+export async function listGuests(ctx: QueryCtx, sessionId: Id<'session'>) {
+    return ctx.db
+        .query('guest')
+        .withIndex('by_sessionId', (q) => q.eq('sessionId', sessionId))
+        .take(LISTED_GUESTS)
+}
+
 export async function deleteGuests(ctx: MutationCtx, sessionId: Id<'session'>) {
     const guests = await ctx.db
         .query('guest')

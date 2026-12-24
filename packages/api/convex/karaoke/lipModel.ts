@@ -57,7 +57,7 @@ export async function listLipsWithStatus(
 }
 
 /** All of a session, grouped by status. */
-async function listLips(ctx: QueryCtx, sessionId: Id<'session'>) {
+export async function listSessionLips(ctx: QueryCtx, sessionId: Id<'session'>) {
     return ctx.db
         .query('lip')
         .withIndex('by_sessionId_and_status_and_position', (q) =>
@@ -74,7 +74,7 @@ export async function countLipsByStatus(
         LIP_STATUSES.map((status) => [status, 0])
     ) as Record<LipStatus, number>
 
-    for (const { status } of await listLips(ctx, sessionId)) {
+    for (const { status } of await listSessionLips(ctx, sessionId)) {
         counts[status] += 1
     }
 
@@ -93,7 +93,7 @@ export async function getLiveLip(ctx: QueryCtx, sessionId: Id<'session'>) {
 
 /** The queue in the order of calling, and the songs that had or await a turn. */
 export async function readQueue(ctx: QueryCtx, sessionId: Id<'session'>) {
-    const lips = await listLips(ctx, sessionId)
+    const lips = await listSessionLips(ctx, sessionId)
     const idsWith = (status: LipStatus) =>
         lips.filter((lip) => lip.status === status).map(({ _id }) => _id)
 
@@ -362,7 +362,7 @@ export async function restoreLip(
 }
 
 export async function deleteLips(ctx: MutationCtx, sessionId: Id<'session'>) {
-    for (const { _id } of await listLips(ctx, sessionId)) {
+    for (const { _id } of await listSessionLips(ctx, sessionId)) {
         await ctx.db.delete(_id)
     }
 }

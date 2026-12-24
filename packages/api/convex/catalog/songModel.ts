@@ -64,6 +64,16 @@ export async function getSongLabel(ctx: QueryCtx, songId: Id<'song'>) {
     return { _id, artist, title, isFavorite }
 }
 
+/** Also of an archived song. */
+export async function getSongFacts(ctx: QueryCtx, songId: Id<'song'>) {
+    const { _id, artist, title, genre, archivedAt } = await getSongOfLip(
+        ctx,
+        songId
+    )
+
+    return { _id, artist, title, genre, isArchived: archivedAt !== undefined }
+}
+
 export async function getSongWithLyrics(ctx: QueryCtx, songId: Id<'song'>) {
     const { _id, artist, title, lyrics } = await getSongOfLip(ctx, songId)
 

@@ -123,6 +123,46 @@ const LYRICS_STEP = {
     read: (tx) => tx`select id as "legacyId", lyrics from song order by id`,
 }
 
+// Analytics reads a digest per past session, so they are written anew after
+// the lips, and their sums compared with the old rows.
+async function writeDigests(lips) {
+    let cursor = null
+
+    do {
+        const { isDone, continueCursor } = JSON.parse(
+            await callConvex('analytics/sessionDigest:backfill', {
+                organizationSlug,
+                paginationOpts: { numItems: 10, cursor },
+            })
+        )
+
+        cursor = isDone ? null : continueCursor
+    } while (cursor !== null)
+
+    const { sessions, lips: written } = JSON.parse(
+        await callConvex('analytics/sessionDigest:sumImported', {
+            organizationSlug,
+        })
+    )
+    const countOld = (...statuses) =>
+        lips.filter(
+            ({ isDemo, status }) => !isDemo && statuses.includes(status)
+        ).length
+    const expected = {
+        sung: countOld('live', 'done'),
+        noShow: countOld('no-show'),
+        notCalled: countOld('idle', 'selected'),
+        withdrawn: countOld('deleted'),
+    }
+
+    console.log(`digests: ${sessions} sessions,`, written)
+
+    if (Object.keys(expected).some((key) => expected[key] !== written[key])) {
+        console.error('the old rows add up to', expected)
+        process.exitCode = 1
+    }
+}
+
 async function verifySteps(rows) {
     const mismatches = []
 
@@ -174,6 +214,10 @@ try {
         }
 
         console.log(`${name}: ${rows.length} read`)
+    }
+
+    if (!isRelyric) {
+        await writeDigests(tables.find(({ name }) => name === 'lips').rows)
     }
 
     await verifySteps(

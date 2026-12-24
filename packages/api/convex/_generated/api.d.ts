@@ -8,6 +8,13 @@
  * @module
  */
 
+import type * as analytics_overview from "../analytics/overview.js";
+import type * as analytics_overviewModel from "../analytics/overviewModel.js";
+import type * as analytics_sessionDigest from "../analytics/sessionDigest.js";
+import type * as analytics_sessionDigestModel from "../analytics/sessionDigestModel.js";
+import type * as analytics_sessionInsights from "../analytics/sessionInsights.js";
+import type * as analytics_sessionInsightsModel from "../analytics/sessionInsightsModel.js";
+import type * as analytics_tables from "../analytics/tables.js";
 import type * as auth from "../auth.js";
 import type * as catalog_legacyImport from "../catalog/legacyImport.js";
 import type * as catalog_legacyImportModel from "../catalog/legacyImportModel.js";
@@ -73,6 +80,13 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  "analytics/overview": typeof analytics_overview;
+  "analytics/overviewModel": typeof analytics_overviewModel;
+  "analytics/sessionDigest": typeof analytics_sessionDigest;
+  "analytics/sessionDigestModel": typeof analytics_sessionDigestModel;
+  "analytics/sessionInsights": typeof analytics_sessionInsights;
+  "analytics/sessionInsightsModel": typeof analytics_sessionInsightsModel;
+  "analytics/tables": typeof analytics_tables;
   auth: typeof auth;
   "catalog/legacyImport": typeof catalog_legacyImport;
   "catalog/legacyImportModel": typeof catalog_legacyImportModel;

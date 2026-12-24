@@ -170,6 +170,12 @@ export async function endOpenSession(
 
         await finishLiveLip(ctx, sessionId, now)
         await ctx.db.patch(sessionId, { endedAt: now })
+        // Apart from the end, which must not fail with it.
+        await ctx.scheduler.runAfter(
+            0,
+            internal.analytics.sessionDigest.write,
+            { sessionId }
+        )
     }
 }
 

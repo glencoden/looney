@@ -9,8 +9,8 @@ export default function proxy(request: NextRequest) {
     const { pathname } = request.nextUrl
     const isSignedIn = getSessionCookie(request) !== null
 
-    if (isSignedIn && pathname === '/sign-in') {
-        return NextResponse.redirect(new URL('/', request.url))
+    if (isSignedIn && (pathname === '/' || pathname === '/sign-in')) {
+        return NextResponse.redirect(new URL('/start', request.url))
     }
 
     if (!isSignedIn && !PUBLIC_ROUTE.test(pathname)) {

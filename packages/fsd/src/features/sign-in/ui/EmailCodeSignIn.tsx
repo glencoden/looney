@@ -4,7 +4,6 @@ import { Button } from '@looney/ui/components/button'
 import {
     Card,
     CardContent,
-    CardDescription,
     CardHeader,
     CardTitle,
 } from '@looney/ui/components/card'
@@ -107,16 +106,12 @@ export function EmailCodeSignIn({ target }: { target: string }) {
                 <CardTitle>
                     {isCodeSent ? 'Enter your code' : 'Sign in'}
                 </CardTitle>
-                <CardDescription>
-                    {isCodeSent
-                        ? `We sent a code to ${email.trim()}.`
-                        : 'Use your Google account or get a code by email.'}
-                </CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-4">
                 {isCodeSent ? (
                     <>
                         <InputOTP
+                            aria-label="Code"
                             maxLength={CODE_LENGTH}
                             value={code}
                             onChange={setCode}

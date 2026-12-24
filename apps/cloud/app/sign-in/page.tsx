@@ -6,7 +6,7 @@ export default function SignInPage() {
     return (
         <main className="flex min-h-dvh flex-col items-center justify-center gap-10 px-main py-main">
             <Image src={logo} alt="Looneytunez" className="w-48" priority />
-            <EmailCodeSignIn target="/" />
+            <EmailCodeSignIn target="/start" />
         </main>
     )
 }

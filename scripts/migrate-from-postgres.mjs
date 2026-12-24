@@ -31,6 +31,12 @@ async function callConvex(name, payload) {
     return stdout.trim()
 }
 
+function epochMs(tx, column, table) {
+    const name = table ? `${table}.${column}` : column
+
+    return tx`round(extract(epoch from ${tx(name)}) * 1000)::float8`
+}
+
 // In the order they depend on each other. `read` selects the old rows, and
 // `into` is the internal mutation that takes them in batches.
 const STEPS = [
@@ -70,6 +76,41 @@ const STEPS = [
             group by setlist.id
             order by setlist.created_at, setlist.id`,
     },
+    {
+        name: 'sessions',
+        into: 'karaoke/legacyImport:importSessions',
+        batchSize: 50,
+        read: (tx) => tx`
+            select session.id as "legacyId", session.title,
+                setlist.id as "setlistLegacyId",
+                ${epochMs(tx, 'starts_at')} as "startsAt",
+                ${epochMs(tx, 'ends_at')} as "endsAt",
+                coalesce(session.hide_favorites, false) as "hideFavorites"
+            from session
+            left join setlist on setlist.id = session.setlist_id
+            order by session.starts_at, session.id`,
+    },
+    {
+        name: 'lips',
+        into: 'karaoke/legacyImport:importLips',
+        batchSize: 200,
+        // The old product also stamped a no-show on a lip it only sent back.
+        read: (tx) => tx`
+            select lip.id as "legacyId", lip.session_id as "sessionLegacyId",
+                lip.song_id as "songLegacyId", lip.singer_name as "singerName",
+                lip.status, coalesce(lip.sort_number, 0) as position,
+                guest.internal_id is not null as "isDemo",
+                ${epochMs(tx, 'created_at', 'lip')} as "createdAt",
+                ${epochMs(tx, 'selected_at')} as "upNextAt",
+                ${epochMs(tx, 'live_at')} as "liveAt",
+                ${epochMs(tx, 'done_at')} as "sungAt",
+                case when lip.status = 'no-show'
+                    then ${epochMs(tx, 'no_show_at')} end as "noShowAt",
+                ${epochMs(tx, 'deleted_at')} as "withdrawnAt"
+            from lip
+            join guest on guest.id = lip.guest_id
+            order by lip.created_at, lip.id`,
+    },
 ]
 
 try {
@@ -99,10 +140,14 @@ try {
         console.log(`${name}: ${rows.length} read`)
     }
 
-    console.log(
-        'on the deployment:',
-        await callConvex('catalog/legacyImport:count', { organizationSlug })
-    )
+    for (const context of ['catalog', 'karaoke']) {
+        console.log(
+            'on the deployment:',
+            await callConvex(`${context}/legacyImport:count`, {
+                organizationSlug,
+            })
+        )
+    }
 } finally {
     await sql.end()
 }

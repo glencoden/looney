@@ -14,6 +14,7 @@ A fresh clone needs two env files, neither committed:
 
 - `packages/api/.env.local` is written by `convex dev` on first run and names the deployment.
 - `apps/<app>/.env.local` holds `NEXT_PUBLIC_CONVEX_URL` and `NEXT_PUBLIC_CONVEX_SITE_URL`, copied from the values `convex dev` printed. For `cloud` and `website` it also holds `NEXT_PUBLIC_WEBSITE_URL`, the origin of the website, `http://localhost:3002` locally. `cloud` builds join links from `NEXT_PUBLIC_SING_URL`, the origin of the sing app, which defaults to `http://localhost:3001` in development only.
+- `apps/tool/.env.local` holds `MAIN_VITE_CONVEX_URL`, the same address under another name, and `MAIN_VITE_SING_URL`, the origin of the sing app, where the join code on stage leads. Both are built into the app, and it does not build without them. `pnpm --filter @looney/tool exec install-electron` fetches Electron itself, which `pnpm install` leaves out.
 - `apps/sing/.env.local` holds `VITE_CONVEX_URL`, the same address under Vite's name, without which it does not build, and optionally `VITE_WEBSITE_URL`, the band's website, linked once a session has ended.
 
 ## Convex deployment variables
@@ -33,6 +34,25 @@ Set with `pnpm --filter @looney/api exec convex env set <NAME> <value>`. They li
 ## Auth requests
 
 The browser only ever talks to the cloud app's own origin. `/api/auth/*` is forwarded by the app to the Better Auth routes inside the Convex deployment, so the session cookie belongs to the app's domain.
+
+## Stage app
+
+```sh
+pnpm --filter @looney/tool run package
+```
+
+builds the app for Apple silicon into `apps/tool/release`, as `.dmg` and `.zip`, with the addresses from `apps/tool/.env.local`. An admin creates a stage key under Settings, and it is pasted into the app once. Settings links the app where `cloud` has `NEXT_PUBLIC_STAGE_APP_URL`, the address of the published `.dmg`.
+
+Without credentials the app is signed ad hoc. macOS then blocks its first start until it is allowed under System Settings, Privacy & Security, and asks after each new version whether it may read its stage key from the keychain ("Always Allow"). With these variables in the environment of the build it is signed and notarised instead:
+
+| Name                                                         | Purpose                                                                            |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| `CSC_LINK` / `CSC_KEY_PASSWORD`                              | The Developer ID Application certificate as `.p12`, by path or base64.             |
+| `CSC_NAME`                                                   | Instead of the two above, the name of a certificate in the keychain.               |
+| `APPLE_API_KEY` / `APPLE_API_KEY_ID` / `APPLE_API_ISSUER`    | An App Store Connect key for notarisation, the first one as the path of its `.p8`. |
+| `APPLE_ID` / `APPLE_APP_SPECIFIC_PASSWORD` / `APPLE_TEAM_ID` | Instead of the three above, an Apple account.                                      |
+
+The app keeps its data in `~/Library/Application Support/Looney Stage`: `logs` holds the last 40 log files of 5 MB, whether uploaded or not, which Developer → Replay plays back. Run from the repository it uses `Looney Stage Dev` beside it. `--user-data-dir=<path>` names another folder. The note signal arrives on UDP port 5555 unless the menu behind the `.` key says otherwise; the old relay must not run at the same time, since only one of them can have the port.
 
 ## Membership
 

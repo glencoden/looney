@@ -31,7 +31,7 @@ A pnpm and turbo monorepo. Convex is the only backend: database, functions, sche
 | `eslint-config`, `typescript-config` | Tool configuration                                                                  |                       |
 
 - `sing` never waits for a server: the session's songs and the guest's lips are subscribed once, a screen change is local state, a write is an optimistic mutation. Opened without a join link it runs as a demo on local state.
-- `tool` receives the stage's note signal over UDP in the Electron main process and passes it to the renderer over IPC. It opens no port of its own. It records what it received and uploads that as diagnostics.
+- `tool` receives the stage's note signal over UDP. Its main process decides what the stage screen shows and records why; its renderer only draws. See Tool.
 - `website` renders without auth or Convex providers. It reads Convex on the server and writes through one public mutation, the contact form. It also serves the public setlist pages, which read Convex on every request, so that a change or a withdrawal shows at once.
 
 ## Backend
@@ -107,6 +107,15 @@ Signed-in routes live under `/[organizationSlug]`. The `(shell)` group renders t
 - The phone keeps three things in its storage: the guest token per join code, the name last sung under, and each session's songs, so that scanning again shows the list at once. `index.html` asks for the session while the app is still loading.
 - Every text comes from the slice's dictionary, in German or English by the phone's language.
 - What a phone downloads is kept small: the app imports `theme.css` and names its own Tailwind sources, draws its icons from `ui/icons.tsx`, and joins class names with `classes` without merging them. A part it starts to share with `cloud` must not bring a merging helper or an icon package along.
+
+### Tool
+
+`apps/tool` mounts `features/stage-screen`, which speaks to the main process through one typed port, `StageTool`, provided by the preload script. Opened in a browser during development, the page runs on `mock-tool.ts`: `?view=lyrics`, and so on for every `StageView`.
+
+- `StageController` in the main process holds everything the screen shows: session, song, place in the lyrics, timers. It knows nothing of Electron, sockets or files, and is where behaviour is tested. The stage key, the Convex connection and the cache stay in the main process too; the page has no network access.
+- The note signal is read by `readDatagram` in `domain/stage`, which only counts. How it goes wrong after a lost datagram is known and tested; it stays that way.
+- Everything that reaches the tool or moves the screen is a `ToolLogEntry`. Entries go to a file first, and the upload reads the files, so the stage never waits for either. A replay feeds a log into a second `Performance` beside the stage's and writes apart from it.
+- The screen is sized in `--u`, a hundredth of its width or what fits its height, never in fixed pixels. Only the menu and the pairing form, used from close up, look like the rest of the product.
 
 ### Interface rules
 

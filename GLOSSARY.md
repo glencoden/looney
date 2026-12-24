@@ -66,15 +66,23 @@ _Avoid_: internal lip.
 
 **Board**: The full-screen view in which a member runs a session's queue.
 
-**Stage screen**: The display the singer reads lyrics from, driven by the tool.
+**Stage screen**: The display the singer reads lyrics from, driven by the stage app.
+
+**Stage app**: The app on the computer at the stage. In code it is the `tool`.
+
+**Note signal**: The datagrams the band's plugin sends as notes are played. Each note is a begin and an end, its two _phases_, of three datagrams each.
+
+**Step**: The lyrics moving by one syllable, caused by a note or a key. A _reset_ takes them back to the start.
+
+**Torn phase**: A phase whose three datagrams did not arrive together, the trace of a lost or doubled one.
 
 **Join link**: The address, usually scanned as a QR code, that turns a phone into a guest of one session. It ends with the session's join code.
 
 **Old join link**: A join link printed for the old product. It ends with the organization's legacy join secret and leads to whatever sessions are open.
 
-**Stage key**: The secret that lets a tool show an organization's sessions on a stage screen.
+**Stage key**: The secret that lets a stage app show an organization's sessions.
 
-**Diagnostics**: What a tool recorded about the note signal it received during a session, kept so that its behaviour can be understood away from the stage.
+**Diagnostics**: What a stage app recorded about the note signal it received during a session, kept so that its behaviour can be understood away from the stage.
 
 **Demo**: The sing app opened without a join link, working on the phone alone with nothing stored.
 

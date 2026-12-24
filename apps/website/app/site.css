@@ -1,0 +1,9 @@
+@import "@looney/ui/theme.css";
+@import "../../../packages/fsd/src/widgets/landing-page/ui/landing-page.css";
+
+/* Only what this app renders, so that a visitor downloads no class of the
+   other apps. A slice it starts to use is added here. */
+@source "../../../packages/fsd/src/widgets/landing-page";
+@source "../../../packages/fsd/src/features/public-setlist";
+@source "../../../packages/ui/src/components/button.tsx";
+@source "../../../packages/ui/src/components/text.tsx";

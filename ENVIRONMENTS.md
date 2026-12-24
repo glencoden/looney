@@ -46,7 +46,7 @@ An organization's slot definitions, where it has none yet:
 
 ```sh
 pnpm --filter @looney/api exec convex run organization/slotDefinition:seed \
-  '{"organizationSlug":"looneytunez","names":["Drums","Guitar","Bass","Host"]}'
+  '{"organizationSlug":"looneytunez","names":["Drums","Guitar","Bass","Host"],"today":"'$(date +%F)'"}'
 ```
 
 ## Data of the old product

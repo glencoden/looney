@@ -12,7 +12,7 @@ Each entry says what a thing is and is not. Code, copy and prompts use these wor
 
 **Invitation**: An admin's offer to one email address to become a member. Only a sign-in with that address accepts it.
 
-**Role**: `admin` or `member`. An admin manages the organization itself: its members, its slot definitions, its catalogue. A member plans events and runs sessions.
+**Role**: `admin` or `member`. An admin manages the organization itself: its members, its slot definitions, its catalogue, and whether an event is cancelled or deleted. A member plans events and runs sessions.
 _Avoid_: host, permission role.
 
 **Guest**: A person in the audience who joined a session from their phone. A guest is not a user and never signs in.
@@ -43,7 +43,7 @@ _Avoid_: host, permission role.
 
 **Lineup**: The lineup slots of one event, taken together.
 
-**Slot definition**: A position an organization fills at every event, such as drums, guitar, bass or host. Defined once per organization.
+**Slot definition**: A position an organization fills at every event, such as drums, guitar, bass or host. Defined once per organization. Archived, it is gone from the events from that day on and stays at the earlier ones.
 
 **Lineup slot**: One slot definition at one event. It names the member filling it, a free note, and three duties: carry there, setup, carry back.
 _Avoid_: slot, on its own.

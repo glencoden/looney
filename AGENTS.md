@@ -68,7 +68,7 @@ A context touches another context's tables only through that context's model fun
 - **Organization scope.** Every domain row carries `organizationId`. Functions are built with the builders in `convex/lib/functions.ts`, which resolve the caller before the handler runs: a member or admin of the organization, a guest by token, a stage by key, or explicitly public. A non-member is answered as if the row did not exist.
 - **Roles.** `admin` and `member`, on the membership. Better Auth holds identity only.
 - **Refusals.** A failure a person can act on is a `ConvexError` carrying a refusal code from `domain`. Anything else is a plain `Error`. The frontend maps every code to copy in one exhaustive record.
-- **Time.** An instant is epoch milliseconds. A calendar day is an ISO string `YYYY-MM-DD`. Neither is derived from the other on the server. Schedule times are free text.
+- **Time.** An instant is epoch milliseconds. A calendar day is an ISO string `YYYY-MM-DD`. Neither is derived from the other on the server: a function that needs the current day takes it from its caller as `today`. Schedule times are free text.
 - **Public ids.** A row in a public URL has a random `publicId` that grants reading that page and nothing else. A secret that grants acting (guest token, stage key) is a separate, longer value.
 - **Side effects.** A mutation schedules mail and model calls with `ctx.scheduler.runAfter(0, …)`, so a provider outage never rolls back the row.
 - **Model calls** run in Convex actions through `packages/ai`: a mutation claims the work, the action calls the model, one mutation lands the result or the failure. A harness holds what is fixed about a call; `generate` is the only place that sends one, and records each request through the caller's `GenerationStore`. Tests mock `@looney/ai` itself.
@@ -82,7 +82,7 @@ Each app's root is the FSD `app` layer and its routes are the `pages` layer. A r
 - A slice has segments (`ui`, `model`, `lib`) and a named-export `index.ts`. Imports are relative inside a slice and `@looney/fsd/<layer>/<slice>` across slices. A layer imports only from layers below.
 - `packages/fsd` imports nothing from Next.js or Electron. Navigation enters a slice as a prop: a link as `AppLink` from `shared/navigation`, which `cloud` implements in `lib/AppLink.tsx`.
 - A slice in an organization reads it, the user and their role from `useMembership()` in `entities/membership`.
-- `shared/ui` holds the parts screens are made of (`PageHeader`, `EmptyState`, `TextField`, `ConfirmDialog`, …). An act's wait and refusal come from `useAct()` in `shared/convex`, shown with `busy()` on its button and `Refusal` beside it.
+- `shared/ui` holds the parts screens are made of (`PageHeader`, `EmptyState`, `TextField`, `EditableText`, `ConfirmDialog`, …). An act's wait and refusal come from `useAct()` in `shared/convex`, shown with `busy()` on its button and `Refusal` beside it.
 - An `entities` slice exists only where more than one feature reshapes the same Convex type.
 - `packages/ui/src/components` holds shadcn components restyled to the design system, ours to edit. Add one with `pnpm dlx shadcn@latest add <name>` in `packages/ui`, then restyle it like its neighbours. Product components go in `fsd`.
 - Folders and non-component files are kebab-case, component files PascalCase. Name a file by what it does; no `use` prefix.

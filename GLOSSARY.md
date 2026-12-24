@@ -63,6 +63,12 @@ _Avoid_: run, gig. The record of being signed in is a _sign-in session_, never a
 
 **Lip status**: Where a lip is on its way to the stage: _waiting_, _up next_, _live_, _sung_, _no-show_ or _withdrawn_. A lip is _open_ in the first three.
 
+**Sign-up**: In analytics, a lip that was not withdrawn.
+
+**Called**: Of a lip, that it was live: it was sung or a no-show.
+
+**Wait**: The time from a lip's sign-up to its call.
+
 **Demo lip**: A lip a member adds, to fill the queue or open the evening. It does not count in analytics.
 _Avoid_: internal lip.
 

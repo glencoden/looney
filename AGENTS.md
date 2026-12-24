@@ -76,6 +76,7 @@ A context touches another context's tables only through that context's model fun
 - **Model calls** run in Convex actions through `packages/ai`: a mutation claims the work, the action calls the model, one mutation lands the result or the failure. A harness holds what is fixed about a call; `generate` is the only place that sends one, and records each request through the caller's `GenerationStore`. Tests mock `@looney/ai` itself.
 - **Mail** goes through `sendMail` in `mail/send.ts`, which never sends to a test identity.
 - **Reads.** `.collect()` only where the organization's own acts bound the rows: songs, setlists, members, upcoming events. What grows with use (past events, sessions, lips, guests, diagnostics) is paginated or read by a bounded index range. A list never returns lyrics.
+- **Analytics** counts a session once it has ended: its end schedules a `session_digest`, what the session adds to every sum, and a period reads one digest per session. Whatever changes the lips of an ended session writes its digest again.
 - **Tests.** Rules are tested in `domain`. Every refusal and every invariant of a model has a `convex-test` test beside it, built on `convex/lib/test.setup.ts`.
 
 ## Frontend
@@ -97,7 +98,7 @@ Each app's root is the FSD `app` layer and its routes are the `pages` layer. A r
 
 `/start` receives every new sign-in session and sends it on to its organization. `proxy.ts` looks only at the session cookie. `/invitation/[secret]` is open to anyone, and signing in there accepts the invitation.
 
-Signed-in routes live under `/[organizationSlug]`. The `(shell)` group renders the navigation, a left rail from `lg` up and a bottom bar below, with Events, Setlists, Songs and Analytics. Sessions belong to Events and live at `/events/sessions`. A screen that fills the display, such as a session's board at `/events/sessions/[sessionId]/board`, is a sibling of the group.
+Signed-in routes live under `/[organizationSlug]`. The `(shell)` group renders the navigation, a left rail from `lg` up and a bottom bar below, with Events, Setlists, Songs and Analytics. Sessions belong to Events and live at `/events/sessions`. A past session's insights are at `/events/sessions/[sessionId]/insights`. A screen that fills the display, such as a session's board at `/events/sessions/[sessionId]/board`, is a sibling of the group.
 
 ### Sing
 
@@ -134,6 +135,7 @@ Neo-brutalist: square corners, black borders, hard offset shadows, three brand c
 - **Two surfaces.** The stage is the blue page with light text; paper is a white sheet on it with dark text. `globals.css` declares the semantic tokens per surface; cards, dialogs, sheets and menus switch to paper by themselves, and `surface-paper` does it for a custom box. Style with semantic tokens so a component reads on both; the text of a failure is `text-refusal`.
 - **Shadows** are `shadow-brutal-sm`, `shadow-brutal`, `shadow-brutal-lg`. A pressable moves into its shadow while pressed. On a phone `:active` comes late, so `sing` marks what a finger touches itself; the `pressed:` variant styles both.
 - **Lists.** A list or box of paper that is no card is a `paper-sheet`. Its rows are divided by `divide-y divide-black/15`, a 2 px black line separates its sections, and a row or cell that can be pressed is a `pressable-row`. A switch or checkbox stands before its label.
+- **Charts** lie on paper, in plain HTML and SVG, and live in `features/analytics`. A colour keeps its meaning in all of them: called or sung `blue-700`, not called `blue-400`, no-show `pink-500`, withdrawn `neutral-400`. Every value can be read without pointing at the chart.
 - **Type.** `Text` carries the roles. Poppins for text; Pacifico (`font-display`) for display lines, which may flicker with `animate-flicker-primary`, `-secondary` or `-accent`.
 - `/design` in `cloud` shows every token and component on both surfaces. Extend it when adding one.
 - `globals.css` is `theme.css` plus the sources of every app and slice. `sing` imports `theme.css` and turns the stage pink.

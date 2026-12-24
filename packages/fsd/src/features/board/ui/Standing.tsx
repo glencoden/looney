@@ -1,8 +1,8 @@
 import type { SessionState } from '@looney/domain/karaoke'
+import { useNow } from '../../../shared/calendar'
+import { useIsCutOff } from '../../../shared/convex'
 import { stopwatch } from '../lib/duration'
 import type { BoardContent } from '../model/board'
-import { useNow } from '../model/clock'
-import { useIsCutOff } from '../model/connection'
 
 /** Under the title: what matters now, wherever on the board one looks. */
 export function Standing({

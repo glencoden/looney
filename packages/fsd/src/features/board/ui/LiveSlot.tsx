@@ -2,9 +2,9 @@ import { Text } from '@looney/ui/components/text'
 import { cn } from '@looney/ui/lib/utils'
 import { BroadcastIcon } from '@phosphor-icons/react'
 import { useEffect, useState, type ReactNode, type RefObject } from 'react'
+import { useNow } from '../../../shared/calendar'
 import { stopwatch } from '../lib/duration'
 import type { Lip } from '../model/board'
-import { useNow } from '../model/clock'
 
 export function LiveSlot({
     ref,

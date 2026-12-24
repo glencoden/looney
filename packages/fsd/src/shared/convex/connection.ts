@@ -15,7 +15,7 @@ function subscribe(onChange: () => void) {
     }
 }
 
-/** Whether the board has been cut off for longer than a hiccup. */
+/** Whether Convex has been cut off for longer than a hiccup. */
 export function useIsCutOff(): boolean {
     const { isWebSocketConnected } = useConvexConnectionState()
     // The socket takes a while to notice that the network is gone.

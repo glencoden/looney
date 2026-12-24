@@ -28,3 +28,6 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm test
+      - run: pnpm --filter @looney/sing build
+        env:
+          VITE_CONVEX_URL: https://example.convex.cloud

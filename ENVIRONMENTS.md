@@ -4,16 +4,17 @@
 
 `pnpm dev` at the root starts every app and `convex dev`, which pushes `packages/api/convex` to your personal dev deployment of the Convex project `looney` (team `glencoden`) and regenerates the client API.
 
-| App     | Address                                         |
-| ------- | ----------------------------------------------- |
-| cloud   | http://localhost:3000                           |
-| sing    | http://localhost:3001 (reserved, not built yet) |
-| website | http://localhost:3002                           |
+| App     | Address               |
+| ------- | --------------------- |
+| cloud   | http://localhost:3000 |
+| sing    | http://localhost:3001 |
+| website | http://localhost:3002 |
 
 A fresh clone needs two env files, neither committed:
 
 - `packages/api/.env.local` is written by `convex dev` on first run and names the deployment.
 - `apps/<app>/.env.local` holds `NEXT_PUBLIC_CONVEX_URL` and `NEXT_PUBLIC_CONVEX_SITE_URL`, copied from the values `convex dev` printed. For `cloud` and `website` it also holds `NEXT_PUBLIC_WEBSITE_URL`, the origin of the website, `http://localhost:3002` locally. `cloud` builds join links from `NEXT_PUBLIC_SING_URL`, the origin of the sing app, which defaults to `http://localhost:3001` in development only.
+- `apps/sing/.env.local` holds `VITE_CONVEX_URL`, the same address under Vite's name, without which it does not build, and optionally `VITE_WEBSITE_URL`, the band's website, linked once a session has ended.
 
 ## Convex deployment variables
 

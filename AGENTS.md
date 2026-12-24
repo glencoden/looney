@@ -99,6 +99,15 @@ Each app's root is the FSD `app` layer and its routes are the `pages` layer. A r
 
 Signed-in routes live under `/[organizationSlug]`. The `(shell)` group renders the navigation, a left rail from `lg` up and a bottom bar below, with Events, Setlists, Songs and Analytics. Sessions belong to Events and live at `/events/sessions`. A screen that fills the display, such as a session's board at `/events/sessions/[sessionId]/board`, is a sibling of the group.
 
+### Sing
+
+`apps/sing` mounts `features/sing` and holds nothing but the page, its fonts and its icons. The path names what is open: `/j/<joinCode>` a session, `/start/<legacy join secret>` an old join link, `/` the demo. The query names the screen and the sheet on it, and the history is kept such that the back button closes the sheet, then leaves the screen, and only then the app.
+
+- `GuestSession` is what the screens are built on. The server's session and the demo both provide it, and an act shows in it before the server has answered; what the server turns down lands in its `failure`.
+- The phone keeps three things in its storage: the guest token per join code, the name last sung under, and each session's songs, so that scanning again shows the list at once. `index.html` asks for the session while the app is still loading.
+- Every text comes from the slice's dictionary, in German or English by the phone's language.
+- What a phone downloads is kept small: the app imports `theme.css` and names its own Tailwind sources, draws its icons from `ui/icons.tsx`, and joins class names with `classes` without merging them. A part it starts to share with `cloud` must not bring a merging helper or an icon package along.
+
 ### Interface rules
 
 - **No lead text.** A heading is not followed by a sentence explaining the screen, and a card has no description restating its title. Copy says only what the surface cannot show.
@@ -114,10 +123,11 @@ Neo-brutalist: square corners, black borders, hard offset shadows, three brand c
 
 - **Scales.** `packages/ui/src/styles/scales.css` redeclares blue, pink and yellow. A brand colour changes there and nowhere else.
 - **Two surfaces.** The stage is the blue page with light text; paper is a white sheet on it with dark text. `globals.css` declares the semantic tokens per surface; cards, dialogs, sheets and menus switch to paper by themselves, and `surface-paper` does it for a custom box. Style with semantic tokens so a component reads on both; the text of a failure is `text-refusal`.
-- **Shadows** are `shadow-brutal-sm`, `shadow-brutal`, `shadow-brutal-lg`. A pressable moves into its shadow while pressed.
+- **Shadows** are `shadow-brutal-sm`, `shadow-brutal`, `shadow-brutal-lg`. A pressable moves into its shadow while pressed. On a phone `:active` comes late, so `sing` marks what a finger touches itself; the `pressed:` variant styles both.
 - **Lists.** A list or box of paper that is no card is a `paper-sheet`. Its rows are divided by `divide-y divide-black/15`, a 2 px black line separates its sections, and a row or cell that can be pressed is a `pressable-row`. A switch or checkbox stands before its label.
 - **Type.** `Text` carries the roles. Poppins for text; Pacifico (`font-display`) for display lines, which may flicker with `animate-flicker-primary`, `-secondary` or `-accent`.
 - `/design` in `cloud` shows every token and component on both surfaces. Extend it when adding one.
+- `globals.css` is `theme.css` plus the sources of every app and slice. `sing` imports `theme.css` and turns the stage pink.
 
 ## Working
 

@@ -18,7 +18,7 @@ A pnpm and turbo monorepo. Convex is the only backend: database, functions, sche
 | --------- | ----------------------------- | ------------------------------- | ------------------------------------- |
 | `cloud`   | Next.js, port 3000            | Members of an organization      | Better Auth: Google or email code     |
 | `sing`    | Vite single-page app, 3001    | Guests at a session, on a phone | A guest token minted by the join link |
-| `website` | Next.js, static, port 3002    | The public                      | Nothing                               |
+| `website` | Next.js, port 3002            | The public                      | Nothing                               |
 | `tool`    | Electron with a Vite renderer | The stage screen                | A stage key of the organization       |
 
 | Package                              | Holds                                                                               | May import            |
@@ -32,7 +32,7 @@ A pnpm and turbo monorepo. Convex is the only backend: database, functions, sche
 
 - `sing` never waits for a server: the session's songs and the guest's lips are subscribed once, a screen change is local state, a write is an optimistic mutation. Opened without a join link it runs as a demo on local state.
 - `tool` receives the stage's note signal over UDP in the Electron main process and passes it to the renderer over IPC. It opens no port of its own. It records what it received and uploads that as diagnostics.
-- `website` renders without auth or Convex providers. It reads Convex on the server and writes through one public mutation, the contact form. It also serves the public setlist pages.
+- `website` renders without auth or Convex providers. It reads Convex on the server and writes through one public mutation, the contact form. It also serves the public setlist pages, which read Convex on every request, so that a change or a withdrawal shows at once.
 
 ## Backend
 

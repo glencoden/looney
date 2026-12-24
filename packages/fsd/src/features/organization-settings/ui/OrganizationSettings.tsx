@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react'
 import { useMembership } from '../../../entities/membership'
 import { PageHeader } from '../../../shared/ui'
+import { LegacyJoinSecretForm } from './LegacyJoinSecretForm'
 import { OrganizationNameForm } from './OrganizationNameForm'
 import { SlotDefinitions } from './SlotDefinitions'
 
@@ -27,6 +28,10 @@ export function OrganizationSettings({
                     organization={organization}
                 />
                 <SlotDefinitions organizationId={organization._id} />
+                <LegacyJoinSecretForm
+                    key={`join-${organization._id}`}
+                    organizationId={organization._id}
+                />
             </div>
         </div>
     )

@@ -5,7 +5,12 @@ import { Button, buttonVariants } from '@looney/ui/components/button'
 import { Text } from '@looney/ui/components/text'
 import { busy } from '@looney/ui/lib/busy'
 import { cn } from '@looney/ui/lib/utils'
-import { CalendarDotsIcon, MapPinIcon, PlusIcon } from '@phosphor-icons/react'
+import {
+    CalendarDotsIcon,
+    MapPinIcon,
+    MicrophoneStageIcon,
+    PlusIcon,
+} from '@phosphor-icons/react'
 import type { ReactNode } from 'react'
 import { useMembership } from '../../../entities/membership'
 import { relativeDay, useToday } from '../../../shared/calendar'
@@ -39,10 +44,28 @@ export function Events({ Link }: { Link: AppLink }) {
         </Link>
     )
 
+    const sessions = (
+        <Link
+            href={`${base}/sessions`}
+            className={buttonVariants({ variant: 'outline' })}
+        >
+            <MicrophoneStageIcon weight="bold" />
+            Sessions
+        </Link>
+    )
+
     if (!upcoming || past.status === 'LoadingFirstPage') {
         return (
             <>
-                <PageHeader title="Events" actions={newEvent} />
+                <PageHeader
+                    title="Events"
+                    actions={
+                        <>
+                            {sessions}
+                            {newEvent}
+                        </>
+                    }
+                />
                 <EventsPending />
             </>
         )
@@ -55,7 +78,12 @@ export function Events({ Link }: { Link: AppLink }) {
         <>
             <PageHeader
                 title="Events"
-                actions={upcoming.length > 0 && newEvent}
+                actions={
+                    <>
+                        {sessions}
+                        {upcoming.length > 0 && newEvent}
+                    </>
+                }
             />
             <div className="flex flex-col gap-8">
                 {upcoming.length === 0 && (

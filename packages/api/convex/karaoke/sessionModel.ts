@@ -113,9 +113,11 @@ export async function listEventSessions(
     organizationId: Id<'organization'>,
     eventId: Id<'event'>
 ) {
-    await requireEvent(ctx, organizationId, eventId)
+    const sessions = await sessionsOfEvent(ctx, eventId)
 
-    return (await sessionsOfEvent(ctx, eventId)).sort(byStart)
+    return sessions
+        .filter((session) => session.organizationId === organizationId)
+        .sort(byStart)
 }
 
 export async function createSession(

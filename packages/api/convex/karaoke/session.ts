@@ -71,15 +71,17 @@ export const listPast = memberQuery({
     },
 })
 
-/** Open and past, by their start. */
+/**
+ * Open and past, by their start. Takes the id as an address carries it. Empty
+ * when it names no event here.
+ */
 export const listByEvent = memberQuery({
-    args: { eventId: v.id('event') },
-    handler: async (ctx, { eventId }) => {
-        const sessions = await listEventSessions(
-            ctx,
-            ctx.organization._id,
-            eventId
-        )
+    args: { eventId: v.string() },
+    handler: async (ctx, args) => {
+        const eventId = ctx.db.normalizeId('event', args.eventId)
+        const sessions = eventId
+            ? await listEventSessions(ctx, ctx.organization._id, eventId)
+            : []
 
         return Promise.all(sessions.map((session) => summaryOf(ctx, session)))
     },

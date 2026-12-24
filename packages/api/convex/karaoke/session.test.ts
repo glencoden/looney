@@ -187,8 +187,14 @@ test('outlives its event', async () => {
 })
 
 test('is unknown to another organization', async () => {
-    const { t, open } = await seedKaraoke()
-    const sessionId = await open()
+    const { t, open, ...band } = await seedKaraoke()
+    const eventId = await band.member.as.mutation(api.event.event.create, {
+        organizationId: band.organizationId,
+        title: 'Wedding',
+        date: '2027-01-15',
+        location: '',
+    })
+    const sessionId = await open({ eventId })
     const other = await seedKaraoke(t, 'other')
     const { organizationId, member } = other
 
@@ -200,6 +206,9 @@ test('is unknown to another organization', async () => {
         })
     ).toBeNull()
     expect(await member.as.query(listOpen, { organizationId })).toEqual([])
+    expect(
+        await member.as.query(listByEvent, { organizationId, eventId })
+    ).toEqual([])
     await expectRefusal(
         member.as.mutation(end, { organizationId, sessionId }),
         'NOT_FOUND'

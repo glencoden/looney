@@ -13,7 +13,7 @@
 A fresh clone needs two env files, neither committed:
 
 - `packages/api/.env.local` is written by `convex dev` on first run and names the deployment.
-- `apps/<app>/.env.local` holds `NEXT_PUBLIC_CONVEX_URL` and `NEXT_PUBLIC_CONVEX_SITE_URL`, copied from the values `convex dev` printed. For `cloud` and `website` it also holds `NEXT_PUBLIC_WEBSITE_URL`, the origin of the website, `http://localhost:3002` locally.
+- `apps/<app>/.env.local` holds `NEXT_PUBLIC_CONVEX_URL` and `NEXT_PUBLIC_CONVEX_SITE_URL`, copied from the values `convex dev` printed. For `cloud` and `website` it also holds `NEXT_PUBLIC_WEBSITE_URL`, the origin of the website, `http://localhost:3002` locally. `cloud` builds join links from `NEXT_PUBLIC_SING_URL`, the origin of the sing app, which defaults to `http://localhost:3001` in development only.
 
 ## Convex deployment variables
 
@@ -58,7 +58,7 @@ vercel env run -e production -p looney-cloud --scope glencoden-bbd81bf7 -- \
   node <repo>/scripts/migrate-from-postgres.mjs looneytunez
 ```
 
-Running it again overwrites changes made here to the rows it copied. `--prod` targets the production deployment.
+Every session arrives ended. Running it again overwrites changes made here to the rows it copied. `--prod` targets the production deployment.
 
 ## Test identities
 

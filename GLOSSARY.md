@@ -52,14 +52,14 @@ _Avoid_: slot, on its own.
 
 ## Karaoke
 
-**Session**: One run of karaoke, during which guests sign up and sing. An organization may run several at once. A session may be attached to an event.
+**Session**: One run of karaoke, during which guests sign up and sing. An organization may run several at once. A session may be attached to an event, and stays when that event is deleted. It is _open_ until it has ended: _not started_ before its start, _running_ after it.
 _Avoid_: run, gig. The record of being signed in is a _sign-in session_, never a session.
 
 **Lip**: One guest's sign-up to sing one song in a session, under a singer name. Named after the paper slips it replaces.
 
 **Queue**: A session's lips in the order the band intends to call them.
 
-**Lip status**: Where a lip is on its way to the stage: _waiting_, _up next_, _live_, _sung_, _no-show_ or _withdrawn_.
+**Lip status**: Where a lip is on its way to the stage: _waiting_, _up next_, _live_, _sung_, _no-show_ or _withdrawn_. A lip is _open_ in the first three.
 
 **Demo lip**: A lip a member adds, to fill the queue or open the evening. It does not count in analytics.
 _Avoid_: internal lip.
@@ -68,7 +68,9 @@ _Avoid_: internal lip.
 
 **Stage screen**: The display the singer reads lyrics from, driven by the tool.
 
-**Join link**: The address, usually scanned as a QR code, that turns a phone into a guest of one session.
+**Join link**: The address, usually scanned as a QR code, that turns a phone into a guest of one session. It ends with the session's join code.
+
+**Old join link**: A join link printed for the old product. It ends with the organization's legacy join secret and leads to whatever sessions are open.
 
 **Stage key**: The secret that lets a tool show an organization's sessions on a stage screen.
 

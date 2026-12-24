@@ -69,7 +69,9 @@ A context touches another context's tables only through that context's model fun
 - **Roles.** `admin` and `member`, on the membership. Better Auth holds identity only.
 - **Refusals.** A failure a person can act on is a `ConvexError` carrying a refusal code from `domain`. Anything else is a plain `Error`. The frontend maps every code to copy in one exhaustive record.
 - **Time.** An instant is epoch milliseconds. A calendar day is an ISO string `YYYY-MM-DD`. Neither is derived from the other on the server: a function that needs the current day takes it from its caller as `today`. Schedule times are free text.
-- **Public ids.** A row in a public URL has a random `publicId` that grants reading that page and nothing else. A secret that grants acting (guest token, stage key) is a separate, longer value.
+- **Public ids.** A row in a public URL has a random `publicId` that grants reading that page and nothing else; a session's is its `joinCode`, which also lets anyone become a guest. A secret that grants acting (guest token, stage key) is a separate, longer value.
+- **Two at once.** A command names one row and the neighbour it goes in front of, never the whole list as its sender saw it. Where an act would undo what someone else has just done, it also names what it replaces and is refused if that has changed.
+- **What many guests read** takes the join code as its only argument, so that one cached result answers them all. Only their own lips are read by guest token.
 - **Side effects.** A mutation schedules mail and model calls with `ctx.scheduler.runAfter(0, …)`, so a provider outage never rolls back the row.
 - **Model calls** run in Convex actions through `packages/ai`: a mutation claims the work, the action calls the model, one mutation lands the result or the failure. A harness holds what is fixed about a call; `generate` is the only place that sends one, and records each request through the caller's `GenerationStore`. Tests mock `@looney/ai` itself.
 - **Mail** goes through `sendMail` in `mail/send.ts`, which never sends to a test identity.
@@ -83,7 +85,7 @@ Each app's root is the FSD `app` layer and its routes are the `pages` layer. A r
 - A slice has segments (`ui`, `model`, `lib`) and a named-export `index.ts`. Imports are relative inside a slice and `@looney/fsd/<layer>/<slice>` across slices. A layer imports only from layers below.
 - `packages/fsd` imports nothing from Next.js or Electron. Navigation enters a slice as a prop: a link as `AppLink` from `shared/navigation`, which `cloud` implements in `lib/AppLink.tsx`.
 - A slice in an organization reads it, the user and their role from `useMembership()` in `entities/membership`.
-- `shared/ui` holds the parts screens are made of (`PageHeader`, `EmptyState`, `TextField`, `EditableText`, `ConfirmDialog`, …). An act's wait and refusal come from `useAct()` in `shared/convex`, shown with `busy()` on its button and `Refusal` beside it. An act that removes its own row runs in the part that stays, so its refusal has a place. An optimistic update changes a query's result with `changeQuery`.
+- `shared/ui` holds the parts screens are made of (`PageHeader`, `EmptyState`, `TextField`, `EditableText`, `ConfirmDialog`, …). An act's wait and refusal come from `useAct()` in `shared/convex`, shown with `busy()` on its button and `Refusal` beside it. A screen that is one form is a `FormScreen`. A detail screen whose thing can be deleted or archived there uses `useRemoval()`. An act that removes its own row runs in the part that stays, so its refusal has a place. An optimistic update changes a query's result with `changeQuery`.
 - An `entities` slice exists only where more than one feature reshapes the same Convex type.
 - `packages/ui/src/components` holds shadcn components restyled to the design system, ours to edit. Add one with `pnpm dlx shadcn@latest add <name>` in `packages/ui`, then restyle it like its neighbours. Product components go in `fsd`.
 - Folders and non-component files are kebab-case, component files PascalCase. Name a file by what it does; no `use` prefix.
@@ -95,7 +97,7 @@ Each app's root is the FSD `app` layer and its routes are the `pages` layer. A r
 
 `/start` receives every new sign-in session and sends it on to its organization. `proxy.ts` looks only at the session cookie. `/invitation/[secret]` is open to anyone, and signing in there accepts the invitation.
 
-Signed-in routes live under `/[organizationSlug]`. The `(shell)` group renders the navigation, a left rail from `lg` up and a bottom bar below, with Events, Setlists, Songs and Analytics. A screen that fills the display, such as a session's board, is a sibling of the group.
+Signed-in routes live under `/[organizationSlug]`. The `(shell)` group renders the navigation, a left rail from `lg` up and a bottom bar below, with Events, Setlists, Songs and Analytics. Sessions belong to Events and live at `/events/sessions`. A screen that fills the display, such as a session's board at `/events/sessions/[sessionId]/board`, is a sibling of the group.
 
 ### Interface rules
 

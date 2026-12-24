@@ -11,7 +11,7 @@ import { ArchiveIcon, PencilSimpleIcon } from '@phosphor-icons/react'
 import { useMutation } from 'convex/react'
 import { useState, type ReactNode } from 'react'
 import { useMembership } from '../../../entities/membership'
-import { useAuthenticatedQuery } from '../../../shared/convex'
+import { useAuthenticatedQuery, useRemoval } from '../../../shared/convex'
 import type { AppLink } from '../../../shared/navigation'
 import { BackLink, ConfirmDialog, RowMenu } from '../../../shared/ui'
 import { FavoriteToggle } from './FavoriteToggle'
@@ -39,27 +39,14 @@ export function SongDetail({
     })
     const archive = useMutation(api.catalog.song.archive)
     const [isArchiving, setIsArchiving] = useState(false)
-    const [isArchived, setIsArchived] = useState(false)
+    const { isRemoved, remove } = useRemoval(onArchived)
 
-    if (song === null && !isArchived) {
+    if (song === null && !isRemoved) {
         return missing
     }
 
     if (!song) {
         return <SongPending />
-    }
-
-    async function archiveSong(id: NonNullable<typeof song>['_id']) {
-        setIsArchived(true)
-
-        try {
-            await archive({ organizationId, songId: id })
-        } catch (error) {
-            setIsArchived(false)
-            throw error
-        }
-
-        onArchived()
     }
 
     return (
@@ -132,7 +119,9 @@ export function SongDetail({
                 title={`Archive ${song.title}?`}
                 consequence="It also leaves every setlist."
                 confirmLabel="Archive"
-                onConfirm={() => archiveSong(song._id)}
+                onConfirm={() =>
+                    remove(() => archive({ organizationId, songId: song._id }))
+                }
             />
         </article>
     )

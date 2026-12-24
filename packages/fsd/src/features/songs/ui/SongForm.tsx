@@ -8,16 +8,14 @@ import {
     SONG_LYRICS,
     SONG_TITLE,
 } from '@looney/domain/catalog'
-import { Button, buttonVariants } from '@looney/ui/components/button'
 import { Card, CardContent } from '@looney/ui/components/card'
-import { busy } from '@looney/ui/lib/busy'
 import { useMutation } from 'convex/react'
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useMembership } from '../../../entities/membership'
 import { useSongs } from '../../../entities/song'
-import { useAct, useAuthenticatedQuery } from '../../../shared/convex'
+import { useAuthenticatedQuery } from '../../../shared/convex'
 import type { AppLink } from '../../../shared/navigation'
-import { PageHeader, Refusal, TextField } from '../../../shared/ui'
+import { FormScreen, TextField } from '../../../shared/ui'
 import { GenreField } from './GenreField'
 import { LyricsEditor } from './LyricsEditor'
 import { SongPending } from './SongPending'
@@ -92,7 +90,6 @@ function SongForm({
     const base = `/${organization.slug}/songs`
     const create = useMutation(api.catalog.song.create)
     const update = useMutation(api.catalog.song.update)
-    const { run, isPending, error, dismissError } = useAct()
     const songs = useSongs(organization._id)
     const [fields, setFields] = useState<Fields>({
         artist: initial.artist,
@@ -105,91 +102,66 @@ function SongForm({
     )
 
     function change(changed: Partial<Fields>) {
-        dismissError()
         setFields((current) => ({ ...current, ...changed }))
     }
 
-    async function submit(event: FormEvent) {
-        event.preventDefault()
+    async function save() {
+        if (songId) {
+            await update({ organizationId, songId, ...fields })
 
-        let savedId = songId
-
-        const isSaved = await run(async () => {
-            if (songId) {
-                await update({ organizationId, songId, ...fields })
-            } else {
-                savedId = await create({ organizationId, ...fields })
-            }
-        })
-
-        if (isSaved && savedId) {
-            onSaved(savedId)
+            return songId
         }
+
+        return create({ organizationId, ...fields })
     }
 
     return (
-        <form onSubmit={submit}>
-            <PageHeader
-                title={heading}
-                actions={
-                    <>
-                        <Link
-                            href={songId ? `${base}/${songId}` : base}
-                            className={buttonVariants({ variant: 'outline' })}
-                        >
-                            Cancel
-                        </Link>
-                        <Button
-                            type="submit"
-                            variant="accent"
-                            {...busy(isPending)}
-                        >
-                            Save
-                        </Button>
-                    </>
-                }
-            />
-            <div className="flex flex-col gap-5">
-                <Refusal error={error} />
-                <Card>
-                    <CardContent className="grid gap-4 md:grid-cols-2">
-                        <TextField
-                            label="Title"
-                            bound={SONG_TITLE}
-                            autoComplete="off"
-                            value={fields.title}
-                            onChange={(event) =>
-                                change({ title: event.target.value })
-                            }
-                        />
-                        <TextField
-                            label="Artist"
-                            bound={SONG_ARTIST}
-                            autoComplete="off"
-                            value={fields.artist}
-                            onChange={(event) =>
-                                change({ artist: event.target.value })
-                            }
-                        />
-                        <GenreField
-                            value={fields.genre}
-                            genres={genres}
-                            onValueChange={(genre) => change({ genre })}
-                        />
-                    </CardContent>
-                </Card>
-                {/* A clipping card would hold on to the sticky bar inside. */}
-                <Card className="overflow-visible">
-                    <CardContent>
-                        <LyricsEditor
-                            organizationId={organizationId}
-                            maxLength={SONG_LYRICS.maxLength}
-                            value={fields.lyrics}
-                            onValueChange={(lyrics) => change({ lyrics })}
-                        />
-                    </CardContent>
-                </Card>
-            </div>
-        </form>
+        <FormScreen
+            title={heading}
+            submitLabel="Save"
+            cancelHref={songId ? `${base}/${songId}` : base}
+            Link={Link}
+            save={save}
+            onSaved={onSaved}
+        >
+            <Card>
+                <CardContent className="grid gap-4 md:grid-cols-2">
+                    <TextField
+                        label="Title"
+                        bound={SONG_TITLE}
+                        autoComplete="off"
+                        value={fields.title}
+                        onChange={(event) =>
+                            change({ title: event.target.value })
+                        }
+                    />
+                    <TextField
+                        label="Artist"
+                        bound={SONG_ARTIST}
+                        autoComplete="off"
+                        value={fields.artist}
+                        onChange={(event) =>
+                            change({ artist: event.target.value })
+                        }
+                    />
+                    <GenreField
+                        value={fields.genre}
+                        genres={genres}
+                        onValueChange={(genre) => change({ genre })}
+                    />
+                </CardContent>
+            </Card>
+            {/* A clipping card would hold on to the sticky bar inside. */}
+            <Card className="overflow-visible">
+                <CardContent>
+                    <LyricsEditor
+                        organizationId={organizationId}
+                        maxLength={SONG_LYRICS.maxLength}
+                        value={fields.lyrics}
+                        onValueChange={(lyrics) => change({ lyrics })}
+                    />
+                </CardContent>
+            </Card>
+        </FormScreen>
     )
 }

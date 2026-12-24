@@ -19,7 +19,7 @@ import {
 import { useMutation } from 'convex/react'
 import { useState, type ReactNode } from 'react'
 import { useMembership } from '../../../entities/membership'
-import { useAct } from '../../../shared/convex'
+import { useAct, useRemoval } from '../../../shared/convex'
 import type { AppLink } from '../../../shared/navigation'
 import {
     BackLink,
@@ -56,28 +56,15 @@ export function EventDetail({
 }) {
     const { organization } = useMembership()
     const event = useEvent(eventId)
-    const remove = useMutation(api.event.event.remove)
-    const [isDeleted, setIsDeleted] = useState(false)
+    const deleteEvent = useMutation(api.event.event.remove)
+    const { isRemoved, remove } = useRemoval(onDeleted)
 
-    if (event === null && !isDeleted) {
+    if (event === null && !isRemoved) {
         return missing
     }
 
     if (!event) {
         return <EventPending />
-    }
-
-    async function deleteEvent(id: EventDetails['_id']) {
-        setIsDeleted(true)
-
-        try {
-            await remove({ organizationId: organization._id, eventId: id })
-        } catch (error) {
-            setIsDeleted(false)
-            throw error
-        }
-
-        onDeleted()
     }
 
     return (
@@ -89,7 +76,14 @@ export function EventDetail({
             />
             <EventHeader
                 event={event}
-                onDelete={() => deleteEvent(event._id)}
+                onDelete={() =>
+                    remove(() =>
+                        deleteEvent({
+                            organizationId: organization._id,
+                            eventId: event._id,
+                        })
+                    )
+                }
             />
             <div className="flex flex-col gap-6 lg:gap-8">
                 <Essentials event={event} />
@@ -216,7 +210,7 @@ function EventHeader({
                 open={dialog === 'delete'}
                 onOpenChange={(open) => setDialog(open ? 'delete' : null)}
                 title={`Delete ${event.title}?`}
-                consequence="Its schedule and lineup go too."
+                consequence="Its schedule and lineup go too, its sessions stay."
                 confirmLabel="Delete"
                 onConfirm={onDelete}
             />

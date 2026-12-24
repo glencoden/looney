@@ -2,17 +2,14 @@
 
 import { api } from '@looney/api/convex'
 import { EVENT_TEXT_BOUNDS } from '@looney/domain/event'
-import { Button, buttonVariants } from '@looney/ui/components/button'
 import { Card, CardContent } from '@looney/ui/components/card'
 import { Field, FieldLabel } from '@looney/ui/components/field'
 import { Input } from '@looney/ui/components/input'
-import { busy } from '@looney/ui/lib/busy'
 import { useMutation } from 'convex/react'
-import { useId, useState, type FormEvent } from 'react'
+import { useId, useState } from 'react'
 import { useMembership } from '../../../entities/membership'
-import { useAct } from '../../../shared/convex'
 import type { AppLink } from '../../../shared/navigation'
-import { PageHeader, Refusal, TextField } from '../../../shared/ui'
+import { FormScreen, TextField } from '../../../shared/ui'
 
 /** Asks for the least an event needs. Its page takes the rest. */
 export function NewEvent({
@@ -24,54 +21,27 @@ export function NewEvent({
 }) {
     const { organization } = useMembership()
     const create = useMutation(api.event.event.create)
-    const { run, isPending, error, dismissError } = useAct()
     const [title, setTitle] = useState('')
     const [date, setDate] = useState('')
     const [location, setLocation] = useState('')
     const dateId = useId()
 
-    async function submit(event: FormEvent) {
-        event.preventDefault()
-
-        let createdId: string | null = null
-
-        await run(async () => {
-            createdId = await create({
-                organizationId: organization._id,
-                title,
-                date,
-                location,
-            })
-        })
-
-        if (createdId) {
-            onCreated(createdId)
-        }
-    }
-
     return (
-        <form className="max-w-2xl" onSubmit={submit} onChange={dismissError}>
-            <PageHeader
-                title="New event"
-                actions={
-                    <>
-                        <Link
-                            href={`/${organization.slug}/events`}
-                            className={buttonVariants({ variant: 'outline' })}
-                        >
-                            Cancel
-                        </Link>
-                        <Button
-                            type="submit"
-                            variant="accent"
-                            {...busy(isPending)}
-                        >
-                            Create
-                        </Button>
-                    </>
-                }
-            />
-            <Refusal error={error} className="mb-4" />
+        <FormScreen
+            title="New event"
+            className="max-w-2xl"
+            cancelHref={`/${organization.slug}/events`}
+            Link={Link}
+            save={() =>
+                create({
+                    organizationId: organization._id,
+                    title,
+                    date,
+                    location,
+                })
+            }
+            onSaved={onCreated}
+        >
             <Card>
                 <CardContent className="flex flex-col gap-4">
                     <TextField
@@ -100,6 +70,6 @@ export function NewEvent({
                     />
                 </CardContent>
             </Card>
-        </form>
+        </FormScreen>
     )
 }

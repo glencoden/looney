@@ -25,6 +25,7 @@
     "@phosphor-icons/react": "catalog:",
     "better-auth": "catalog:",
     "convex": "catalog:",
+    "qrcode.react": "^4.2.0",
     "react": "catalog:",
     "react-dom": "catalog:",
     "server-only": "^0.0.1"

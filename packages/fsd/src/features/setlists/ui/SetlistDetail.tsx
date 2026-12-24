@@ -18,6 +18,7 @@ import { useMutation } from 'convex/react'
 import { useState, type ReactNode } from 'react'
 import { useMembership } from '../../../entities/membership'
 import { useSongs } from '../../../entities/song'
+import { useRemoval } from '../../../shared/convex'
 import type { AppLink } from '../../../shared/navigation'
 import {
     BackLink,
@@ -54,10 +55,10 @@ export function SetlistDetail({
     const songs = useSongs(organization._id)
     const archive = useMutation(api.catalog.setlist.archive)
     const [dialog, setDialog] = useState<'rename' | 'archive' | null>(null)
-    const [isArchived, setIsArchived] = useState(false)
+    const { isRemoved, remove } = useRemoval(onArchived)
     const setlist = setlists?.find(({ _id }) => _id === setlistId)
 
-    if (setlists && !setlist && !isArchived) {
+    if (setlists && !setlist && !isRemoved) {
         return missing
     }
 
@@ -78,22 +79,6 @@ export function SetlistDetail({
             Choose songs
         </Link>
     )
-
-    async function archiveSetlist({ _id }: Setlist) {
-        setIsArchived(true)
-
-        try {
-            await archive({
-                organizationId: organization._id,
-                setlistId: _id,
-            })
-        } catch (error) {
-            setIsArchived(false)
-            throw error
-        }
-
-        onArchived()
-    }
 
     return (
         <article>
@@ -174,7 +159,14 @@ export function SetlistDetail({
                     setlist.isPublic ? 'Its public page goes too.' : undefined
                 }
                 confirmLabel="Archive"
-                onConfirm={() => archiveSetlist(setlist)}
+                onConfirm={() =>
+                    remove(() =>
+                        archive({
+                            organizationId: organization._id,
+                            setlistId: setlist._id,
+                        })
+                    )
+                }
             />
         </article>
     )

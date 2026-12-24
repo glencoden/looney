@@ -1,14 +1,6 @@
-import { EmptyState, PageHeader } from '@looney/fsd/shared/ui'
-import { CalendarDotsIcon } from '@phosphor-icons/react/dist/ssr'
-import type { Metadata } from 'next'
-
-export const metadata: Metadata = { title: 'Events' }
+import { AppLink } from '@/lib/AppLink'
+import { Events } from '@looney/fsd/features/events'
 
 export default function EventsPage() {
-    return (
-        <>
-            <PageHeader title="Events" />
-            <EmptyState icon={CalendarDotsIcon} line="No events yet" />
-        </>
-    )
+    return <Events Link={AppLink} />
 }

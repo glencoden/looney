@@ -5,6 +5,13 @@ export const REFUSAL_CODES = [
     'RATE_LIMITED',
     'TEXT_REQUIRED',
     'TEXT_TOO_LONG',
+    'EMAIL_INVALID',
+    'NAME_TAKEN',
+    'LAST_ADMIN',
+    'ALREADY_MEMBER',
+    'ALREADY_INVITED',
+    'INVITATION_EXPIRED',
+    'INVITATION_WRONG_ADDRESS',
 ] as const
 
 export type RefusalCode = (typeof REFUSAL_CODES)[number]

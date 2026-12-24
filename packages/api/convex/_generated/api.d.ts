@@ -18,13 +18,21 @@ import type * as identity_testIdentityModel from "../identity/testIdentityModel.
 import type * as identity_testIdentityRoutes from "../identity/testIdentityRoutes.js";
 import type * as identity_user from "../identity/user.js";
 import type * as identity_userModel from "../identity/userModel.js";
+import type * as lib_env from "../lib/env.js";
 import type * as lib_functions from "../lib/functions.js";
 import type * as lib_rateLimit from "../lib/rateLimit.js";
 import type * as lib_refuse from "../lib/refuse.js";
+import type * as lib_secret from "../lib/secret.js";
+import type * as mail_html from "../mail/html.js";
 import type * as mail_send from "../mail/send.js";
 import type * as organization_membership from "../organization/membership.js";
+import type * as organization_membershipInvitation from "../organization/membershipInvitation.js";
+import type * as organization_membershipInvitationModel from "../organization/membershipInvitationModel.js";
 import type * as organization_membershipModel from "../organization/membershipModel.js";
+import type * as organization_organization from "../organization/organization.js";
 import type * as organization_organizationModel from "../organization/organizationModel.js";
+import type * as organization_slotDefinition from "../organization/slotDefinition.js";
+import type * as organization_slotDefinitionModel from "../organization/slotDefinitionModel.js";
 import type * as organization_tables from "../organization/tables.js";
 
 import type {
@@ -44,13 +52,21 @@ declare const fullApi: ApiFromModules<{
   "identity/testIdentityRoutes": typeof identity_testIdentityRoutes;
   "identity/user": typeof identity_user;
   "identity/userModel": typeof identity_userModel;
+  "lib/env": typeof lib_env;
   "lib/functions": typeof lib_functions;
   "lib/rateLimit": typeof lib_rateLimit;
   "lib/refuse": typeof lib_refuse;
+  "lib/secret": typeof lib_secret;
+  "mail/html": typeof mail_html;
   "mail/send": typeof mail_send;
   "organization/membership": typeof organization_membership;
+  "organization/membershipInvitation": typeof organization_membershipInvitation;
+  "organization/membershipInvitationModel": typeof organization_membershipInvitationModel;
   "organization/membershipModel": typeof organization_membershipModel;
+  "organization/organization": typeof organization_organization;
   "organization/organizationModel": typeof organization_organizationModel;
+  "organization/slotDefinition": typeof organization_slotDefinition;
+  "organization/slotDefinitionModel": typeof organization_slotDefinitionModel;
   "organization/tables": typeof organization_tables;
 }>;
 

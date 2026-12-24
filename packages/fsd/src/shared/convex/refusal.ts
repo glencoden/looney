@@ -10,6 +10,14 @@ const REFUSAL_COPY: Record<RefusalCode, string> = {
     RATE_LIMITED: 'Too many attempts. Try again in a moment.',
     TEXT_REQUIRED: 'This cannot be empty.',
     TEXT_TOO_LONG: 'This is too long.',
+    EMAIL_INVALID: 'This is not an email address.',
+    NAME_TAKEN: 'This name is already in use.',
+    LAST_ADMIN:
+        'The organization needs an admin. Make someone else admin first.',
+    ALREADY_MEMBER: 'This person is already a member.',
+    ALREADY_INVITED: 'This address is already invited.',
+    INVITATION_EXPIRED: 'This invitation has expired.',
+    INVITATION_WRONG_ADDRESS: 'This invitation is for another address.',
 }
 
 export function refusalMessage(error: unknown): string {

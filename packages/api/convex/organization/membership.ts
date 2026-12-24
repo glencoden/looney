@@ -1,7 +1,13 @@
 import { v } from 'convex/values'
 import { internalMutation } from '../_generated/server'
 import { ensureUser } from '../identity/userModel'
-import { setMembershipRole } from './membershipModel'
+import { adminMutation, memberMutation, memberQuery } from '../lib/functions'
+import {
+    changeMembershipRole,
+    endMembership,
+    listMembers,
+    setMembershipRole,
+} from './membershipModel'
 import { ensureOrganization } from './organizationModel'
 import { membershipRole } from './tables'
 
@@ -30,5 +36,31 @@ export const seed = internalMutation({
             userId,
             role: args.role,
         })
+    },
+})
+
+export const list = memberQuery({
+    args: {},
+    handler: (ctx) => listMembers(ctx, ctx.organization._id),
+})
+
+export const changeRole = adminMutation({
+    args: { userId: v.id('user'), role: membershipRole },
+    handler: async (ctx, { userId, role }) => {
+        await changeMembershipRole(ctx, ctx.organization._id, userId, role)
+    },
+})
+
+export const remove = adminMutation({
+    args: { userId: v.id('user') },
+    handler: async (ctx, { userId }) => {
+        await endMembership(ctx, ctx.organization._id, userId)
+    },
+})
+
+export const leave = memberMutation({
+    args: {},
+    handler: async (ctx) => {
+        await endMembership(ctx, ctx.organization._id, ctx.user._id)
     },
 })

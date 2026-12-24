@@ -18,4 +18,9 @@ export const identityTables = {
         email: v.string(),
         code: v.string(),
     }).index('by_email', ['email']),
+    test_identity_mail: defineTable({
+        email: v.string(),
+        subject: v.string(),
+        text: v.string(),
+    }).index('by_email', ['email']),
 }

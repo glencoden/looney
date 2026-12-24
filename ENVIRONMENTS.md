@@ -35,16 +35,23 @@ The browser only ever talks to the cloud app's own origin. `/api/auth/*` is forw
 
 ## Membership
 
-Nobody can found an organization or join one from the UI. A person is given a role from the CLI, before or after their first sign-in:
+An admin invites members in the app. An organization and its first admin come from the CLI, before or after that person's first sign-in:
 
 ```sh
 pnpm --filter @looney/api exec convex run organization/membership:seed \
   '{"organizationName":"Looneytunez","organizationSlug":"looneytunez","email":"<address>","name":"<name>","role":"admin"}'
 ```
 
+An organization's slot definitions, where it has none yet:
+
+```sh
+pnpm --filter @looney/api exec convex run organization/slotDefinition:seed \
+  '{"organizationSlug":"looneytunez","names":["Drums","Guitar","Bass","Host"]}'
+```
+
 ## Test identities
 
-An address `looney.<stamp>+e2e@example.com` is a test identity. Where `E2E_SECRET` is set, its sign-in code is stored instead of mailed. The scripts read the same secret from `.scratch/remake/e2e.env` (`E2E_SECRET=…`).
+An address `looney.<stamp>+e2e@example.com` is a test identity. Where `E2E_SECRET` is set, its sign-in code and every other mail to it are stored instead of sent. The scripts read the same secret from `.scratch/remake/e2e.env` (`E2E_SECRET=…`).
 
 To sign in through the form, request the code there and read it:
 
@@ -61,6 +68,12 @@ await fetch("/api/auth/sign-in/email-otp", {
   body: JSON.stringify({ email, otp }),
 });
 location.assign("/start");
+```
+
+The latest mail to it, an invitation for example:
+
+```sh
+pnpm --filter @looney/api exec convex run identity/testIdentity:latestMail '{"email":"looney.<stamp>+e2e@example.com"}'
 ```
 
 A role in an organization (`organizationSlug` defaults to `looneytunez`), and removing the person afterwards:

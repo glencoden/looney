@@ -2,12 +2,13 @@ import { testIdentityEmail } from '@looney/domain/identity'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { components, internal } from '../_generated/api'
 import { createTest, seedOrganization, type Test } from '../lib/test.setup'
+import { getUserByEmail } from './userModel'
 
 const SECRET = 'secret'
 const EMAIL = testIdentityEmail('test')
 const REAL_EMAIL = 'ada@band.test'
 
-const { recordCode, takeCode, grantRole, purge } =
+const { recordCode, takeCode, recordMail, latestMail, grantRole, purge } =
     internal.identity.testIdentity
 
 function post(t: Test, path: string, secret: string, email = EMAIL) {
@@ -28,6 +29,7 @@ afterEach(() => {
 
 test('nothing here acts on the address of a real person', async () => {
     const t = createTest()
+
     await seedOrganization(t, 'looneytunez')
 
     const refusal = /not a test identity/
@@ -41,6 +43,12 @@ test('nothing here acts on the address of a real person', async () => {
     await expect(
         t.mutation(grantRole, { email: REAL_EMAIL, role: 'admin' })
     ).rejects.toThrow(refusal)
+    await expect(
+        t.mutation(recordMail, { to: REAL_EMAIL, subject: '', text: '' })
+    ).rejects.toThrow(refusal)
+    await expect(t.query(latestMail, { email: REAL_EMAIL })).rejects.toThrow(
+        refusal
+    )
     await expect(t.mutation(purge, { email: REAL_EMAIL })).rejects.toThrow(
         refusal
     )
@@ -49,6 +57,7 @@ test('nothing here acts on the address of a real person', async () => {
 describe('the routes', () => {
     test('hand out the latest code once', async () => {
         const t = createTest()
+
         await t.mutation(recordCode, { email: EMAIL, code: '111111' })
         await t.mutation(recordCode, { email: EMAIL, code: '222222' })
 
@@ -84,9 +93,31 @@ describe('the routes', () => {
 
 test('a purge removes the person and leaves the organization with its others', async () => {
     const t = createTest()
-    await seedOrganization(t, 'looneytunez')
+    const { organizationId, admin } = await seedOrganization(t, 'looneytunez')
+
     await t.mutation(grantRole, { email: EMAIL, role: 'member' })
     await t.mutation(recordCode, { email: EMAIL, code: '111111' })
+    await t.mutation(recordMail, { to: EMAIL, subject: 'Hi', text: 'Ada' })
+    await t.run(async (ctx) => {
+        const person = await getUserByEmail(ctx, EMAIL)
+        const invitation = {
+            organizationId,
+            secret: 'secret',
+            expiresAt: 0,
+            status: 'pending',
+        } as const
+
+        await ctx.db.insert('membership_invitation', {
+            ...invitation,
+            email: REAL_EMAIL,
+            invitedByUserId: person!._id,
+        })
+        await ctx.db.insert('membership_invitation', {
+            ...invitation,
+            email: EMAIL,
+            invitedByUserId: admin.userId,
+        })
+    })
     await t.run((ctx) =>
         ctx.runMutation(components.betterAuth.adapter.create, {
             input: {
@@ -109,6 +140,8 @@ test('a purge removes the person and leaves the organization with its others', a
         users: await ctx.db.query('user').collect(),
         memberships: await ctx.db.query('membership').collect(),
         codes: await ctx.db.query('test_identity_code').collect(),
+        mails: await ctx.db.query('test_identity_mail').collect(),
+        invitations: await ctx.db.query('membership_invitation').collect(),
         authUsers: await ctx.runQuery(components.betterAuth.adapter.findMany, {
             model: 'user',
             paginationOpts: { numItems: 10, cursor: null },
@@ -119,5 +152,7 @@ test('a purge removes the person and leaves the organization with its others', a
     expect(left.users.map(({ email }) => email)).not.toContain(EMAIL)
     expect(left.memberships).toHaveLength(2)
     expect(left.codes).toEqual([])
+    expect(left.mails).toEqual([])
+    expect(left.invitations).toEqual([])
     expect(left.authUsers.page).toEqual([])
 })

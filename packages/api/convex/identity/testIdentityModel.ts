@@ -14,3 +14,21 @@ export async function deleteCode(ctx: MutationCtx, email: string) {
         await ctx.db.delete(row._id)
     }
 }
+
+export async function getLatestMail(ctx: QueryCtx, email: string) {
+    return ctx.db
+        .query('test_identity_mail')
+        .withIndex('by_email', (q) => q.eq('email', email))
+        .order('desc')
+        .first()
+}
+
+export async function deleteMails(ctx: MutationCtx, email: string) {
+    const mails = await ctx.db
+        .query('test_identity_mail')
+        .withIndex('by_email', (q) => q.eq('email', email))
+        .collect()
+    for (const mail of mails) {
+        await ctx.db.delete(mail._id)
+    }
+}

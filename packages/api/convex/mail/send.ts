@@ -1,26 +1,31 @@
+import { isTestIdentityEmail, normalizeEmail } from '@looney/domain/identity'
 import { Resend } from 'resend'
+import { internal } from '../_generated/api'
+import type { ActionCtx } from '../_generated/server'
+import { requireEnv } from '../lib/env'
+import { mailHtml } from './html'
 
-function requireEnv(name: string): string {
-    const value = process.env[name]
+/** Mail to a test identity is kept to be read back, and never leaves. */
+export async function sendMail(
+    ctx: ActionCtx,
+    message: { to: string; subject: string; text: string }
+) {
+    if (isTestIdentityEmail(normalizeEmail(message.to))) {
+        if (process.env.E2E_SECRET) {
+            await ctx.runMutation(
+                internal.identity.testIdentity.recordMail,
+                message
+            )
+        }
 
-    if (!value) {
-        throw new Error(`${name} is not set on this deployment`)
+        return
     }
 
-    return value
-}
-
-/** Callable from actions only, because it reaches Resend over the network. */
-export async function sendMail(message: {
-    to: string
-    subject: string
-    text: string
-}) {
     const resend = new Resend(requireEnv('RESEND_API_KEY'))
-
     const { error } = await resend.emails.send({
         from: requireEnv('RESEND_FROM'),
         ...message,
+        html: mailHtml(message.text),
     })
 
     if (error) {

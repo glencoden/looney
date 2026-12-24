@@ -10,6 +10,8 @@ Each entry says what a thing is and is not. Code, copy and prompts use these wor
 
 **Membership**: A user's belonging to an organization, with a role.
 
+**Invitation**: An admin's offer to one email address to become a member. Only a sign-in with that address accepts it.
+
 **Role**: `admin` or `member`. An admin manages the organization itself: its members, its slot definitions, its catalogue. A member plans events and runs sessions.
 _Avoid_: host, permission role.
 

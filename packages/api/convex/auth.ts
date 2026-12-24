@@ -1,4 +1,5 @@
 import { isTestIdentityEmail, normalizeEmail } from '@looney/domain/identity'
+import { refusalCodeOf } from '@looney/domain/refusal'
 import {
     createClient,
     type AuthFunctions,
@@ -6,8 +7,10 @@ import {
 } from '@convex-dev/better-auth'
 import { convex } from '@convex-dev/better-auth/plugins'
 import { requireActionCtx } from '@convex-dev/better-auth/utils'
+import { APIError, createAuthMiddleware } from 'better-auth/api'
 import { betterAuth } from 'better-auth/minimal'
 import { emailOTP } from 'better-auth/plugins'
+import { ConvexError } from 'convex/values'
 import { components, internal } from './_generated/api'
 import type { DataModel } from './_generated/dataModel'
 import { betterAuthProvider } from './auth.config'
@@ -48,6 +51,28 @@ export const authComponent = createClient<DataModel>(components.betterAuth, {
 
 export const { onCreate, onUpdate, onDelete } = authComponent.triggersApi()
 
+async function claimSignInCode(ctx: GenericCtx<DataModel>, body: unknown) {
+    const email =
+        typeof body === 'object' && body !== null && 'email' in body
+            ? String(body.email)
+            : ''
+    try {
+        await requireActionCtx(ctx).runMutation(
+            internal.identity.signInCode.claim,
+            { email }
+        )
+    } catch (error) {
+        if (
+            error instanceof ConvexError &&
+            refusalCodeOf(error.data) === 'RATE_LIMITED'
+        ) {
+            throw new APIError('TOO_MANY_REQUESTS')
+        }
+
+        throw error
+    }
+}
+
 export const createAuth = (ctx: GenericCtx<DataModel>) =>
     betterAuth({
         baseURL: siteUrl,
@@ -62,6 +87,15 @@ export const createAuth = (ctx: GenericCtx<DataModel>) =>
                       },
                   }
                 : {},
+        hooks: {
+            // Better Auth swallows what `sendVerificationOTP` throws and has
+            // by then replaced the code before it.
+            before: createAuthMiddleware(async ({ path, body }) => {
+                if (path === '/email-otp/send-verification-otp') {
+                    await claimSignInCode(ctx, body)
+                }
+            }),
+        },
         plugins: [
             convex({ authConfig: { providers: [betterAuthProvider] } }),
             emailOTP({
@@ -83,6 +117,7 @@ export const createAuth = (ctx: GenericCtx<DataModel>) =>
                             internal.identity.testIdentity.recordCode,
                             { email, code: otp }
                         )
+
                         return
                     }
 

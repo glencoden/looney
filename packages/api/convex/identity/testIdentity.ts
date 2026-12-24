@@ -1,6 +1,10 @@
 import { isTestIdentityEmail, normalizeEmail } from '@looney/domain/identity'
 import { v } from 'convex/values'
-import { internalMutation } from '../_generated/server'
+import { internalMutation, internalQuery } from '../_generated/server'
+import {
+    deleteInvitationsBy,
+    deleteInvitationsTo,
+} from '../organization/membershipInvitationModel'
 import {
     deleteMembershipsOfUser,
     setMembershipRole,
@@ -8,7 +12,12 @@ import {
 import { getOrganizationBySlug } from '../organization/organizationModel'
 import { membershipRole } from '../organization/tables'
 import { deleteAuthIdentity } from './authIdentity'
-import { deleteCode, getCode } from './testIdentityModel'
+import {
+    deleteCode,
+    deleteMails,
+    getCode,
+    getLatestMail,
+} from './testIdentityModel'
 import { ensureUser, getUserByEmail } from './userModel'
 
 function requireTestAddress(email: string): string {
@@ -44,6 +53,26 @@ export const takeCode = internalMutation({
     },
 })
 
+export const recordMail = internalMutation({
+    args: { to: v.string(), subject: v.string(), text: v.string() },
+    handler: async (ctx, { to, subject, text }) => {
+        await ctx.db.insert('test_identity_mail', {
+            email: requireTestAddress(to),
+            subject,
+            text,
+        })
+    },
+})
+
+export const latestMail = internalQuery({
+    args: { email: v.string() },
+    handler: async (ctx, { email }) => {
+        const mail = await getLatestMail(ctx, requireTestAddress(email))
+
+        return mail && { subject: mail.subject, text: mail.text }
+    },
+})
+
 export const grantRole = internalMutation({
     args: {
         email: v.string(),
@@ -73,9 +102,12 @@ export const purge = internalMutation({
         const user = await getUserByEmail(ctx, address)
 
         await deleteCode(ctx, address)
+        await deleteMails(ctx, address)
+        await deleteInvitationsTo(ctx, address)
         await deleteAuthIdentity(ctx, address)
 
         if (user) {
+            await deleteInvitationsBy(ctx, user._id)
             await deleteMembershipsOfUser(ctx, user._id)
             await ctx.db.delete(user._id)
         }

@@ -1,4 +1,5 @@
 import { ORGANIZATION_NAME } from '@looney/domain/organization'
+import type { Id } from '../_generated/dataModel'
 import type { MutationCtx, QueryCtx } from '../_generated/server'
 import { boundTextOrRefuse } from '../lib/refuse'
 
@@ -22,4 +23,14 @@ export async function ensureOrganization(
             slug,
         }))
     )
+}
+
+export async function renameOrganization(
+    ctx: MutationCtx,
+    organizationId: Id<'organization'>,
+    name: string
+) {
+    await ctx.db.patch(organizationId, {
+        name: boundTextOrRefuse(name, ORGANIZATION_NAME),
+    })
 }

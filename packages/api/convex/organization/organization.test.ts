@@ -1,9 +1,21 @@
 import { expect, test } from 'vitest'
-import { api } from '../_generated/api'
+import { api, internal } from '../_generated/api'
 import { createTest, expectRefusal, seedOrganization } from '../lib/test.setup'
 
 const { getLegacyJoinSecret, rename, setLegacyJoinSecret } =
     api.organization.organization
+
+test('seeding founds an organization once and leaves a standing one alone', async () => {
+    const t = createTest()
+    const { seed } = internal.organization.organization
+
+    await t.mutation(seed, { name: 'Band', slug: 'band' })
+    await t.mutation(seed, { name: 'Other name', slug: 'band' })
+
+    expect(
+        await t.run((ctx) => ctx.db.query('organization').collect())
+    ).toMatchObject([{ name: 'Band', slug: 'band' }])
+})
 
 test('an admin renames the organization within bounds', async () => {
     const t = createTest()

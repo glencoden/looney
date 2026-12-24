@@ -1,9 +1,19 @@
 import { v } from 'convex/values'
+import { internalMutation } from '../_generated/server'
 import { adminMutation, adminQuery } from '../lib/functions'
 import {
+    ensureOrganization,
     renameOrganization,
     setLegacyJoinSecret as setSecret,
 } from './organizationModel'
+
+/** Run from the CLI, because there is no self-serve way to found an organization. */
+export const seed = internalMutation({
+    args: { name: v.string(), slug: v.string() },
+    handler: async (ctx, args) => {
+        await ensureOrganization(ctx, args)
+    },
+})
 
 export const rename = adminMutation({
     args: { name: v.string() },

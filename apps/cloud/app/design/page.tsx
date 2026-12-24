@@ -2,6 +2,7 @@
 
 import {
     ConfirmDialog,
+    EditableText,
     EmptyState,
     Highlight,
     matchesSearch,
@@ -581,6 +582,7 @@ export default function DesignPage() {
                     <div className="flex flex-col gap-6">
                         <SongSearch />
                         <Refusal error={new Error('Unknown')} />
+                        <EditableSample />
                         <div className="flex flex-col gap-3">
                             <Skeleton className="h-7 w-40" />
                             <Skeleton className="h-16" />
@@ -598,5 +600,20 @@ export default function DesignPage() {
                 </div>
             </Section>
         </main>
+    )
+}
+
+function EditableSample() {
+    const [location, setLocation] = useState('Alte Halle, Berlin')
+
+    return (
+        <Card className="py-0">
+            <EditableText
+                label="Location"
+                value={location}
+                bound={{ field: 'location', maxLength: 200, required: false }}
+                onSave={async (next) => setLocation(next)}
+            />
+        </Card>
     )
 }

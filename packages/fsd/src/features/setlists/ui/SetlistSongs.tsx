@@ -1,15 +1,14 @@
 import { DragDropProvider } from '@dnd-kit/react'
-import { isSortable, useSortable } from '@dnd-kit/react/sortable'
+import { useSortable } from '@dnd-kit/react/sortable'
 import type { Id } from '@looney/api/convex/dataModel'
 import { Button } from '@looney/ui/components/button'
 import { Text } from '@looney/ui/components/text'
 import { cn } from '@looney/ui/lib/utils'
 import { DotsSixVerticalIcon, XIcon } from '@phosphor-icons/react'
-import type { ComponentProps } from 'react'
 import { useMembership } from '../../../entities/membership'
 import { SongLabel, type Song } from '../../../entities/song'
 import { useAct } from '../../../shared/convex'
-import { Refusal } from '../../../shared/ui'
+import { moveFromDrop, Refusal } from '../../../shared/ui'
 import { useSetlistActs } from '../model/setlists'
 
 /** In the setlist's order. An admin drags songs by their handle and removes them. */
@@ -25,36 +24,27 @@ export function SetlistSongs({
     const { run, error } = useAct()
     const ids = { organizationId: organization._id, setlistId }
 
-    const drop: ComponentProps<typeof DragDropProvider>['onDragEnd'] = ({
-        canceled,
-        operation: { source },
-    }) => {
-        if (
-            canceled ||
-            !isSortable(source) ||
-            source.index === source.initialIndex
-        ) {
-            return
-        }
-
-        const moved = songs[source.initialIndex]
-        const others = songs.filter((song) => song !== moved)
-
-        if (moved) {
-            void run(() =>
-                moveSong({
-                    ...ids,
-                    songId: moved._id,
-                    beforeSongId: others[source.index]?._id ?? null,
-                })
-            )
-        }
-    }
-
     return (
         <div className="flex flex-col gap-3">
             <Refusal error={error} />
-            <DragDropProvider onDragEnd={drop}>
+            <DragDropProvider
+                onDragEnd={(event) => {
+                    const move = moveFromDrop(
+                        songs.map(({ _id }) => _id),
+                        event
+                    )
+
+                    if (move) {
+                        void run(() =>
+                            moveSong({
+                                ...ids,
+                                songId: move.moved,
+                                beforeSongId: move.before,
+                            })
+                        )
+                    }
+                }}
+            >
                 <ol className="surface-paper divide-y divide-black/15 border-2 border-black bg-white shadow-brutal">
                     {songs.map((song, index) =>
                         role === 'admin' ? (

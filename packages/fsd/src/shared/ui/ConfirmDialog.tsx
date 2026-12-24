@@ -21,6 +21,7 @@ export function ConfirmDialog({
     title,
     consequence,
     confirmLabel,
+    dismissLabel = 'Cancel',
     destructive = true,
     onConfirm,
 }: {
@@ -31,6 +32,7 @@ export function ConfirmDialog({
     /** Only what the title cannot say. */
     consequence?: string
     confirmLabel: string
+    dismissLabel?: string
     destructive?: boolean
     onConfirm: () => Promise<unknown>
 }) {
@@ -65,7 +67,7 @@ export function ConfirmDialog({
                 <Refusal error={error} />
                 <AlertDialogFooter>
                     <AlertDialogCancel disabled={isPending}>
-                        Cancel
+                        {dismissLabel}
                     </AlertDialogCancel>
                     <AlertDialogAction
                         variant={destructive ? 'destructive' : 'default'}

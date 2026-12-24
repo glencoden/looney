@@ -1,0 +1,117 @@
+# Looney
+
+Tooling for a live karaoke band: planning events, running karaoke sessions on stage, and the band's public face. Read `GLOSSARY.md` whole before working on the product and use its terms in code, copy and prompts.
+
+## Docs
+
+- `AGENTS.md`: where code goes and the rules it follows.
+- `GLOSSARY.md`: the domain language.
+- `ENVIRONMENTS.md`: how local differs from deployed, and the variables behind that.
+
+After a change, first delete what it made untrue. A reason lives in a name where a name can carry it, else in a comment at the declaration, and in a doc only when it has no single home in code. State the mechanism, never the evidence. The default is to write nothing. Scratch (plans, specs, screenshots) goes in `.scratch/`, which is ignored.
+
+## Shape
+
+A pnpm and turbo monorepo. Convex is the only backend: database, functions, scheduling, file storage, realtime. Clients read through live Convex queries; nothing polls.
+
+| App       | Runtime                       | Audience                        | Identified by                         |
+| --------- | ----------------------------- | ------------------------------- | ------------------------------------- |
+| `cloud`   | Next.js, port 3000            | Members of an organization      | Better Auth: Google or email code     |
+| `sing`    | Vite single-page app, 3001    | Guests at a session, on a phone | A guest token minted by the join link |
+| `website` | Next.js, static, port 3002    | The public                      | Nothing                               |
+| `tool`    | Electron with a Vite renderer | The stage screen                | A stage key of the organization       |
+
+| Package                              | Holds                                                                               | May import            |
+| ------------------------------------ | ----------------------------------------------------------------------------------- | --------------------- |
+| `domain`                             | Plain TypeScript: value types, rules, bounds, state machines, refusal codes         | Nothing               |
+| `api`                                | The Convex deployment, one folder per bounded context                               | `domain`, `ai`        |
+| `ai`                                 | Every model call, through the Vercel AI Gateway, behind ports for the data it needs | `domain`              |
+| `ui`                                 | Design tokens, brand scales, shadcn components                                      | Nothing               |
+| `fsd`                                | The `widgets`, `features`, `entities` and `shared` layers of the React apps         | `api`, `domain`, `ui` |
+| `eslint-config`, `typescript-config` | Tool configuration                                                                  |                       |
+
+- `sing` never waits for a server: the session's songs and the guest's lips are subscribed once, a screen change is local state, a write is an optimistic mutation. Opened without a join link it runs as a demo on local state.
+- `tool` receives the stage's note signal over UDP in the Electron main process and passes it to the renderer over IPC. It opens no port of its own. It records what it received and uploads that as diagnostics.
+- `website` renders without auth or Convex providers. It reads Convex on the server and writes through one public mutation, the contact form. It also serves the public setlist pages.
+
+## Backend
+
+### Bounded contexts
+
+A context is a folder in `packages/api/convex` and a folder of the same name in `packages/domain/src`.
+
+| Context        | Owns                                                      |
+| -------------- | --------------------------------------------------------- |
+| `identity`     | Users and signing in                                      |
+| `organization` | Organizations, memberships, invitations, slot definitions |
+| `catalog`      | Songs and setlists                                        |
+| `event`        | Events, their schedule and lineup                         |
+| `karaoke`      | Sessions, guests, lips                                    |
+| `stage`        | Stage keys and tool diagnostics                           |
+| `site`         | References and contact messages                           |
+| `analytics`    | Read models over the other contexts                       |
+| `mail`         | Sending mail. No tables, no public functions              |
+
+A context touches another context's tables only through that context's model functions.
+
+### Layers in a context
+
+1. **Rules** in `packages/domain/src/<context>`: pure, no Convex import, unit-tested. A bound on a typed string is declared once here; the mutation refuses beyond it and the field carries it as `maxLength`.
+2. **Tables** in `convex/<context>/tables.ts`, composed in `convex/schema.ts`. Validators derive unions from the domain's constant arrays.
+3. **Model** functions take `ctx` and hold the reads and writes of one aggregate, including invariants that span rows.
+4. **Functions** are thin: validate, authorize, call the model. Every public function declares `args` and authorizes itself. A route or proxy is never a permission surface.
+
+`auth.ts`, `auth.config.ts`, `http.ts`, `convex.config.ts` and `schema.ts` stay at the root of `convex/`. Module files are camelCase, since Convex allows no hyphens.
+
+### Rules
+
+- **Organization scope.** Every domain row carries `organizationId`. Functions are built with the builders in `convex/lib/functions.ts`, which resolve the caller before the handler runs: a member or admin of the organization, a guest by token, a stage by key, or explicitly public. A non-member is answered as if the row did not exist.
+- **Roles.** `admin` and `member`, on the membership. Better Auth holds identity only.
+- **Refusals.** A failure a person can act on is a `ConvexError` carrying a refusal code from `domain`. Anything else is a plain `Error`. The frontend maps every code to copy in one exhaustive record.
+- **Time.** An instant is epoch milliseconds. A calendar day is an ISO string `YYYY-MM-DD`. Neither is derived from the other on the server. Schedule times are free text.
+- **Public ids.** A row in a public URL has a random `publicId` that grants reading that page and nothing else. A secret that grants acting (guest token, stage key) is a separate, longer value.
+- **Side effects.** A mutation schedules mail and model calls with `ctx.scheduler.runAfter(0, …)`, so a provider outage never rolls back the row.
+- **Model calls** run in Convex actions through `packages/ai`: a mutation claims the work, the action calls the model, one mutation lands the result or the failure.
+- **Tests.** Rules are tested in `domain`. Every refusal and every invariant of a model has a `convex-test` test beside it.
+
+## Frontend
+
+Each app's root is the FSD `app` layer and its routes are the `pages` layer. A route file unwraps params and renders one widget or feature.
+
+- A slice has segments (`ui`, `model`, `lib`) and a named-export `index.ts`. Imports are relative inside a slice and `@looney/fsd/<layer>/<slice>` across slices. A layer imports only from layers below.
+- `packages/fsd` imports nothing from Next.js or Electron. Navigation enters a slice as a prop.
+- An `entities` slice exists only where more than one feature reshapes the same Convex type.
+- `packages/ui/src/components` holds shadcn components restyled to the design system, ours to edit. Add one with `pnpm dlx shadcn@latest add <name>` in `packages/ui`, then restyle it like its neighbours. Product components go in `fsd`.
+- Folders and non-component files are kebab-case, component files PascalCase. Name a file by what it does; no `use` prefix.
+- No `useCallback` or `useMemo`: the React compiler does that.
+- State that must survive a reload lives in Convex or the URL.
+
+### Cloud routes
+
+Signed-in routes live under `/[organizationSlug]`. The `(shell)` group renders the navigation, a left rail from `lg` up and a bottom bar below, with Events, Setlists, Songs and Analytics. A screen that fills the display, such as a session's board, is a sibling of the group.
+
+### Interface rules
+
+- **No lead text.** A heading is not followed by a sentence explaining the screen, and a card has no description restating its title. Copy says only what the surface cannot show.
+- **Instant feedback.** Every pressable shows a pressed state on touch-down. A write is optimistic where its result is predictable; otherwise the control that started it shows the wait and keeps its label.
+- **Pending is designed.** A loading view has the geometry of the loaded one.
+- **Success is the changed thing itself**, not a toast. A refusal appears next to the control that caused it.
+- **Destructive acts** ask once, in a dialog that names the thing.
+- Every screen works at 360 px wide and on a desktop.
+
+## Design system
+
+Neo-brutalist: square corners, black borders, hard offset shadows, three brand colours.
+
+- **Scales.** `packages/ui/src/styles/scales.css` redeclares blue, pink and yellow. A brand colour changes there and nowhere else.
+- **Two surfaces.** The stage is the blue page with light text; paper is a white sheet on it with dark text. `globals.css` declares the semantic tokens per surface; cards, dialogs, sheets and menus switch to paper by themselves, and `surface-paper` does it for a custom box. Style with semantic tokens so a component reads on both.
+- **Shadows** are `shadow-brutal-sm`, `shadow-brutal`, `shadow-brutal-lg`. A pressable moves into its shadow while pressed.
+- **Type.** Poppins for text; Pacifico (`font-display`) for display lines, which may flicker with `animate-flicker-primary`, `-secondary` or `-accent`.
+- `/design` in `cloud` shows every token and component on both surfaces. Extend it when adding one.
+
+## Working
+
+- Done means: scoped `prettier --write` on touched files, then `pnpm typecheck`, `pnpm lint` and `pnpm test` from the root, all green. UI is looked at in a browser at phone and desktop width. Paths that cross sign-in are walked.
+- Look for the precedent in this repo before inventing a pattern.
+- A commit is a subject, a blank line and an optional body. Conventional subject (`feat(cloud): …`). No attribution or trailers of any kind.
+- Never write to a production deployment or a live domain without the developer's word.

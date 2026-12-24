@@ -1,0 +1,10 @@
+{
+  "extends": "@looney/typescript-config/react-library.json",
+  "compilerOptions": {
+    "paths": {
+      "@looney/ui/*": ["./src/*"]
+    }
+  },
+  "include": ["."],
+  "exclude": ["node_modules", "dist"]
+}

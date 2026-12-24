@@ -1,0 +1,18 @@
+{
+  "plugins": ["prettier-plugin-tailwindcss"],
+  "tailwindStylesheet": "packages/ui/src/styles/globals.css",
+  "tailwindFunctions": ["cn", "cva"],
+  "overrides": [
+    {
+      "files": ["*.js", "*.cjs", "*.mjs", "*.jsx", "*.ts", "*.tsx", "*.html"],
+      "options": {
+        "endOfLine": "lf",
+        "semi": false,
+        "singleQuote": true,
+        "tabWidth": 4,
+        "trailingComma": "es5",
+        "printWidth": 80
+      }
+    }
+  ]
+}

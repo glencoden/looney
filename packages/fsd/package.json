@@ -1,0 +1,40 @@
+{
+  "name": "@looney/fsd",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "pnpm lint:eslint && pnpm lint:fsd",
+    "lint:eslint": "eslint . --max-warnings 0",
+    "lint:fsd": "steiger ./src",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "exports": {
+    "./widgets/*": "./src/widgets/*/index.ts",
+    "./features/*": "./src/features/*/index.ts",
+    "./entities/*": "./src/entities/*/index.ts",
+    "./shared/*": "./src/shared/*/index.ts"
+  },
+  "dependencies": {
+    "@convex-dev/better-auth": "catalog:",
+    "@looney/api": "workspace:*",
+    "@looney/ui": "workspace:*",
+    "@phosphor-icons/react": "catalog:",
+    "better-auth": "catalog:",
+    "convex": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "@feature-sliced/steiger-plugin": "0.9.0",
+    "@looney/eslint-config": "workspace:*",
+    "@looney/typescript-config": "workspace:*",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "eslint": "catalog:",
+    "steiger": "catalog:",
+    "typescript": "catalog:"
+  }
+}

@@ -2,6 +2,7 @@
   "name": "@looney/fsd",
   "version": "0.0.0",
   "private": true,
+  "sideEffects": false,
   "type": "module",
   "scripts": {
     "lint": "pnpm lint:eslint && pnpm lint:fsd",

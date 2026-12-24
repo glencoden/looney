@@ -2,6 +2,7 @@
   "name": "@looney/domain",
   "version": "0.0.0",
   "private": true,
+  "sideEffects": false,
   "type": "module",
   "exports": {
     "./*": "./src/*/index.ts"

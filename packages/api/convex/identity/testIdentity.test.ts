@@ -117,6 +117,32 @@ test('a purge removes the person and leaves the organization with its others', a
             email: EMAIL,
             invitedByUserId: admin.userId,
         })
+        await ctx.db.insert('event_lineup_slot', {
+            organizationId,
+            eventId: await ctx.db.insert('event', {
+                organizationId,
+                title: 'Wedding',
+                date: '2027-02-01',
+                location: '',
+                locationUrl: '',
+                link: '',
+                contactPerson: '',
+                fee: '',
+                description: '',
+                isPublic: false,
+                publicNote: '',
+            }),
+            slotDefinitionId: await ctx.db.insert('slot_definition', {
+                organizationId,
+                name: 'Drums',
+                position: 0,
+            }),
+            userId: person!._id,
+            note: '',
+            carryThere: false,
+            setup: false,
+            carryBack: false,
+        })
     })
     await t.run((ctx) =>
         ctx.runMutation(components.betterAuth.adapter.create, {
@@ -142,6 +168,7 @@ test('a purge removes the person and leaves the organization with its others', a
         codes: await ctx.db.query('test_identity_code').collect(),
         mails: await ctx.db.query('test_identity_mail').collect(),
         invitations: await ctx.db.query('membership_invitation').collect(),
+        slots: await ctx.db.query('event_lineup_slot').collect(),
         authUsers: await ctx.runQuery(components.betterAuth.adapter.findMany, {
             model: 'user',
             paginationOpts: { numItems: 10, cursor: null },
@@ -154,5 +181,6 @@ test('a purge removes the person and leaves the organization with its others', a
     expect(left.codes).toEqual([])
     expect(left.mails).toEqual([])
     expect(left.invitations).toEqual([])
+    expect(left.slots.map(({ userId }) => userId)).toEqual([undefined])
     expect(left.authUsers.page).toEqual([])
 })

@@ -9,6 +9,7 @@ import { Text } from '@looney/ui/components/text'
 import { busy } from '@looney/ui/lib/busy'
 import { useMutation } from 'convex/react'
 import { useState, type FormEvent } from 'react'
+import { useToday } from '../../../shared/calendar'
 import { useAct, useAuthenticatedQuery } from '../../../shared/convex'
 import { Refusal } from '../../../shared/ui'
 import { SlotDefinitionRow } from './SlotDefinitionRow'
@@ -63,12 +64,13 @@ function AddSlotDefinition({
 }) {
     const add = useMutation(api.organization.slotDefinition.add)
     const { run, isPending, error, dismissError } = useAct()
+    const today = useToday()
     const [name, setName] = useState('')
 
     async function submit(event: FormEvent) {
         event.preventDefault()
 
-        if (await run(() => add({ organizationId, name }))) {
+        if (await run(() => add({ organizationId, name, today }))) {
             setName('')
         }
     }

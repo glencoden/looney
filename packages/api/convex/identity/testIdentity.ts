@@ -1,6 +1,7 @@
 import { isTestIdentityEmail, normalizeEmail } from '@looney/domain/identity'
 import { v } from 'convex/values'
 import { internalMutation, internalQuery } from '../_generated/server'
+import { openSlotsOfUser } from '../event/lineupSlotModel'
 import {
     deleteInvitationsBy,
     deleteInvitationsTo,
@@ -108,6 +109,7 @@ export const purge = internalMutation({
         if (user) {
             await deleteInvitationsBy(ctx, user._id)
             await deleteMembershipsOfUser(ctx, user._id)
+            await openSlotsOfUser(ctx, user._id)
             await ctx.db.delete(user._id)
         }
     },

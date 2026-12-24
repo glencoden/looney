@@ -5,6 +5,7 @@ import {
 } from '@looney/domain/organization'
 import type { Id } from '../_generated/dataModel'
 import type { MutationCtx, QueryCtx } from '../_generated/server'
+import { addSlotToUpcomingEvents } from '../event/lineupSlotModel'
 import { boundTextOrRefuse, refuse } from '../lib/refuse'
 
 /** In the organization's order, without the archived ones. */
@@ -16,6 +17,19 @@ export async function listSlotDefinitions(
         .query('slot_definition')
         .withIndex('by_organizationId_and_archivedAt_and_position', (q) =>
             q.eq('organizationId', organizationId).eq('archivedAt', undefined)
+        )
+        .collect()
+}
+
+/** With the archived ones, which past lineups still name. In no order. */
+export async function listSlotDefinitionsEverUsed(
+    ctx: QueryCtx,
+    organizationId: Id<'organization'>
+) {
+    return ctx.db
+        .query('slot_definition')
+        .withIndex('by_organizationId_and_archivedAt_and_position', (q) =>
+            q.eq('organizationId', organizationId)
         )
         .collect()
 }
@@ -33,11 +47,15 @@ async function requireSlotDefinition(
         : refuse('NOT_FOUND')
 }
 
-/** Adding the name of an archived slot definition brings that one back. */
+/**
+ * Adding the name of an archived slot definition brings that one back. Either
+ * way it reaches the lineups of the events from `today` on.
+ */
 export async function addSlotDefinition(
     ctx: MutationCtx,
     organizationId: Id<'organization'>,
-    name: string
+    name: string,
+    today: string
 ) {
     const bounded = boundTextOrRefuse(name, SLOT_DEFINITION_NAME)
     const active = await listSlotDefinitions(ctx, organizationId)
@@ -63,15 +81,17 @@ export async function addSlotDefinition(
             position,
             archivedAt: undefined,
         })
-
-        return
     }
 
-    await ctx.db.insert('slot_definition', {
-        organizationId,
-        name: bounded,
-        position,
-    })
+    const slotDefinitionId =
+        returning?._id ??
+        (await ctx.db.insert('slot_definition', {
+            organizationId,
+            name: bounded,
+            position,
+        }))
+
+    await addSlotToUpcomingEvents(ctx, organizationId, slotDefinitionId, today)
 }
 
 export async function renameSlotDefinition(

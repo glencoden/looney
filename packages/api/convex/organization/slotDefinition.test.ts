@@ -11,11 +11,13 @@ import {
 
 const { list, add, rename, move, archive } = api.organization.slotDefinition
 
+const TODAY = '2027-01-15'
+
 async function seedBand(t: Test, slug?: string) {
     const { organizationId, admin, member } = await seedOrganization(t, slug)
 
     for (const name of ['Drums', 'Guitar', 'Bass']) {
-        await admin.as.mutation(add, { organizationId, name })
+        await admin.as.mutation(add, { organizationId, name, today: TODAY })
     }
 
     const read = () => member.as.query(list, { organizationId })
@@ -58,7 +60,11 @@ test('a name is taken once', async () => {
     const slotDefinitionId = await idOf('Drums')
 
     await expectRefusal(
-        admin.as.mutation(add, { organizationId, name: ' drums' }),
+        admin.as.mutation(add, {
+            organizationId,
+            name: ' drums',
+            today: TODAY,
+        }),
         'NAME_TAKEN'
     )
     await expectRefusal(
@@ -84,7 +90,7 @@ test('refuses a name out of bounds', async () => {
     const tooLong = 'x'.repeat(SLOT_DEFINITION_NAME.maxLength + 1)
 
     await expectRefusal(
-        admin.as.mutation(add, { organizationId, name: ' ' }),
+        admin.as.mutation(add, { organizationId, name: ' ', today: TODAY }),
         'TEXT_REQUIRED'
     )
     await expectRefusal(
@@ -108,7 +114,11 @@ test('an archived one is gone from the list until its name is added again', asyn
         'NOT_FOUND'
     )
 
-    await admin.as.mutation(add, { organizationId, name: 'drums' })
+    await admin.as.mutation(add, {
+        organizationId,
+        name: 'drums',
+        today: TODAY,
+    })
     expect(await names()).toEqual(['Guitar', 'Bass', 'drums'])
     expect(await idOf('drums')).toBe(slotDefinitionId)
 })
@@ -120,7 +130,7 @@ test('only an admin of that organization changes them', async () => {
     const slotDefinitionId = await idOf('Drums')
 
     await expectRefusal(
-        member.as.mutation(add, { organizationId, name: 'Keys' }),
+        member.as.mutation(add, { organizationId, name: 'Keys', today: TODAY }),
         'ADMIN_ONLY'
     )
 
@@ -140,7 +150,11 @@ test('only an admin of that organization changes them', async () => {
 test('seeding twice adds nothing twice', async () => {
     const t = createTest()
     const { organizationId, member } = await seedOrganization(t)
-    const args = { organizationSlug: 'band', names: ['Drums', 'Host'] }
+    const args = {
+        organizationSlug: 'band',
+        names: ['Drums', 'Host'],
+        today: TODAY,
+    }
 
     await t.mutation(internal.organization.slotDefinition.seed, args)
     await t.mutation(internal.organization.slotDefinition.seed, args)

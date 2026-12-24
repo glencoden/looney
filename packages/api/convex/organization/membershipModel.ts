@@ -1,6 +1,7 @@
 import { isLastAdmin, type MembershipRole } from '@looney/domain/organization'
 import type { Doc, Id } from '../_generated/dataModel'
 import type { MutationCtx, QueryCtx } from '../_generated/server'
+import { getUserProfile } from '../identity/userModel'
 import { refuse } from '../lib/refuse'
 
 export async function getMembership(
@@ -101,7 +102,7 @@ export async function listMembers(
 
     return Promise.all(
         memberships.map(async ({ role, userId }) => {
-            const user = await ctx.db.get(userId)
+            const user = await getUserProfile(ctx, userId)
 
             if (!user) {
                 throw new Error(
@@ -109,9 +110,7 @@ export async function listMembers(
                 )
             }
 
-            const { _id, name, email, image } = user
-
-            return { role, user: { _id, name, email, image } }
+            return { role, user }
         })
     )
 }

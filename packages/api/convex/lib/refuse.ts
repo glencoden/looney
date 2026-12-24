@@ -1,3 +1,4 @@
+import { isCalendarDay } from '@looney/domain/calendar-day'
 import type { Refusal, RefusalCode } from '@looney/domain/refusal'
 import { boundText, type TextBound } from '@looney/domain/text-bound'
 import { ConvexError } from 'convex/values'
@@ -14,4 +15,8 @@ export function boundTextOrRefuse(value: string, bound: TextBound): string {
     return bounded.ok
         ? bounded.text
         : refuse(bounded.refusal.code, bounded.refusal.detail)
+}
+
+export function calendarDayOrRefuse(value: string): string {
+    return isCalendarDay(value) ? value : refuse('DATE_INVALID')
 }

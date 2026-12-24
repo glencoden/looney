@@ -1,5 +1,5 @@
 import { normalizeEmail } from '@looney/domain/identity'
-import type { Doc } from '../_generated/dataModel'
+import type { Doc, Id } from '../_generated/dataModel'
 import type { MutationCtx, QueryCtx } from '../_generated/server'
 
 export type AuthUserDoc = {
@@ -29,6 +29,20 @@ export async function getCurrentUser(
         .query('user')
         .withIndex('by_authId', (q) => q.eq('authId', identity.subject))
         .unique()
+}
+
+/** What the members of an organization see of each other. */
+export async function getUserProfile(ctx: QueryCtx, userId: Id<'user'>) {
+    const user = await ctx.db.get(userId)
+
+    return (
+        user && {
+            _id: user._id,
+            name: user.name,
+            email: user.email,
+            image: user.image,
+        }
+    )
 }
 
 /** The row of a person who may not have signed in yet. */

@@ -20,9 +20,9 @@ export const list = memberQuery({
 })
 
 export const add = adminMutation({
-    args: { name: v.string() },
-    handler: async (ctx, { name }) => {
-        await addSlotDefinition(ctx, ctx.organization._id, name)
+    args: { name: v.string(), today: v.string() },
+    handler: async (ctx, { name, today }) => {
+        await addSlotDefinition(ctx, ctx.organization._id, name, today)
     },
 })
 
@@ -62,8 +62,12 @@ export const archive = adminMutation({
 
 /** Does nothing for an organization that already has slot definitions. Run from the CLI. */
 export const seed = internalMutation({
-    args: { organizationSlug: v.string(), names: v.array(v.string()) },
-    handler: async (ctx, { organizationSlug, names }) => {
+    args: {
+        organizationSlug: v.string(),
+        names: v.array(v.string()),
+        today: v.string(),
+    },
+    handler: async (ctx, { organizationSlug, names, today }) => {
         const organization = await requireOrganizationBySlug(
             ctx,
             organizationSlug
@@ -74,7 +78,7 @@ export const seed = internalMutation({
         }
 
         for (const name of names) {
-            await addSlotDefinition(ctx, organization._id, name)
+            await addSlotDefinition(ctx, organization._id, name, today)
         }
     },
 })

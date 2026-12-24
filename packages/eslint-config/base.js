@@ -32,6 +32,23 @@ export const config = [
             'turbo/no-undeclared-env-vars': 'warn',
         },
     },
+    // Naming the TypeScript files is what makes ESLint read them at all. The
+    // two rules cannot see types; the compiler covers both.
+    {
+        files: ['**/*.{ts,tsx}'],
+        rules: {
+            'no-undef': 'off',
+            'no-unused-vars': 'off',
+        },
+    },
+    {
+        files: ['**/*.tsx'],
+        languageOptions: {
+            parserOptions: {
+                babelOptions: { parserOpts: { plugins: ['jsx'] } },
+            },
+        },
+    },
     {
         plugins: {
             onlyWarn,

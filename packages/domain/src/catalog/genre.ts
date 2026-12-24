@@ -14,12 +14,13 @@ export function adoptGenre(typed: string, inUse: Iterable<string>): string {
     return typed
 }
 
+export const isUnknownGenre = (genre: string) =>
+    keyOf(genre) === keyOf(UNKNOWN_GENRE)
+
 /** Alphabetical, with the unsorted songs last. */
 export function compareGenres(a: string, b: string): number {
-    const isUnknown = (genre: string) => keyOf(genre) === keyOf(UNKNOWN_GENRE)
-
     return (
-        Number(isUnknown(a)) - Number(isUnknown(b)) ||
+        Number(isUnknownGenre(a)) - Number(isUnknownGenre(b)) ||
         a.localeCompare(b, 'en', { sensitivity: 'base' })
     )
 }

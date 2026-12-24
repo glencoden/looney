@@ -1,4 +1,9 @@
-export { adoptGenre, compareGenres, UNKNOWN_GENRE } from './genre'
+export {
+    adoptGenre,
+    compareGenres,
+    isUnknownGenre,
+    UNKNOWN_GENRE,
+} from './genre'
 export {
     applySplits,
     areSplitsOf,

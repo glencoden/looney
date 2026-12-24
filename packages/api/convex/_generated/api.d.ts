@@ -59,6 +59,12 @@ import type * as organization_organizationModel from "../organization/organizati
 import type * as organization_slotDefinition from "../organization/slotDefinition.js";
 import type * as organization_slotDefinitionModel from "../organization/slotDefinitionModel.js";
 import type * as organization_tables from "../organization/tables.js";
+import type * as stage_diagnostic from "../stage/diagnostic.js";
+import type * as stage_diagnosticModel from "../stage/diagnosticModel.js";
+import type * as stage_screen from "../stage/screen.js";
+import type * as stage_stageKey from "../stage/stageKey.js";
+import type * as stage_stageKeyModel from "../stage/stageKeyModel.js";
+import type * as stage_tables from "../stage/tables.js";
 
 import type {
   ApiFromModules,
@@ -118,6 +124,12 @@ declare const fullApi: ApiFromModules<{
   "organization/slotDefinition": typeof organization_slotDefinition;
   "organization/slotDefinitionModel": typeof organization_slotDefinitionModel;
   "organization/tables": typeof organization_tables;
+  "stage/diagnostic": typeof stage_diagnostic;
+  "stage/diagnosticModel": typeof stage_diagnosticModel;
+  "stage/screen": typeof stage_screen;
+  "stage/stageKey": typeof stage_stageKey;
+  "stage/stageKeyModel": typeof stage_stageKeyModel;
+  "stage/tables": typeof stage_tables;
 }>;
 
 /**

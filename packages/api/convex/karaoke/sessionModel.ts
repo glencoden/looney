@@ -13,6 +13,7 @@ import { requireSetlist } from '../catalog/setlistModel'
 import { requireEvent } from '../event/eventModel'
 import { boundTextOrRefuse, refuse } from '../lib/refuse'
 import { mintPublicId } from '../lib/secret'
+import { detachDiagnosticsFromSession } from '../stage/diagnosticModel'
 import { deleteGuests } from './guestModel'
 import { deleteLips, finishLiveLip } from './lipModel'
 
@@ -200,6 +201,7 @@ export async function deleteSession(
 
     await deleteLips(ctx, sessionId)
     await deleteGuests(ctx, sessionId)
+    await detachDiagnosticsFromSession(ctx, sessionId)
     await ctx.db.delete(sessionId)
 }
 

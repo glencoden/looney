@@ -30,6 +30,7 @@ const REFUSAL_COPY: Record<RefusalCode, string> = {
     QUEUE_CHANGED: 'The queue has just changed. Look again.',
     LIP_LIMIT_REACHED: 'There are already three songs in the queue.',
     SONG_ALREADY_CHOSEN: 'This song is already in the queue.',
+    STAGE_KEY_UNKNOWN: 'This is not a valid stage key.',
 }
 
 export function refusalMessage(error: unknown): string {

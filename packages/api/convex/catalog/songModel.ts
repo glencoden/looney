@@ -45,8 +45,8 @@ export async function getSong(
         : null
 }
 
-/** Also of an archived song, for the lips that point at it. */
-export async function getSongLabel(ctx: QueryCtx, songId: Id<'song'>) {
+/** Also an archived song, for the lips that point at it. */
+async function getSongOfLip(ctx: QueryCtx, songId: Id<'song'>) {
     const song = await ctx.db.get(songId)
 
     if (!song) {
@@ -55,12 +55,19 @@ export async function getSongLabel(ctx: QueryCtx, songId: Id<'song'>) {
         )
     }
 
-    return {
-        _id: song._id,
-        artist: song.artist,
-        title: song.title,
-        isFavorite: song.isFavorite,
-    }
+    return song
+}
+
+export async function getSongLabel(ctx: QueryCtx, songId: Id<'song'>) {
+    const { _id, artist, title, isFavorite } = await getSongOfLip(ctx, songId)
+
+    return { _id, artist, title, isFavorite }
+}
+
+export async function getSongWithLyrics(ctx: QueryCtx, songId: Id<'song'>) {
+    const { _id, artist, title, lyrics } = await getSongOfLip(ctx, songId)
+
+    return { _id, artist, title, lyrics }
 }
 
 export async function requireSong(

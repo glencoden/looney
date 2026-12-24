@@ -9,6 +9,7 @@ import { mutation, query, type QueryCtx } from '../_generated/server'
 import { getCurrentUser } from '../identity/userModel'
 import { getGuestByToken } from '../karaoke/guestModel'
 import { getMembership } from '../organization/membershipModel'
+import { getStageKeyBySecret } from '../stage/stageKeyModel'
 import { refuse } from './refuse'
 
 async function requireUser(ctx: QueryCtx) {
@@ -52,6 +53,18 @@ async function requireGuest(ctx: QueryCtx, guestToken: string) {
     return { guest, session }
 }
 
+/** A revoked key is answered like one that never was. */
+async function requireStage(ctx: QueryCtx, secret: string) {
+    const stageKey = await getStageKeyBySecret(ctx, secret)
+    const organization = stageKey && (await ctx.db.get(stageKey.organizationId))
+
+    if (!organization) {
+        refuse('STAGE_KEY_UNKNOWN')
+    }
+
+    return { stageKey, organization }
+}
+
 const signedIn = customCtx(async (ctx: QueryCtx) => ({
     user: await requireUser(ctx),
 }))
@@ -82,6 +95,14 @@ const asGuest = {
     }),
 }
 
+const asStage = {
+    args: { stageKey: v.string() },
+    input: async (ctx: QueryCtx, { stageKey }: { stageKey: string }) => ({
+        ctx: await requireStage(ctx, stageKey),
+        args: {},
+    }),
+}
+
 export const publicQuery = query
 export const publicMutation = mutation
 
@@ -96,3 +117,6 @@ export const adminMutation = customMutation(mutation, asAdmin)
 
 export const guestQuery = customQuery(query, asGuest)
 export const guestMutation = customMutation(mutation, asGuest)
+
+export const stageQuery = customQuery(query, asStage)
+export const stageMutation = customMutation(mutation, asStage)

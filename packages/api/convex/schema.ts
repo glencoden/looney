@@ -4,6 +4,7 @@ import { eventTables } from './event/tables'
 import { identityTables } from './identity/tables'
 import { karaokeTables } from './karaoke/tables'
 import { organizationTables } from './organization/tables'
+import { stageTables } from './stage/tables'
 
 export default defineSchema({
     ...catalogTables,
@@ -11,4 +12,5 @@ export default defineSchema({
     ...identityTables,
     ...karaokeTables,
     ...organizationTables,
+    ...stageTables,
 })

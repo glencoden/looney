@@ -50,6 +50,8 @@ export type ToolLogEvent =
           from: string
           /** Since the first datagram of its phase. */
           phaseMs: number
+          /** Since the song's previous datagram. Null for its first, and without a song. */
+          pauseMs: number | null
       } & DatagramReading)
     /** The count of datagrams started over. */
     | { kind: 'signal-start'; why: SignalStart }

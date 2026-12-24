@@ -101,6 +101,7 @@ export function syntheticLog(name: SyntheticLogName): ToolLogEntry[] {
         })
     let signal: NoteSignal = NOTE_SIGNAL_START
     let phaseStart = 0
+    let previous: number | null = null
 
     record(0, {
         kind: 'run',
@@ -124,8 +125,10 @@ export function syntheticLog(name: SyntheticLogName): ToolLogEntry[] {
             hex,
             from: '127.0.0.1',
             phaseMs: ms - phaseStart,
+            pauseMs: previous === null ? null : ms - previous,
             ...read.reading,
         })
+        previous = ms
     }
 
     return entries

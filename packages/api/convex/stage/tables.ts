@@ -43,6 +43,8 @@ export const stageTables = {
             notes: v.number(),
             mismatches: v.number(),
             tornPhases: v.number(),
+            pauses: v.number(),
+            longestPauseMs: v.number(),
             steps: v.object(
                 Object.fromEntries(
                     STEP_CAUSES.map((cause) => [cause, v.number()])

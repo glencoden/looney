@@ -17,6 +17,7 @@ export {
     addLogSummaries,
     EMPTY_LOG_SUMMARY,
     isTornPhase,
+    LONG_PAUSE_MS,
     summarizeLog,
     TORN_PHASE_MS,
     type LogSummary,

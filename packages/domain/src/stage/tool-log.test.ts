@@ -37,6 +37,20 @@ test('counts steps by cause, and apart from them the notes that moved nothing', 
     })
 })
 
+test('counts the long pauses and keeps the longest', () => {
+    const datagram = (pauseMs: number | null) =>
+        entry(0, { kind: 'datagram', part: 1, phaseMs: 0, pauseMs })
+    const [early, late] = [
+        summarizeLog([datagram(null), datagram(300), datagram(9000)]),
+        summarizeLog([datagram(6000)]),
+    ]
+
+    expect(addLogSummaries(early, late)).toMatchObject({
+        pauses: 2,
+        longestPauseMs: 9000,
+    })
+})
+
 test('the summaries of parts add up to that of the whole', () => {
     const entries = syntheticLog('lost-datagram')
 

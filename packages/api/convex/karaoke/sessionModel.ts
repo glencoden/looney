@@ -13,6 +13,7 @@ import { requireSetlist } from '../catalog/setlistModel'
 import { requireEvent } from '../event/eventModel'
 import { boundTextOrRefuse, refuse } from '../lib/refuse'
 import { mintPublicId } from '../lib/secret'
+import { deleteSessionDigest } from '../analytics/sessionDigestModel'
 import { detachDiagnosticsFromSession } from '../stage/diagnosticModel'
 import { deleteGuests } from './guestModel'
 import { deleteLips, finishLiveLip } from './lipModel'
@@ -205,6 +206,10 @@ export async function deleteSession(
         refuse('SESSION_STARTED')
     }
 
+    await deleteWithGuests(ctx, sessionId)
+}
+
+async function deleteWithGuests(ctx: MutationCtx, sessionId: Id<'session'>) {
     await deleteLips(ctx, sessionId)
     await deleteGuests(ctx, sessionId)
     await detachDiagnosticsFromSession(ctx, sessionId)
@@ -228,4 +233,25 @@ export async function resetLyrics(
 ) {
     refuseIfEnded(await requireSession(ctx, organizationId, sessionId))
     await ctx.db.patch(sessionId, { lyricsResetAt: Date.now() })
+}
+
+/** In whatever state they are. */
+export async function deleteSessionsOfTestRun(
+    ctx: MutationCtx,
+    organizationId: Id<'organization'>,
+    run: string
+) {
+    const sessions = await ctx.db
+        .query('session')
+        .withIndex('by_organizationId_and_endedAt', (q) =>
+            q.eq('organizationId', organizationId)
+        )
+        .collect()
+
+    for (const { _id, title } of sessions) {
+        if (title.includes(run)) {
+            await deleteSessionDigest(ctx, _id)
+            await deleteWithGuests(ctx, _id)
+        }
+    }
 }

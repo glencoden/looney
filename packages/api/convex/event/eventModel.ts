@@ -195,3 +195,22 @@ export async function deleteEvent(
     await detachSessionsFromEvent(ctx, eventId)
     await ctx.db.delete(eventId)
 }
+
+export async function deleteEventsOfTestRun(
+    ctx: MutationCtx,
+    organizationId: Id<'organization'>,
+    run: string
+) {
+    const events = await ctx.db
+        .query('event')
+        .withIndex('by_organizationId_and_date', (q) =>
+            q.eq('organizationId', organizationId)
+        )
+        .collect()
+
+    for (const { _id, title } of events) {
+        if (title.includes(run)) {
+            await deleteEvent(ctx, organizationId, _id)
+        }
+    }
+}

@@ -333,3 +333,26 @@ export async function replaceSetlistSongs(
 
     await insertEntries(ctx, organizationId, setlistId, songIds)
 }
+
+export async function deleteSetlistsOfTestRun(
+    ctx: MutationCtx,
+    organizationId: Id<'organization'>,
+    run: string
+) {
+    const setlists = await ctx.db
+        .query('setlist')
+        .withIndex('by_organizationId_and_archivedAt', (q) =>
+            q.eq('organizationId', organizationId)
+        )
+        .collect()
+
+    for (const { _id, title } of setlists) {
+        if (title.includes(run)) {
+            for (const entry of await listEntries(ctx, _id)) {
+                await ctx.db.delete(entry._id)
+            }
+
+            await ctx.db.delete(_id)
+        }
+    }
+}

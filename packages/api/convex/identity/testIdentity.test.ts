@@ -1,12 +1,16 @@
 import { testIdentityEmail } from '@looney/domain/identity'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { components, internal } from '../_generated/api'
+import type { Id } from '../_generated/dataModel'
+import type { MutationCtx } from '../_generated/server'
 import { createTest, seedOrganization, type Test } from '../lib/test.setup'
 import { getUserByEmail } from './userModel'
 
 const SECRET = 'secret'
 const EMAIL = testIdentityEmail('test')
 const REAL_EMAIL = 'ada@band.test'
+
+const ROUTES = ['/e2e/otp', '/e2e/mail', '/e2e/role', '/e2e/purge']
 
 const { recordCode, takeCode, recordMail, latestMail, grantRole, purge } =
     internal.identity.testIdentity
@@ -68,27 +72,21 @@ describe('the routes', () => {
         expect(await take()).toEqual({ code: null })
     })
 
-    test.each(['/e2e/otp', '/e2e/purge'])(
-        '%s is not found without the secret',
-        async (path) => {
-            const t = createTest()
+    test.each(ROUTES)('%s is not found without the secret', async (path) => {
+        const t = createTest()
 
-            expect((await post(t, path, 'wrong!')).status).toBe(404)
+        expect((await post(t, path, 'wrong!')).status).toBe(404)
 
-            vi.stubEnv('E2E_SECRET', '')
+        vi.stubEnv('E2E_SECRET', '')
 
-            expect((await post(t, path, '')).status).toBe(404)
-        }
-    )
+        expect((await post(t, path, '')).status).toBe(404)
+    })
 
-    test.each(['/e2e/otp', '/e2e/purge'])(
-        '%s declines a real address',
-        async (path) => {
-            const response = await post(createTest(), path, SECRET, REAL_EMAIL)
+    test.each(ROUTES)('%s declines a real address', async (path) => {
+        const response = await post(createTest(), path, SECRET, REAL_EMAIL)
 
-            expect(response.status).toBe(400)
-        }
-    )
+        expect(response.status).toBe(400)
+    })
 })
 
 test('a purge removes the person and leaves the organization with its others', async () => {
@@ -184,3 +182,181 @@ test('a purge removes the person and leaves the organization with its others', a
     expect(left.slots.map(({ userId }) => userId)).toEqual([undefined])
     expect(left.authUsers.page).toEqual([])
 })
+
+test('a role is granted in the test organization alone', async () => {
+    const t = createTest()
+    await seedOrganization(t, 'looneytunez')
+
+    const testBand = await seedOrganization(t, 'test-band')
+
+    await t.fetch('/e2e/role', {
+        method: 'POST',
+        headers: { 'x-e2e-secret': SECRET },
+        body: JSON.stringify({
+            email: EMAIL,
+            role: 'admin',
+            organizationSlug: 'looneytunez',
+        }),
+    })
+
+    const memberships = await t.run(async (ctx) => {
+        const person = await getUserByEmail(ctx, EMAIL)
+
+        return ctx.db
+            .query('membership')
+            .withIndex('by_userId', (q) => q.eq('userId', person!._id))
+            .collect()
+    })
+
+    expect(memberships.map(({ organizationId }) => organizationId)).toEqual([
+        testBand.organizationId,
+    ])
+})
+
+test('a purge takes what the run created, in the test organization alone', async () => {
+    const t = createTest()
+    const run = 'run-1a2b3c4d'
+    const runEmail = testIdentityEmail(`${run}.admin`)
+    const names = [`Gig ${run}`, 'Gig run-9z9z9z9z', 'Gig']
+
+    for (const slug of ['test-band', 'looneytunez']) {
+        const { organizationId } = await seedOrganization(t, slug)
+
+        await t.run(async (ctx) => {
+            for (const name of names) {
+                await seedNamed(ctx, organizationId, name)
+            }
+            for (const email of [runEmail, REAL_EMAIL]) {
+                await ctx.db.insert('contact_message', {
+                    organizationId,
+                    name: 'Ada',
+                    email,
+                    message: run,
+                    delivery: { status: 'pending' },
+                })
+            }
+        })
+    }
+
+    await t.mutation(purge, { email: runEmail })
+
+    const counts = await t.run(async (ctx) =>
+        Object.fromEntries(
+            await Promise.all(
+                RUN_TABLES.map(
+                    async (table) =>
+                        [
+                            table,
+                            (await ctx.db.query(table).collect()).length,
+                        ] as const
+                )
+            )
+        )
+    )
+
+    // Of each table one row of six is gone, and one message of four.
+    expect(counts).toEqual({
+        ...Object.fromEntries(RUN_TABLES.map((table) => [table, 5])),
+        contact_message: 3,
+    })
+})
+
+const RUN_TABLES = [
+    'song',
+    'setlist',
+    'setlist_song',
+    'event',
+    'event_schedule_item',
+    'session',
+    'session_digest',
+    'guest',
+    'lip',
+    'stage_key',
+    'contact_message',
+] as const
+
+async function seedNamed(
+    ctx: MutationCtx,
+    organizationId: Id<'organization'>,
+    name: string
+) {
+    const songId = await ctx.db.insert('song', {
+        organizationId,
+        artist: 'Queen',
+        title: name,
+        genre: 'Rock',
+        lyrics: '',
+        isFavorite: false,
+    })
+    const setlistId = await ctx.db.insert('setlist', {
+        organizationId,
+        title: name,
+        publicId: name,
+        isPublic: true,
+    })
+    const eventId = await ctx.db.insert('event', {
+        organizationId,
+        title: name,
+        date: '2027-02-01',
+        location: '',
+        locationUrl: '',
+        link: '',
+        contactPerson: '',
+        fee: '',
+        description: '',
+        isPublic: false,
+        publicNote: '',
+    })
+    const sessionId = await ctx.db.insert('session', {
+        organizationId,
+        title: name,
+        setlistId,
+        eventId,
+        joinCode: name,
+        startsAt: 0,
+        endedAt: 1,
+        hideFavorites: false,
+    })
+    const tally = { sung: 0, noShow: 0, notCalled: 0, withdrawn: 0 }
+
+    await ctx.db.insert('setlist_song', {
+        organizationId,
+        setlistId,
+        songId,
+        position: 0,
+    })
+    await ctx.db.insert('event_schedule_item', {
+        organizationId,
+        eventId,
+        position: 0,
+        time: '',
+        label: 'Arrive',
+    })
+    await ctx.db.insert('session_digest', {
+        organizationId,
+        sessionId,
+        startsAt: 0,
+        lips: tally,
+        waits: { count: 0, totalMs: 0, longestMs: 0 },
+        signUpsByHalfHour: [],
+        guests: null,
+        songs: [],
+    })
+    await ctx.db.insert('lip', {
+        organizationId,
+        sessionId,
+        songId,
+        guestId: await ctx.db.insert('guest', {
+            organizationId,
+            sessionId,
+            tokenHash: name,
+            feedback: '',
+        }),
+        singerName: 'Ada',
+        status: 'sung',
+        position: 0,
+        isDemo: false,
+        createdAt: 0,
+    })
+    await ctx.db.insert('stage_key', { organizationId, name, keyHash: name })
+}

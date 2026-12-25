@@ -61,3 +61,22 @@ export async function revokeStageKey(
 
     await ctx.db.patch(stageKeyId, { revokedAt: Date.now() })
 }
+
+export async function deleteStageKeysOfTestRun(
+    ctx: MutationCtx,
+    organizationId: Id<'organization'>,
+    run: string
+) {
+    const stageKeys = await ctx.db
+        .query('stage_key')
+        .withIndex('by_organizationId_and_revokedAt', (q) =>
+            q.eq('organizationId', organizationId)
+        )
+        .collect()
+
+    for (const { _id, name } of stageKeys) {
+        if (name.includes(run)) {
+            await ctx.db.delete(_id)
+        }
+    }
+}

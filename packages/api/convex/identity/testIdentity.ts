@@ -1,7 +1,19 @@
-import { isTestIdentityEmail, normalizeEmail } from '@looney/domain/identity'
+import {
+    isTestIdentityEmail,
+    normalizeEmail,
+    testRunOf,
+} from '@looney/domain/identity'
 import { v } from 'convex/values'
-import { internalMutation, internalQuery } from '../_generated/server'
+import {
+    internalMutation,
+    internalQuery,
+    type MutationCtx,
+} from '../_generated/server'
+import { deleteSetlistsOfTestRun } from '../catalog/setlistModel'
+import { deleteSongsOfTestRun } from '../catalog/songModel'
+import { deleteEventsOfTestRun } from '../event/eventModel'
 import { openSlotsOfUser } from '../event/lineupSlotModel'
+import { deleteSessionsOfTestRun } from '../karaoke/sessionModel'
 import {
     deleteInvitationsBy,
     deleteInvitationsTo,
@@ -10,8 +22,13 @@ import {
     deleteMembershipsOfUser,
     setMembershipRole,
 } from '../organization/membershipModel'
-import { requireOrganizationBySlug } from '../organization/organizationModel'
+import {
+    getOrganizationBySlug,
+    requireOrganizationBySlug,
+} from '../organization/organizationModel'
 import { membershipRole } from '../organization/tables'
+import { deleteContactMessagesOfTestRun } from '../site/contactMessageModel'
+import { deleteStageKeysOfTestRun } from '../stage/stageKeyModel'
 import { deleteAuthIdentity } from './authIdentity'
 import {
     deleteCode,
@@ -20,6 +37,9 @@ import {
     getLatestMail,
 } from './testIdentityModel'
 import { ensureUser, getUserByEmail } from './userModel'
+
+/** Where the end-to-end suite works. A purge deletes rows nowhere else. */
+export const TEST_ORGANIZATION_SLUG = 'test-band'
 
 function requireTestAddress(email: string): string {
     const address = normalizeEmail(email)
@@ -95,11 +115,41 @@ export const grantRole = internalMutation({
     },
 })
 
+/** What a run created carries its name, and lies in the test organization. */
+async function purgeTestRun(ctx: MutationCtx, run: string) {
+    const organization = await getOrganizationBySlug(
+        ctx,
+        TEST_ORGANIZATION_SLUG
+    )
+
+    if (!organization) {
+        return
+    }
+
+    // Songs last, since lips and setlists point at them.
+    for (const deleteOfRun of [
+        deleteSessionsOfTestRun,
+        deleteEventsOfTestRun,
+        deleteSetlistsOfTestRun,
+        deleteSongsOfTestRun,
+        deleteStageKeysOfTestRun,
+        deleteContactMessagesOfTestRun,
+    ]) {
+        await deleteOfRun(ctx, organization._id, run)
+    }
+}
+
+/** Also deletes everything else of the end-to-end run the address belongs to. */
 export const purge = internalMutation({
     args: { email: v.string() },
     handler: async (ctx, { email }) => {
         const address = requireTestAddress(email)
         const user = await getUserByEmail(ctx, address)
+        const run = testRunOf(address)
+
+        if (run) {
+            await purgeTestRun(ctx, run)
+        }
 
         await deleteCode(ctx, address)
         await deleteMails(ctx, address)

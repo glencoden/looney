@@ -151,3 +151,24 @@ export async function archiveSong(
     await removeSongFromAllSetlists(ctx, songId)
     await ctx.db.patch(songId, { archivedAt: Date.now() })
 }
+
+/** Only for the songs of a test run, once nothing points at them. */
+export async function deleteSongsOfTestRun(
+    ctx: MutationCtx,
+    organizationId: Id<'organization'>,
+    run: string
+) {
+    const songs = await ctx.db
+        .query('song')
+        .withIndex('by_organizationId_and_archivedAt', (q) =>
+            q.eq('organizationId', organizationId)
+        )
+        .collect()
+
+    for (const { _id, title } of songs) {
+        if (title.includes(run)) {
+            await removeSongFromAllSetlists(ctx, _id)
+            await ctx.db.delete(_id)
+        }
+    }
+}

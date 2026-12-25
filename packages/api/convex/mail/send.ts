@@ -5,7 +5,10 @@ import type { ActionCtx } from '../_generated/server'
 import { requireEnv } from '../lib/env'
 import { mailHtml } from './html'
 
-/** Mail to a test identity is kept to be read back, and never leaves. */
+/**
+ * Mail to a test identity, or in answer to one, is kept to be read back and
+ * never leaves.
+ */
 export async function sendMail(
     ctx: ActionCtx,
     {
@@ -18,12 +21,18 @@ export async function sendMail(
         replyTo?: string
     }
 ) {
-    if (isTestIdentityEmail(normalizeEmail(message.to))) {
-        if (process.env.E2E_SECRET) {
-            await ctx.runMutation(
-                internal.identity.testIdentity.recordMail,
-                message
-            )
+    const isReadBack = Boolean(process.env.E2E_SECRET)
+    // Without the readback a stranger's reply address must not silence a mail.
+    const testIdentity = [message.to, isReadBack ? replyTo : undefined].find(
+        (address) => address && isTestIdentityEmail(normalizeEmail(address))
+    )
+
+    if (testIdentity) {
+        if (isReadBack) {
+            await ctx.runMutation(internal.identity.testIdentity.recordMail, {
+                ...message,
+                to: testIdentity,
+            })
         }
 
         return

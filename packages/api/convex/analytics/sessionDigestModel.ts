@@ -9,6 +9,24 @@ import { paginatePastSessions } from '../karaoke/sessionModel'
 /** A digest holds a tally per song asked for, so this many fit in one query. */
 const SESSIONS_PER_PERIOD = 500
 
+async function getSessionDigest(ctx: QueryCtx, sessionId: Id<'session'>) {
+    return ctx.db
+        .query('session_digest')
+        .withIndex('by_sessionId', (q) => q.eq('sessionId', sessionId))
+        .unique()
+}
+
+export async function deleteSessionDigest(
+    ctx: MutationCtx,
+    sessionId: Id<'session'>
+) {
+    const digest = await getSessionDigest(ctx, sessionId)
+
+    if (digest) {
+        await ctx.db.delete(digest._id)
+    }
+}
+
 /** Writing it again replaces it. Does nothing for a session that is open. */
 export async function writeSessionDigest(
     ctx: MutationCtx,
@@ -30,10 +48,7 @@ export async function writeSessionDigest(
             isOfOldProduct ? null : (await listGuests(ctx, sessionId)).length
         ),
     }
-    const existing = await ctx.db
-        .query('session_digest')
-        .withIndex('by_sessionId', (q) => q.eq('sessionId', sessionId))
-        .unique()
+    const existing = await getSessionDigest(ctx, sessionId)
 
     if (existing) {
         await ctx.db.replace(existing._id, digest)

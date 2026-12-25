@@ -1,6 +1,7 @@
 import { isTestIdentityEmail, normalizeEmail } from '@looney/domain/identity'
 import { internal } from '../_generated/api'
 import { httpAction, type ActionCtx } from '../_generated/server'
+import { TEST_ORGANIZATION_SLUG } from './testIdentity'
 
 function secretsMatch(presented: string | null, secret: string): boolean {
     if (presented === null || presented.length !== secret.length) {
@@ -18,7 +19,7 @@ function secretsMatch(presented: string | null, secret: string): boolean {
 
 /** Answers 404 to everyone on a deployment without `E2E_SECRET`. */
 function testIdentityRoute(
-    act: (ctx: ActionCtx, email: string) => Promise<Response>
+    act: (ctx: ActionCtx, email: string, body: object) => Promise<Response>
 ) {
     return httpAction(async (ctx, request) => {
         const secret = process.env.E2E_SECRET
@@ -45,7 +46,7 @@ function testIdentityRoute(
             })
         }
 
-        return act(ctx, email)
+        return act(ctx, email, body as object)
     })
 }
 
@@ -62,3 +63,24 @@ export const purgeTestIdentity = testIdentityRoute(async (ctx, email) => {
 
     return new Response(null, { status: 204 })
 })
+
+export const readTestIdentityMail = testIdentityRoute(async (ctx, email) =>
+    Response.json({
+        mail: await ctx.runQuery(internal.identity.testIdentity.latestMail, {
+            email,
+        }),
+    })
+)
+
+/** In the test organization alone, so that the secret opens no other. */
+export const grantTestIdentityRole = testIdentityRoute(
+    async (ctx, email, body) => {
+        await ctx.runMutation(internal.identity.testIdentity.grantRole, {
+            email,
+            role: 'role' in body && body.role === 'admin' ? 'admin' : 'member',
+            organizationSlug: TEST_ORGANIZATION_SLUG,
+        })
+
+        return new Response(null, { status: 204 })
+    }
+)

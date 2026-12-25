@@ -3,6 +3,7 @@ import {
     EMAIL_ADDRESS,
     isEmailAddress,
     normalizeEmail,
+    testRunOf,
 } from '@looney/domain/identity'
 import {
     CONTACT_EVENT_PLACE,
@@ -82,4 +83,23 @@ export async function paginateContactMessages(
         )
         .order('desc')
         .paginate(paginationOpts)
+}
+
+export async function deleteContactMessagesOfTestRun(
+    ctx: MutationCtx,
+    organizationId: Id<'organization'>,
+    run: string
+) {
+    const messages = await ctx.db
+        .query('contact_message')
+        .withIndex('by_organizationId', (q) =>
+            q.eq('organizationId', organizationId)
+        )
+        .collect()
+
+    for (const { _id, email } of messages) {
+        if (testRunOf(email) === run) {
+            await ctx.db.delete(_id)
+        }
+    }
 }

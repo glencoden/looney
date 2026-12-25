@@ -3,8 +3,12 @@ import { de } from '@/content/de'
 import { en } from '@/content/en'
 import type { SiteContent } from '@/content/site-content'
 
-/** The organization whose events, songs and references this website shows. */
-export const ORGANIZATION_SLUG = 'looneytunez'
+/**
+ * The organization whose events, songs and references this website shows. Only
+ * the end-to-end suite names another.
+ */
+export const ORGANIZATION_SLUG =
+    process.env.WEBSITE_ORGANIZATION_SLUG ?? 'looneytunez'
 
 export const LOCALES = ['de', 'en'] as const satisfies readonly Locale[]
 

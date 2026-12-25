@@ -16,7 +16,8 @@
         "NEXT_PUBLIC_WEBSITE_URL",
         "NODE_ENV",
         "VITE_CONVEX_URL",
-        "VITE_WEBSITE_URL"
+        "VITE_WEBSITE_URL",
+        "WEBSITE_ORGANIZATION_SLUG"
       ],
       "outputs": [".next/**", "!.next/cache/**", "!.next/dev/**", "dist/**"]
     },

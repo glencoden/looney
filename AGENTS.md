@@ -79,7 +79,7 @@ A context touches another context's tables only through that context's model fun
 - **Open to anyone.** A public mutation that stores what a stranger sends bounds it, limits it per sender and in total, and stores before it schedules the side effect, which records its own outcome on the row (`site/contactMessage.ts`). What a guest adds is limited per guest and per session, and a session holds no more guests and lips than `SESSION_GUEST_LIMIT` and `SESSION_LIP_LIMIT`, so that its reads stay bounded.
 - **Reads.** `.collect()` only where the organization's own acts bound the rows: songs, setlists, members, upcoming events. What grows with use (past events, sessions, lips, guests, diagnostics) is paginated or read by a bounded index range. A list never returns lyrics.
 - **Analytics** counts a session once it has ended: its end schedules a `session_digest`, what the session adds to every sum, and a period reads one digest per session. Whatever changes the lips of an ended session writes its digest again.
-- **Tests.** Rules are tested in `domain`. Every refusal and every invariant of a model has a `convex-test` test beside it, built on `convex/lib/test.setup.ts`.
+- **Tests.** Rules are tested in `domain`. Every refusal and every invariant of a model has a `convex-test` test beside it, built on `convex/lib/test.setup.ts`. A function open to more people than admins is named in `convex/lib/access.test.ts`. `e2e` walks the few journeys whose failure would spoil a gig night or lose a booking; it finds things by role and name, so one it cannot find lacks an accessible name.
 
 ## Frontend
 
@@ -155,7 +155,7 @@ Neo-brutalist: square corners, black borders, hard offset shadows, three brand c
 
 ## Working
 
-- Done means: scoped `prettier --write` on touched files, then `pnpm typecheck`, `pnpm lint` and `pnpm test` from the root, all green. UI is looked at in a browser at phone and desktop width. Paths that cross sign-in are walked.
+- Done means: scoped `prettier --write` on touched files, then `pnpm typecheck`, `pnpm lint` and `pnpm test` from the root, all green. UI is looked at in a browser at phone and desktop width. Paths that cross sign-in are walked, and `pnpm test:e2e` is run where a change touches a journey.
 - Look for the precedent in this repo before inventing a pattern.
 - A commit is a subject, a blank line and an optional body. Conventional subject (`feat(cloud): …`). No attribution or trailers of any kind.
 - Never write to a production deployment or a live domain without the developer's word.

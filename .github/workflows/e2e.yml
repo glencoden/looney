@@ -1,0 +1,47 @@
+name: End-to-end
+
+on:
+  push:
+    branches: [remake, main]
+  pull_request:
+    branches: [remake, main]
+  workflow_dispatch:
+
+# Every run shares the dev deployment and its rate limits, so one at a time.
+concurrency:
+  group: e2e
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  journeys:
+    # A pull request from a fork gets no secrets.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @looney/e2e exec playwright install --with-deps chromium
+      # Playwright builds and starts the apps itself.
+      - run: pnpm test:e2e
+        env:
+          NEXT_PUBLIC_CONVEX_URL: ${{ secrets.DEV_CONVEX_URL }}
+          NEXT_PUBLIC_CONVEX_SITE_URL: ${{ secrets.DEV_CONVEX_SITE_URL }}
+          E2E_SECRET: ${{ secrets.DEV_E2E_SECRET }}
+      # Traces hold sessions of test identities only, which the run has purged.
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright
+          path: |
+            e2e/playwright-report
+            e2e/test-results
+          retention-days: 7

@@ -123,6 +123,27 @@ pnpm --filter @looney/api exec convex run identity/testIdentity:grantRole '{"ema
 pnpm --filter @looney/api exec convex run identity/testIdentity:purge '{"email":"looney.<stamp>+e2e@example.com"}'
 ```
 
+## End-to-end tests
+
+```sh
+pnpm --filter @looney/e2e exec playwright install chromium
+pnpm test:e2e
+```
+
+walks the journeys in `e2e/journeys` in a browser, against the dev deployment, as test identities in the organization `test-band`. Playwright starts the apps itself and uses a cloud, sing or stage page that already runs. The website on 3002 has to be stopped first, since the suite starts it with `WEBSITE_ORGANIZATION_SLUG=test-band`. Where another project holds port 3000, `E2E_CLOUD_PORT=3100` puts cloud elsewhere. Traces and screenshots of a failure are in `e2e/test-results`.
+
+It tests the functions that are on the deployment, so push yours first: `pnpm --filter @looney/api exec convex dev --once`. This holds for CI too, which pushes none.
+
+Everything a test creates carries the name of its run in its title, `run-` and eight characters, and the purge of the run's addresses, `looney.run-<…>.<who>+e2e@example.com`, deletes it. After a run that was killed, purge one of them by hand as above.
+
+`.github/workflows/e2e.yml` runs it on `remake`, `main` and pull requests, with these repository secrets, all of the dev deployment:
+
+| Name                  | Value                                         |
+| --------------------- | --------------------------------------------- |
+| `DEV_CONVEX_URL`      | `NEXT_PUBLIC_CONVEX_URL` of `apps/cloud`      |
+| `DEV_CONVEX_SITE_URL` | `NEXT_PUBLIC_CONVEX_SITE_URL` of `apps/cloud` |
+| `DEV_E2E_SECRET`      | `E2E_SECRET`, as set on the deployment        |
+
 ## Production
 
 The Convex production deployment is `clean-whale-926`. `convex run`, `convex env` and `convex data` reach it with `--prod`. It has every variable above but `E2E_SECRET`, so the test identity routes answer 404 there.

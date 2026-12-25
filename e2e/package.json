@@ -1,0 +1,24 @@
+{
+  "name": "@looney/e2e",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "eslint . --max-warnings 0",
+    "test:e2e": "playwright test",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@looney/api": "workspace:*",
+    "@looney/domain": "workspace:*",
+    "@looney/eslint-config": "workspace:*",
+    "@looney/fsd": "workspace:*",
+    "@looney/tool": "workspace:*",
+    "@looney/typescript-config": "workspace:*",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "catalog:",
+    "convex": "catalog:",
+    "eslint": "catalog:",
+    "typescript": "catalog:"
+  }
+}

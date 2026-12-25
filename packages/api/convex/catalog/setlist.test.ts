@@ -189,6 +189,10 @@ test('only an admin of that organization changes setlists', async () => {
     const foreignActs = [
         other.admin.as.mutation(rename, { ...foreign, title: 'X' }),
         other.admin.as.mutation(setPublic, { ...foreign, isPublic: true }),
+        other.admin.as.mutation(setOnWebsite, {
+            ...foreign,
+            isOnWebsite: true,
+        }),
         other.admin.as.mutation(archive, foreign),
         other.admin.as.mutation(moveSong, {
             ...foreign,
@@ -265,8 +269,9 @@ test('a setlist that is not public, no longer public or archived has no public p
 })
 
 test('the website lists the songs of one setlist, which an admin chooses', async () => {
-    const { t, organizationId, admin, member, setlistId, read } =
-        await seedSetlistWithTest()
+    const t = createTest()
+    const { organizationId, admin, member, setlistId, read } =
+        await seedSetlist(t)
     const other = await admin.as.mutation(create, {
         organizationId,
         title: 'Winter',
@@ -316,23 +321,3 @@ test('the website lists the songs of one setlist, which an admin chooses', async
     expect(await website()).toEqual([])
     await expectRefusal(put(setlistId, true), 'NOT_FOUND')
 })
-
-test('a setlist of another organization cannot go on the website', async () => {
-    const { t, organizationId, admin } = await seedSetlistWithTest()
-    const theirs = await seedSetlist(t, 'other')
-
-    await expectRefusal(
-        admin.as.mutation(setOnWebsite, {
-            organizationId,
-            setlistId: theirs.setlistId,
-            isOnWebsite: true,
-        }),
-        'NOT_FOUND'
-    )
-})
-
-async function seedSetlistWithTest() {
-    const t = createTest()
-
-    return { t, ...(await seedSetlist(t)) }
-}

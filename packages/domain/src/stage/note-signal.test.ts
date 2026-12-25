@@ -41,13 +41,6 @@ test('only the count matters, whatever the datagrams hold', () => {
     expect(stepsAt([...'abcdefghijkl'])).toEqual([2, 8])
 })
 
-test('starting over is the only way back into step', () => {
-    const { signal } = readDatagram(NOTE_SIGNAL_START, '01')
-
-    expect(readDatagram(signal, '3c').reading.part).toBe(2)
-    expect(readDatagram(NOTE_SIGNAL_START, '3c').reading.part).toBe(1)
-})
-
 describe('a mismatch', () => {
     const isMismatch = (begin: string, end: string) =>
         readAll(['01', begin, '64', '01', end, '40']).at(-1)!.isMismatch

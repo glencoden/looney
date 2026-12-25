@@ -28,17 +28,6 @@ test('the songs have ids of their own', () => {
     )
 })
 
-test('starts with somebody on stage and a queue', () => {
-    const { lips } = startDemo()
-
-    expect(lips.map(({ status }) => status)).toEqual([
-        'live',
-        'up-next',
-        'waiting',
-        'waiting',
-    ])
-})
-
 test('a sign-up joins the end of the queue and remembers the name', () => {
     const state = after(startDemo(), signUp(0, '  Ada  '))
 

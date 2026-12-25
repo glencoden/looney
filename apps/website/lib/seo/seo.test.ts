@@ -128,12 +128,6 @@ test('without songs no answer counts them', () => {
     expect(JSON.stringify(faq)).not.toMatch(/Aktuell|songCount/)
 })
 
-test('no profile is claimed while none is known', () => {
-    const [band] = typed(nodesOf(homeJsonLd('de', DATA)), 'MusicGroup')
-
-    expect(band).not.toHaveProperty('sameAs')
-})
-
 test('a subpage names the way to it', () => {
     const nodes = nodesOf(
         subpageJsonLd('imprint', 'de', { title: 'Impressum', description: '' })

@@ -124,7 +124,7 @@ test('takes no more guests or lips than a session holds', async () => {
     await expectRefusal(t.mutation(guest.join, { joinCode }), 'SESSION_FULL')
 })
 
-test('reads the session without lyrics, by its join code', async () => {
+test('reads by join code only what a guest may see of the session', async () => {
     const { t, organizationId, admin, songs, open, join } = await seedGuest()
     const { joinCode } = await join(
         await open({ startsAt: NOW + HOUR, hideFavorites: true })
@@ -137,11 +137,12 @@ test('reads the session without lyrics, by its join code', async () => {
     })
     const session = await t.query(guest.readSession, { joinCode })
 
-    expect(session).toMatchObject({
+    expect(session).toEqual({
         title: 'Karaoke',
         band: 'band',
         startsAt: NOW + HOUR,
         endedAt: null,
+        songs: expect.any(Array),
     })
     expect(session!.songs).toHaveLength(5)
     expect(session!.songs[0]).toEqual({

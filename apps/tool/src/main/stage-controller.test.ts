@@ -233,10 +233,42 @@ test('lyrics corrected during the song keep their place', () => {
     expect(beat.place.word).toBe(1)
 })
 
-test('without auto lyrics only the keys move the screen, and turning it on counts anew', () => {
+test.each<[string, () => void]>([
+    ['the page loads again', () => controller.screenLoaded()],
+    [
+        'the port opens again',
+        () =>
+            controller.setUdp({
+                isListening: true,
+                address: '0.0.0.0',
+                port: 5555,
+                problem: null,
+            }),
+    ],
+    [
+        'auto lyrics are turned on again',
+        () => {
+            controller.setAutoLyrics(false)
+            controller.setAutoLyrics(true)
+        },
+    ],
+])('counts the datagrams anew when %s', (_, startOver) => {
+    const receive = () => controller.receive(Buffer.from([0]), '127.0.0.1')
+
+    openSession({ live: lip('l1') })
+    receive()
+    startOver()
+    receive()
+    receive()
+    expect(beat.place.word).toBe(0)
+
+    receive()
+    expect(beat.place.word).toBe(1)
+})
+
+test('without auto lyrics only the keys move the screen, and turning it on returns to the singer', () => {
     openSession({ live: lip('l1') })
     controller.setSongs(SONGS)
-    controller.receive(Buffer.from([0]), '127.0.0.1')
     controller.setAutoLyrics(false)
     note()
     controller.step('next')
@@ -278,6 +310,18 @@ test('a note without lyrics is recorded as such', () => {
 
     expect(steps()).toEqual([['note', null]])
     expect(beat.noteCount).toBe(1)
+})
+
+test('shows the session that runs beside one still to start', () => {
+    const later = session({
+        _id: 's2' as StageSession['_id'],
+        startsAt: NOW + MINUTE,
+    })
+
+    controller.setPairing('paired')
+    controller.setOrganization(organization(session(), later))
+
+    expect(shown).toEqual(['s1'])
 })
 
 test('several running sessions are for someone to choose from', () => {

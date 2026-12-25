@@ -261,6 +261,21 @@ test('adds a demo lip of any song', async () => {
     })
 })
 
+test('a demo lip takes no song of another organization', async () => {
+    const { t, organizationId, member, sessionId } = await seedBoard()
+    const { songs } = await seedKaraoke(t, 'other')
+
+    await expectRefusal(
+        member.as.mutation(addDemo, {
+            organizationId,
+            sessionId,
+            songId: songs[0]!,
+            singerName: 'x',
+        }),
+        'NOT_FOUND'
+    )
+})
+
 test('resets the lyrics', async () => {
     const { organizationId, member, sessionId, readBoard } = await seedBoard()
 

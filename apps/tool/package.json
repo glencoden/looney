@@ -9,6 +9,7 @@
   "main": "./dist/main/index.js",
   "scripts": {
     "dev": "electron-vite dev",
+    "dev:page": "vite --config vite.page.config.ts --port 3003 --strictPort",
     "build": "electron-vite build",
     "package": "electron-vite build && electron-builder --config electron-builder.config.mjs --mac --arm64 --publish never",
     "lint": "eslint --max-warnings 0",

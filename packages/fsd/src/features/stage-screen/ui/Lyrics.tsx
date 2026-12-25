@@ -115,7 +115,11 @@ function Row({
             style={size}
         >
             <span className="text-balance">
-                <span className="text-yellow-400">{sung}</span>
+                {sung && (
+                    <mark className="bg-transparent text-yellow-400">
+                        {sung}
+                    </mark>
+                )}
                 {rest}
             </span>
         </p>

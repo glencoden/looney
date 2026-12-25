@@ -1,7 +1,6 @@
-import babel from '@rolldown/plugin-babel'
-import react, { reactCompilerPreset } from '@vitejs/plugin-react'
 import { defineConfig, loadEnv } from 'electron-vite'
 import { resolve } from 'node:path'
+import page from './vite.page.config'
 
 const inApp = (path: string) => resolve(import.meta.dirname, path)
 
@@ -34,13 +33,6 @@ export default defineConfig(({ mode }) => {
                 },
             },
         },
-        renderer: {
-            root: inApp('src/renderer'),
-            build: {
-                outDir: inApp('dist/renderer'),
-                rollupOptions: { input: inApp('src/renderer/index.html') },
-            },
-            plugins: [react(), babel({ presets: [reactCompilerPreset()] })],
-        },
+        renderer: page,
     }
 })

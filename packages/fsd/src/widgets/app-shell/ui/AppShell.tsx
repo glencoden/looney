@@ -47,14 +47,16 @@ export function AppShell({
                         {logo}
                     </Link>
                     <div className="flex min-w-0 flex-1">
-                        {membership ? (
-                            <OrganizationMenu
-                                membership={membership}
-                                Link={Link}
-                            />
-                        ) : (
-                            <Skeleton className="ml-3 h-6 w-36" />
-                        )}
+                        <div className="flex min-w-0 lg:hidden">
+                            {membership ? (
+                                <OrganizationMenu
+                                    membership={membership}
+                                    Link={Link}
+                                />
+                            ) : (
+                                <Skeleton className="ml-3 h-6 w-36" />
+                            )}
+                        </div>
                     </div>
                     {membership ? (
                         <UserMenu user={membership.user} />
@@ -65,20 +67,33 @@ export function AppShell({
             </header>
             <div className="flex-1 lg:grid lg:grid-cols-[14rem_minmax(0,1fr)]">
                 <div className="z-10 border-sidebar-border bg-sidebar text-sidebar-foreground max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:transform-gpu max-lg:border-t-4 max-lg:pr-[env(safe-area-inset-right)] max-lg:pb-[env(safe-area-inset-bottom)] max-lg:pl-[env(safe-area-inset-left)] lg:border-r-4">
-                    <nav
-                        aria-label="Main"
-                        className="max-lg:grid max-lg:h-16 max-lg:auto-cols-fr max-lg:grid-flow-col lg:sticky lg:top-17 lg:flex lg:flex-col lg:gap-2 lg:p-4"
-                    >
-                        {NAVIGATION.map((item) => (
-                            <NavigationLink
-                                key={item.segment}
-                                item={item}
-                                href={hrefOf(item.segment)}
-                                pathname={pathname}
-                                Link={Link}
-                            />
-                        ))}
-                    </nav>
+                    <div className="lg:sticky lg:top-17 lg:flex lg:h-[calc(100dvh-4.25rem)] lg:flex-col">
+                        <nav
+                            aria-label="Main"
+                            className="max-lg:grid max-lg:h-16 max-lg:auto-cols-fr max-lg:grid-flow-col lg:flex lg:flex-1 lg:flex-col lg:gap-2 lg:overflow-y-auto lg:p-4"
+                        >
+                            {NAVIGATION.map((item) => (
+                                <NavigationLink
+                                    key={item.segment}
+                                    item={item}
+                                    href={hrefOf(item.segment)}
+                                    pathname={pathname}
+                                    Link={Link}
+                                />
+                            ))}
+                        </nav>
+                        <div className="border-t-4 border-sidebar-border p-2 max-lg:hidden">
+                            {membership ? (
+                                <OrganizationMenu
+                                    membership={membership}
+                                    Link={Link}
+                                    opens="up"
+                                />
+                            ) : (
+                                <Skeleton className="m-3 h-6 w-36" />
+                            )}
+                        </div>
+                    </div>
                 </div>
                 <main
                     id={MAIN_ID}

@@ -10,6 +10,7 @@ import {
 } from '@looney/ui/components/dropdown-menu'
 import {
     CaretDownIcon,
+    CaretUpIcon,
     GearSixIcon,
     GlobeSimpleIcon,
     UsersIcon,
@@ -20,26 +21,37 @@ import type { AppLink } from '../../../shared/navigation'
 export function OrganizationMenu({
     membership: { organization, role, otherOrganizations },
     Link,
+    opens = 'down',
 }: {
     membership: Membership
     Link: AppLink
+    opens?: 'down' | 'up'
 }) {
+    const Caret = opens === 'up' ? CaretUpIcon : CaretDownIcon
+
     return (
         <DropdownMenu>
             <DropdownMenuTrigger
                 render={
                     <Button
                         variant="ghost"
-                        className="max-w-full min-w-0 shrink px-3"
+                        className={
+                            opens === 'up'
+                                ? 'w-full min-w-0 justify-between px-3'
+                                : 'max-w-full min-w-0 shrink px-3'
+                        }
                     />
                 }
             >
                 <span className="truncate text-base font-bold">
                     {organization.name}
                 </span>
-                <CaretDownIcon weight="bold" />
+                <Caret weight="bold" />
             </DropdownMenuTrigger>
-            <DropdownMenuContent className="w-64">
+            <DropdownMenuContent
+                className="w-64"
+                side={opens === 'up' ? 'top' : 'bottom'}
+            >
                 <DropdownMenuLinkItem
                     render={<Link href={`/${organization.slug}/members`} />}
                 >

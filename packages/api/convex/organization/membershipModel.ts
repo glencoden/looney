@@ -1,6 +1,7 @@
 import { isLastAdmin, type MembershipRole } from '@looney/domain/organization'
 import type { Doc, Id } from '../_generated/dataModel'
-import type { MutationCtx, QueryCtx } from '../_generated/server'
+import type { QueryCtx } from '../_generated/server'
+import type { MutationCtx } from '../lib/context'
 import { getUserProfile } from '../identity/userModel'
 import { refuse } from '../lib/refuse'
 

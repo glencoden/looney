@@ -1,6 +1,7 @@
 import { STAGE_KEY_NAME } from '@looney/domain/stage'
 import type { Id } from '../_generated/dataModel'
-import type { MutationCtx, QueryCtx } from '../_generated/server'
+import type { QueryCtx } from '../_generated/server'
+import type { MutationCtx } from '../lib/context'
 import { boundTextOrRefuse, refuse } from '../lib/refuse'
 import { hashSecret, mintSecret } from '../lib/secret'
 

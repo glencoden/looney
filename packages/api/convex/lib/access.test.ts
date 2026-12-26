@@ -102,6 +102,7 @@ const FOR_MEMBERS = [
     'event/event:listPast',
     'event/event:listUpcoming',
     'event/event:update',
+    'event/eventLog:list',
     'event/lineupSlot:update',
     'event/scheduleItem:add',
     'event/scheduleItem:move',

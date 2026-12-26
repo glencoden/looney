@@ -1,4 +1,5 @@
-import type { MutationCtx, QueryCtx } from '../_generated/server'
+import type { QueryCtx } from '../_generated/server'
+import type { MutationCtx } from '../lib/context'
 
 export async function getCode(ctx: QueryCtx, email: string) {
     return ctx.db

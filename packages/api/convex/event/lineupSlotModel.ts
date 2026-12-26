@@ -1,6 +1,7 @@
 import { LINEUP_SLOT_NOTE, type Duty } from '@looney/domain/event'
 import type { Doc, Id } from '../_generated/dataModel'
-import type { MutationCtx, QueryCtx } from '../_generated/server'
+import type { QueryCtx } from '../_generated/server'
+import type { MutationCtx } from '../lib/context'
 import { getUserProfile } from '../identity/userModel'
 import { boundTextOrRefuse, refuse } from '../lib/refuse'
 import { getMembership, listMembers } from '../organization/membershipModel'
@@ -8,21 +9,18 @@ import {
     listSlotDefinitions,
     listSlotDefinitionsEverUsed,
 } from '../organization/slotDefinitionModel'
-import { listUpcomingEvents } from './eventModel'
+import {
+    addSlot,
+    listLineupSlots,
+    setSlot,
+    type EventActor,
+} from './eventLedger'
+import { getEvent, listUpcomingEvents } from './eventModel'
 
 export type LineupSlotChange = Partial<Record<Duty, boolean>> & {
     /** Null leaves the slot open. */
     userId?: Id<'user'> | null
     note?: string
-}
-
-async function listSlots(ctx: QueryCtx, eventId: Id<'event'>) {
-    return ctx.db
-        .query('event_lineup_slot')
-        .withIndex('by_eventId_and_slotDefinitionId', (q) =>
-            q.eq('eventId', eventId)
-        )
-        .collect()
 }
 
 /**
@@ -59,7 +57,7 @@ export async function lineupReader(
     }
 
     return async (eventId: Id<'event'>) => {
-        const entries = (await listSlots(ctx, eventId)).map((slot) => {
+        const entries = (await listLineupSlots(ctx, eventId)).map((slot) => {
             const definition = definitions.get(slot.slotDefinitionId)
 
             if (!definition) {
@@ -91,7 +89,43 @@ export async function lineupReader(
 /** An event has at most one slot per definition. */
 async function ensureSlot(
     ctx: MutationCtx,
+    event: Doc<'event'>,
+    actor: EventActor,
+    slotDefinitionId: Id<'slot_definition'>
+) {
+    if (!(await getLineupSlotId(ctx, event._id, slotDefinitionId))) {
+        await addSlot(ctx, event, actor, slotDefinitionId)
+    }
+}
+
+/** Gives an event the slots it lacks. */
+export async function fillLineup(
+    ctx: MutationCtx,
+    event: Doc<'event'>,
+    actor: EventActor
+) {
+    const definitions = await listSlotDefinitions(ctx, event.organizationId)
+
+    for (const { _id } of definitions) {
+        await ensureSlot(ctx, event, actor, _id)
+    }
+}
+
+export async function addSlotToUpcomingEvents(
+    ctx: MutationCtx,
     organizationId: Id<'organization'>,
+    actor: EventActor,
+    slotDefinitionId: Id<'slot_definition'>,
+    today: string
+) {
+    for (const event of await listUpcomingEvents(ctx, organizationId, today)) {
+        await ensureSlot(ctx, event, actor, slotDefinitionId)
+    }
+}
+
+/** Null where the event had no such slot when it was planned. */
+export async function getLineupSlotId(
+    ctx: QueryCtx,
     eventId: Id<'event'>,
     slotDefinitionId: Id<'slot_definition'>
 ) {
@@ -102,74 +136,36 @@ async function ensureSlot(
         )
         .unique()
 
-    if (!slot) {
-        await ctx.db.insert('event_lineup_slot', {
-            organizationId,
-            eventId,
-            slotDefinitionId,
-            note: '',
-            carryThere: false,
-            setup: false,
-            carryBack: false,
-        })
-    }
-}
-
-/** Gives an event the slots it lacks. */
-export async function fillLineup(
-    ctx: MutationCtx,
-    organizationId: Id<'organization'>,
-    eventId: Id<'event'>
-) {
-    for (const { _id } of await listSlotDefinitions(ctx, organizationId)) {
-        await ensureSlot(ctx, organizationId, eventId, _id)
-    }
-}
-
-export async function addSlotToUpcomingEvents(
-    ctx: MutationCtx,
-    organizationId: Id<'organization'>,
-    slotDefinitionId: Id<'slot_definition'>,
-    today: string
-) {
-    for (const { _id } of await listUpcomingEvents(
-        ctx,
-        organizationId,
-        today
-    )) {
-        await ensureSlot(ctx, organizationId, _id, slotDefinitionId)
-    }
+    return slot?._id ?? null
 }
 
 export async function updateLineupSlot(
     ctx: MutationCtx,
     organizationId: Id<'organization'>,
+    actor: EventActor,
     lineupSlotId: Id<'event_lineup_slot'>,
-    { userId, note, ...duties }: LineupSlotChange
+    { note, ...change }: LineupSlotChange
 ) {
     const slot = await ctx.db.get(lineupSlotId)
+    const event = slot && (await getEvent(ctx, organizationId, slot.eventId))
 
-    if (slot?.organizationId !== organizationId) {
+    if (!event) {
         refuse('NOT_FOUND')
     }
 
-    if (userId && !(await getMembership(ctx, organizationId, userId))) {
+    if (
+        change.userId &&
+        !(await getMembership(ctx, organizationId, change.userId))
+    ) {
         refuse('NOT_A_MEMBER')
     }
 
-    await ctx.db.patch(lineupSlotId, {
-        ...duties,
+    await setSlot(ctx, event, actor, slot, {
+        ...change,
         ...(note !== undefined && {
             note: boundTextOrRefuse(note, LINEUP_SLOT_NOTE),
         }),
-        ...(userId !== undefined && { userId: userId ?? undefined }),
     })
-}
-
-export async function deleteLineup(ctx: MutationCtx, eventId: Id<'event'>) {
-    for (const { _id } of await listSlots(ctx, eventId)) {
-        await ctx.db.delete(_id)
-    }
 }
 
 /** For a person whose row is about to go. One who only leaves stays named. */
@@ -179,7 +175,13 @@ export async function openSlotsOfUser(ctx: MutationCtx, userId: Id<'user'>) {
         .withIndex('by_userId', (q) => q.eq('userId', userId))
         .collect()
 
-    for (const { _id } of slots) {
-        await ctx.db.patch(_id, { userId: undefined })
+    for (const slot of slots) {
+        await setSlot(
+            ctx,
+            { _id: slot.eventId, organizationId: slot.organizationId },
+            { kind: 'system', reason: 'account-deleted' },
+            slot,
+            { userId: null }
+        )
     }
 }

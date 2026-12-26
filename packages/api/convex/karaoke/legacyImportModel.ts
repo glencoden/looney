@@ -4,7 +4,8 @@ import {
     type LipStatus,
 } from '@looney/domain/karaoke'
 import type { Id } from '../_generated/dataModel'
-import type { MutationCtx, QueryCtx } from '../_generated/server'
+import type { QueryCtx } from '../_generated/server'
+import type { MutationCtx } from '../lib/context'
 import {
     getSetlistByLegacyId,
     getSongByLegacyId,

@@ -1,6 +1,7 @@
 import { RateLimiter, type RateLimitConfig } from '@convex-dev/rate-limiter'
 import { components } from '../_generated/api'
-import type { ActionCtx, MutationCtx } from '../_generated/server'
+import type { ActionCtx } from '../_generated/server'
+import type { MutationCtx } from './context'
 import { refuse } from './refuse'
 
 const rateLimiter = new RateLimiter(components.rateLimiter)

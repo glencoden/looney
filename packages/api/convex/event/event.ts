@@ -18,8 +18,9 @@ import {
     setEventCancelled,
     updateEvent,
 } from './eventModel'
+import { actorOf } from './actor'
+import { listScheduleItems } from './eventLedger'
 import { lineupReader } from './lineupSlotModel'
-import { listSchedule } from './scheduleItemModel'
 
 function summaryOf({ _id, title, date, location, cancelledAt }: Doc<'event'>) {
     return {
@@ -76,7 +77,7 @@ export const get = memberQuery({
         }
 
         const readLineup = await lineupReader(ctx, organizationId)
-        const schedule = await listSchedule(ctx, event._id)
+        const schedule = await listScheduleItems(ctx, event._id)
 
         return {
             ...summaryOf(event),
@@ -127,7 +128,7 @@ export const listPublic = publicQuery({
 export const create = memberMutation({
     args: { title: v.string(), date: v.string(), location: v.string() },
     handler: async (ctx, given) =>
-        createEvent(ctx, ctx.organization._id, given),
+        createEvent(ctx, ctx.organization._id, actorOf(ctx), given),
 })
 
 const optionalText = v.optional(v.string())
@@ -146,21 +147,33 @@ export const update = memberMutation({
         description: optionalText,
         publicNote: optionalText,
     },
-    handler: async (ctx, { eventId, ...change }) => {
-        await updateEvent(ctx, ctx.organization._id, eventId, change)
+    handler: async (ctx, { eventId, ...edit }) => {
+        await updateEvent(
+            ctx,
+            ctx.organization._id,
+            actorOf(ctx),
+            eventId,
+            edit
+        )
     },
 })
 
 export const setCancelled = adminMutation({
     args: { eventId: v.id('event'), isCancelled: v.boolean() },
     handler: async (ctx, { eventId, isCancelled }) => {
-        await setEventCancelled(ctx, ctx.organization._id, eventId, isCancelled)
+        await setEventCancelled(
+            ctx,
+            ctx.organization._id,
+            actorOf(ctx),
+            eventId,
+            isCancelled
+        )
     },
 })
 
 export const remove = adminMutation({
     args: { eventId: v.id('event') },
     handler: async (ctx, { eventId }) => {
-        await deleteEvent(ctx, ctx.organization._id, eventId)
+        await deleteEvent(ctx, ctx.organization._id, actorOf(ctx), eventId)
     },
 })

@@ -8,7 +8,8 @@ import {
 } from '@looney/domain/stage'
 import type { PaginationOptions } from 'convex/server'
 import type { Doc, Id } from '../_generated/dataModel'
-import type { MutationCtx, QueryCtx } from '../_generated/server'
+import type { QueryCtx } from '../_generated/server'
+import type { MutationCtx } from '../lib/context'
 import { getSession } from '../karaoke/sessionModel'
 import { limitPerKey, type RateLimit } from '../lib/rateLimit'
 

@@ -1,5 +1,6 @@
 import { v } from 'convex/values'
 import { memberMutation } from '../lib/functions'
+import { actorOf } from './actor'
 import {
     addScheduleItem,
     moveScheduleItem,
@@ -12,7 +13,13 @@ const scheduleItemId = v.id('event_schedule_item')
 export const add = memberMutation({
     args: { eventId: v.id('event'), time: v.string(), label: v.string() },
     handler: async (ctx, { eventId, ...item }) => {
-        await addScheduleItem(ctx, ctx.organization._id, eventId, item)
+        await addScheduleItem(
+            ctx,
+            ctx.organization._id,
+            actorOf(ctx),
+            eventId,
+            item
+        )
     },
 })
 
@@ -22,6 +29,7 @@ export const update = memberMutation({
         await updateScheduleItem(
             ctx,
             ctx.organization._id,
+            actorOf(ctx),
             scheduleItemId,
             item
         )
@@ -34,6 +42,7 @@ export const move = memberMutation({
         await moveScheduleItem(
             ctx,
             ctx.organization._id,
+            actorOf(ctx),
             scheduleItemId,
             beforeItemId
         )
@@ -43,6 +52,11 @@ export const move = memberMutation({
 export const remove = memberMutation({
     args: { scheduleItemId },
     handler: async (ctx, { scheduleItemId }) => {
-        await removeScheduleItem(ctx, ctx.organization._id, scheduleItemId)
+        await removeScheduleItem(
+            ctx,
+            ctx.organization._id,
+            actorOf(ctx),
+            scheduleItemId
+        )
     },
 })

@@ -9,16 +9,26 @@ import {
 } from '@looney/domain/event'
 import type { PaginationOptions } from 'convex/server'
 import type { Id } from '../_generated/dataModel'
-import type { MutationCtx, QueryCtx } from '../_generated/server'
+import type { QueryCtx } from '../_generated/server'
+import type { MutationCtx } from '../lib/context'
 import { detachSessionsFromEvent } from '../karaoke/sessionModel'
 import { boundTextOrRefuse, calendarDayOrRefuse, refuse } from '../lib/refuse'
-import { deleteLineup, fillLineup } from './lineupSlotModel'
-import { deleteSchedule } from './scheduleItemModel'
+import { listSlotDefinitions } from '../organization/slotDefinitionModel'
+import {
+    createEventRow,
+    eraseTestEvent,
+    markEventDeleted,
+    setEventCancellation,
+    setEventFields,
+    type EventActor,
+} from './eventLedger'
+import { fillLineup } from './lineupSlotModel'
 
-export type EventChange = Partial<
+export type EventEdit = Partial<
     Record<EventTextField | EventWebAddressField, string>
 > & { date?: string; isPublic?: boolean }
 
+/** Null for one that has been deleted, too. */
 export async function getEvent(
     ctx: QueryCtx,
     organizationId: Id<'organization'>,
@@ -26,7 +36,10 @@ export async function getEvent(
 ) {
     const event = await ctx.db.get(eventId)
 
-    return event?.organizationId === organizationId ? event : null
+    return event?.organizationId === organizationId &&
+        event.deletedAt === undefined
+        ? event
+        : null
 }
 
 export async function requireEvent(
@@ -45,9 +58,10 @@ export async function listUpcomingEvents(
 ) {
     return ctx.db
         .query('event')
-        .withIndex('by_organizationId_and_date', (q) =>
+        .withIndex('by_organizationId_and_deletedAt_and_date', (q) =>
             q
                 .eq('organizationId', organizationId)
+                .eq('deletedAt', undefined)
                 .gte('date', calendarDayOrRefuse(today))
         )
         .collect()
@@ -62,9 +76,10 @@ export async function paginatePastEvents(
 ) {
     return ctx.db
         .query('event')
-        .withIndex('by_organizationId_and_date', (q) =>
+        .withIndex('by_organizationId_and_deletedAt_and_date', (q) =>
             q
                 .eq('organizationId', organizationId)
+                .eq('deletedAt', undefined)
                 .lt('date', calendarDayOrRefuse(today))
         )
         .order('desc')
@@ -83,11 +98,14 @@ export async function listPublicEvents(
     const from = addDays(calendarDayOrRefuse(today), -PUBLIC_EVENT_DAYS)
     const events = await ctx.db
         .query('event')
-        .withIndex('by_organizationId_and_isPublic_and_date', (q) =>
-            q
-                .eq('organizationId', organizationId)
-                .eq('isPublic', true)
-                .gte('date', from)
+        .withIndex(
+            'by_organizationId_and_isPublic_and_deletedAt_and_date',
+            (q) =>
+                q
+                    .eq('organizationId', organizationId)
+                    .eq('isPublic', true)
+                    .eq('deletedAt', undefined)
+                    .gte('date', from)
         )
         .order('desc')
         .take(PUBLIC_EVENTS_READ)
@@ -104,11 +122,11 @@ function webAddressOrRefuse(value: string, field: EventWebAddressField) {
     )
 }
 
-function boundChange(change: EventChange): EventChange {
-    const bounded = { ...change }
+function boundEdit(edit: EventEdit): EventEdit {
+    const bounded = { ...edit }
 
     for (const field of Object.keys(EVENT_TEXT_BOUNDS) as EventTextField[]) {
-        const value = change[field]
+        const value = edit[field]
 
         if (value !== undefined) {
             bounded[field] = boundTextOrRefuse(value, EVENT_TEXT_BOUNDS[field])
@@ -118,15 +136,15 @@ function boundChange(change: EventChange): EventChange {
     for (const field of Object.keys(
         EVENT_WEB_ADDRESS_BOUNDS
     ) as EventWebAddressField[]) {
-        const value = change[field]
+        const value = edit[field]
 
         if (value !== undefined) {
             bounded[field] = webAddressOrRefuse(value, field)
         }
     }
 
-    if (change.date !== undefined) {
-        calendarDayOrRefuse(change.date)
+    if (edit.date !== undefined) {
+        calendarDayOrRefuse(edit.date)
     }
 
     return bounded
@@ -135,82 +153,92 @@ function boundChange(change: EventChange): EventChange {
 export async function createEvent(
     ctx: MutationCtx,
     organizationId: Id<'organization'>,
-    given: { title: string; date: string; location: string }
+    actor: EventActor,
+    given: { title: string; date: string; location: string } & EventEdit
 ) {
-    const eventId = await ctx.db.insert('event', {
+    const definitions = await listSlotDefinitions(ctx, organizationId)
+
+    return createEventRow(
+        ctx,
         organizationId,
-        locationUrl: '',
-        link: '',
-        contactPerson: '',
-        fee: '',
-        description: '',
-        isPublic: false,
-        publicNote: '',
-        ...given,
-        ...boundChange(given),
-    })
-
-    await fillLineup(ctx, organizationId, eventId)
-
-    return eventId
+        actor,
+        {
+            locationUrl: '',
+            link: '',
+            contactPerson: '',
+            fee: '',
+            description: '',
+            isPublic: false,
+            publicNote: '',
+            ...given,
+            ...boundEdit(given),
+        },
+        definitions.map(({ _id }) => _id)
+    )
 }
 
 export async function updateEvent(
     ctx: MutationCtx,
     organizationId: Id<'organization'>,
+    actor: EventActor,
     eventId: Id<'event'>,
-    change: EventChange
+    edit: EventEdit
 ) {
-    const { date } = await requireEvent(ctx, organizationId, eventId)
+    const event = await requireEvent(ctx, organizationId, eventId)
 
-    await ctx.db.patch(eventId, boundChange(change))
+    await setEventFields(ctx, event, actor, boundEdit(edit))
 
     // A past event got no slot for a definition added since it took place.
-    if (change.date !== undefined && change.date > date) {
-        await fillLineup(ctx, organizationId, eventId)
+    if (edit.date !== undefined && edit.date > event.date) {
+        await fillLineup(ctx, event, actor)
     }
 }
 
 export async function setEventCancelled(
     ctx: MutationCtx,
     organizationId: Id<'organization'>,
+    actor: EventActor,
     eventId: Id<'event'>,
     isCancelled: boolean
 ) {
-    const { cancelledAt } = await requireEvent(ctx, organizationId, eventId)
-
-    await ctx.db.patch(eventId, {
-        cancelledAt: isCancelled ? (cancelledAt ?? Date.now()) : undefined,
-    })
+    await setEventCancellation(
+        ctx,
+        await requireEvent(ctx, organizationId, eventId),
+        actor,
+        isCancelled
+    )
 }
 
 export async function deleteEvent(
     ctx: MutationCtx,
     organizationId: Id<'organization'>,
+    actor: EventActor,
     eventId: Id<'event'>
 ) {
-    await requireEvent(ctx, organizationId, eventId)
-    await deleteSchedule(ctx, eventId)
-    await deleteLineup(ctx, eventId)
-    await detachSessionsFromEvent(ctx, eventId)
-    await ctx.db.delete(eventId)
+    await markEventDeleted(
+        ctx,
+        await requireEvent(ctx, organizationId, eventId),
+        actor,
+        await detachSessionsFromEvent(ctx, eventId)
+    )
 }
 
-export async function deleteEventsOfTestRun(
+export async function eraseEventsOfTestRun(
     ctx: MutationCtx,
     organizationId: Id<'organization'>,
     run: string
 ) {
     const events = await ctx.db
         .query('event')
-        .withIndex('by_organizationId_and_date', (q) =>
+        .withIndex('by_organizationId_and_deletedAt_and_date', (q) =>
             q.eq('organizationId', organizationId)
         )
         .collect()
 
     for (const { _id, title } of events) {
         if (title.includes(run)) {
-            await deleteEvent(ctx, organizationId, _id)
+            await detachSessionsFromEvent(ctx, _id)
+            await eraseTestEvent(ctx, _id)
         }
     }
 }

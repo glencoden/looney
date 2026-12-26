@@ -4,7 +4,8 @@ import {
     parseLegacyJoinSecret,
 } from '@looney/domain/organization'
 import type { Id } from '../_generated/dataModel'
-import type { MutationCtx, QueryCtx } from '../_generated/server'
+import type { QueryCtx } from '../_generated/server'
+import type { MutationCtx } from '../lib/context'
 import { boundTextOrRefuse, refuse } from '../lib/refuse'
 
 export async function getOrganizationBySlug(ctx: QueryCtx, slug: string) {

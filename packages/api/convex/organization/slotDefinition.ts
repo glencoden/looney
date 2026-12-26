@@ -1,5 +1,6 @@
 import { v } from 'convex/values'
 import { internalMutation } from '../_generated/server'
+import { actorOf } from '../event/actor'
 import { adminMutation, memberQuery } from '../lib/functions'
 import { requireOrganizationBySlug } from './organizationModel'
 import {
@@ -22,7 +23,13 @@ export const list = memberQuery({
 export const add = adminMutation({
     args: { name: v.string(), today: v.string() },
     handler: async (ctx, { name, today }) => {
-        await addSlotDefinition(ctx, ctx.organization._id, name, today)
+        await addSlotDefinition(
+            ctx,
+            ctx.organization._id,
+            actorOf(ctx),
+            name,
+            today
+        )
     },
 })
 
@@ -78,7 +85,13 @@ export const seed = internalMutation({
         }
 
         for (const name of names) {
-            await addSlotDefinition(ctx, organization._id, name, today)
+            await addSlotDefinition(
+                ctx,
+                organization._id,
+                { kind: 'system', reason: 'command-line' },
+                name,
+                today
+            )
         }
     },
 })

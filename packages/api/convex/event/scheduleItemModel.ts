@@ -1,100 +1,121 @@
-import { SCHEDULE_ITEM_LABEL, SCHEDULE_ITEM_TIME } from '@looney/domain/event'
+import {
+    SCHEDULE_ITEM_LABEL,
+    SCHEDULE_ITEM_TIME,
+    type ScheduleItemContent,
+} from '@looney/domain/event'
 import { moveBefore } from '@looney/domain/ordering'
 import type { Id } from '../_generated/dataModel'
-import type { MutationCtx, QueryCtx } from '../_generated/server'
+import type { QueryCtx } from '../_generated/server'
+import type { MutationCtx } from '../lib/context'
 import { boundTextOrRefuse, refuse } from '../lib/refuse'
-import { requireEvent } from './eventModel'
+import {
+    addItem,
+    editItem,
+    listScheduleItems,
+    moveItem,
+    removeItem,
+    type EventActor,
+} from './eventLedger'
+import { getEvent, requireEvent } from './eventModel'
 
-/** In the event's order. */
-export async function listSchedule(ctx: QueryCtx, eventId: Id<'event'>) {
-    return ctx.db
-        .query('event_schedule_item')
-        .withIndex('by_eventId_and_position', (q) => q.eq('eventId', eventId))
-        .collect()
-}
-
+/** With its event. An item of a deleted event is as gone as the event. */
 async function requireScheduleItem(
     ctx: QueryCtx,
     organizationId: Id<'organization'>,
     scheduleItemId: Id<'event_schedule_item'>
 ) {
     const item = await ctx.db.get(scheduleItemId)
+    const event = item && (await getEvent(ctx, organizationId, item.eventId))
 
-    return item?.organizationId === organizationId ? item : refuse('NOT_FOUND')
+    return event ? { item, event } : refuse('NOT_FOUND')
 }
 
-/** Adds at the end. */
+function boundItem({ time, label }: ScheduleItemContent): ScheduleItemContent {
+    return {
+        time: boundTextOrRefuse(time, SCHEDULE_ITEM_TIME),
+        label: boundTextOrRefuse(label, SCHEDULE_ITEM_LABEL),
+    }
+}
+
+/** In front of another item of the event, or at the end for `null`. */
 export async function addScheduleItem(
     ctx: MutationCtx,
     organizationId: Id<'organization'>,
+    actor: EventActor,
     eventId: Id<'event'>,
-    { time, label }: { time: string; label: string }
+    content: ScheduleItemContent,
+    beforeItemId: Id<'event_schedule_item'> | null = null
 ) {
-    await requireEvent(ctx, organizationId, eventId)
+    const event = await requireEvent(ctx, organizationId, eventId)
+    const items = await listScheduleItems(ctx, eventId)
+    const anchor = items.findIndex(({ _id }) => _id === beforeItemId)
 
-    const last = (await listSchedule(ctx, eventId)).at(-1)
-
-    await ctx.db.insert('event_schedule_item', {
-        organizationId,
-        eventId,
-        position: (last?.position ?? -1) + 1,
-        time: boundTextOrRefuse(time, SCHEDULE_ITEM_TIME),
-        label: boundTextOrRefuse(label, SCHEDULE_ITEM_LABEL),
-    })
+    return addItem(
+        ctx,
+        event,
+        actor,
+        anchor === -1 ? items.length : anchor,
+        boundItem(content)
+    )
 }
 
+/** Keeps the time or label it is not given. */
 export async function updateScheduleItem(
     ctx: MutationCtx,
     organizationId: Id<'organization'>,
+    actor: EventActor,
     scheduleItemId: Id<'event_schedule_item'>,
-    { time, label }: { time: string; label: string }
+    { time, label }: Partial<ScheduleItemContent>
 ) {
-    await requireScheduleItem(ctx, organizationId, scheduleItemId)
-    await ctx.db.patch(scheduleItemId, {
-        time: boundTextOrRefuse(time, SCHEDULE_ITEM_TIME),
-        label: boundTextOrRefuse(label, SCHEDULE_ITEM_LABEL),
-    })
+    const { item, event } = await requireScheduleItem(
+        ctx,
+        organizationId,
+        scheduleItemId
+    )
+
+    await editItem(
+        ctx,
+        event,
+        actor,
+        item,
+        boundItem({ time: time ?? item.time, label: label ?? item.label })
+    )
 }
 
 /** Puts an item in front of another one of its event, or at the end for `null`. */
 export async function moveScheduleItem(
     ctx: MutationCtx,
     organizationId: Id<'organization'>,
+    actor: EventActor,
     scheduleItemId: Id<'event_schedule_item'>,
     beforeItemId: Id<'event_schedule_item'> | null
 ) {
-    const { eventId } = await requireScheduleItem(
+    const { item, event } = await requireScheduleItem(
         ctx,
         organizationId,
         scheduleItemId
     )
-    const items = await listSchedule(ctx, eventId)
+    const items = await listScheduleItems(ctx, event._id)
     const order = moveBefore(
         items.map(({ _id }) => _id),
         scheduleItemId,
         beforeItemId
     )
 
-    for (const item of items) {
-        const position = order.indexOf(item._id)
-
-        if (item.position !== position) {
-            await ctx.db.patch(item._id, { position })
-        }
-    }
+    await moveItem(ctx, event, actor, item, items, order)
 }
 
 export async function removeScheduleItem(
     ctx: MutationCtx,
     organizationId: Id<'organization'>,
+    actor: EventActor,
     scheduleItemId: Id<'event_schedule_item'>
 ) {
-    await requireScheduleItem(ctx, organizationId, scheduleItemId)
-    await ctx.db.delete(scheduleItemId)
-}
+    const { item, event } = await requireScheduleItem(
+        ctx,
+        organizationId,
+        scheduleItemId
+    )
 
-export async function deleteSchedule(ctx: MutationCtx, eventId: Id<'event'>) {
-    for (const { _id } of await listSchedule(ctx, eventId)) {
-        await ctx.db.delete(_id)
-    }
+    await removeItem(ctx, event, actor, item)
 }

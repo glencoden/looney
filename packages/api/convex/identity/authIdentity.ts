@@ -1,6 +1,6 @@
 import type { FunctionArgs } from 'convex/server'
 import { components } from '../_generated/api'
-import type { MutationCtx } from '../_generated/server'
+import type { MutationCtx } from '../lib/context'
 
 type DeleteInput = FunctionArgs<
     typeof components.betterAuth.adapter.deleteMany

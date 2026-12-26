@@ -8,7 +8,8 @@ import {
 import type { PaginationOptions } from 'convex/server'
 import { internal } from '../_generated/api'
 import type { Doc, Id } from '../_generated/dataModel'
-import type { MutationCtx, QueryCtx } from '../_generated/server'
+import type { QueryCtx } from '../_generated/server'
+import type { MutationCtx } from '../lib/context'
 import { requireSetlist } from '../catalog/setlistModel'
 import { requireEvent } from '../event/eventModel'
 import { boundTextOrRefuse, refuse } from '../lib/refuse'
@@ -216,14 +217,21 @@ async function deleteWithGuests(ctx: MutationCtx, sessionId: Id<'session'>) {
     await ctx.db.delete(sessionId)
 }
 
-/** The sessions of an event about to be deleted live on without it. */
+/**
+ * The sessions of an event about to be deleted live on without it. Returns
+ * which they were.
+ */
 export async function detachSessionsFromEvent(
     ctx: MutationCtx,
     eventId: Id<'event'>
 ) {
-    for (const { _id } of await sessionsOfEvent(ctx, eventId)) {
+    const sessions = await sessionsOfEvent(ctx, eventId)
+
+    for (const { _id } of sessions) {
         await ctx.db.patch(_id, { eventId: undefined })
     }
+
+    return sessions.map(({ _id }) => _id)
 }
 
 export async function resetLyrics(

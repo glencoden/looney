@@ -4,7 +4,9 @@ import {
     SLOT_DEFINITION_NAME,
 } from '@looney/domain/organization'
 import type { Id } from '../_generated/dataModel'
-import type { MutationCtx, QueryCtx } from '../_generated/server'
+import type { QueryCtx } from '../_generated/server'
+import type { MutationCtx } from '../lib/context'
+import type { EventActor } from '../event/eventLedger'
 import { addSlotToUpcomingEvents } from '../event/lineupSlotModel'
 import { boundTextOrRefuse, refuse } from '../lib/refuse'
 
@@ -54,6 +56,7 @@ async function requireSlotDefinition(
 export async function addSlotDefinition(
     ctx: MutationCtx,
     organizationId: Id<'organization'>,
+    actor: EventActor,
     name: string,
     today: string
 ) {
@@ -91,7 +94,13 @@ export async function addSlotDefinition(
             position,
         }))
 
-    await addSlotToUpcomingEvents(ctx, organizationId, slotDefinitionId, today)
+    await addSlotToUpcomingEvents(
+        ctx,
+        organizationId,
+        actor,
+        slotDefinitionId,
+        today
+    )
 }
 
 export async function renameSlotDefinition(

@@ -179,35 +179,54 @@ test('only an admin cancels and deletes', async () => {
     expect(await read(eventId)).toMatchObject({ isCancelled: false })
 })
 
-test('deleting an event takes its schedule and lineup along', async () => {
+test('a deleted event is gone from every list, and nothing changes it', async () => {
     const t = createTest()
-    const { organizationId, admin, member, plan, read } = await seedBand(t)
+    const { organizationId, admin, member, plan, read, upcoming } =
+        await seedBand(t)
     const eventId = await plan('2027-02-01')
-    const otherId = await plan('2027-02-02')
+    const ids = { organizationId, eventId }
 
-    for (const id of [eventId, otherId]) {
-        await member.as.mutation(api.event.scheduleItem.add, {
-            organizationId,
-            eventId: id,
-            time: '17:00',
-            label: 'Arrive',
-        })
-    }
+    await member.as.mutation(update, { ...ids, isPublic: true })
+    await member.as.mutation(api.event.scheduleItem.add, {
+        ...ids,
+        time: '17:00',
+        label: 'Arrive',
+    })
 
-    await admin.as.mutation(remove, { organizationId, eventId })
+    const { schedule, lineup } = (await read(eventId))!
 
-    const left = await t.run(async (ctx) => [
-        ...(await ctx.db.query('event_schedule_item').collect()),
-        ...(await ctx.db.query('event_lineup_slot').collect()),
-    ])
+    await admin.as.mutation(remove, ids)
 
     expect(await read(eventId)).toBeNull()
-    expect(left).toHaveLength(3)
-    expect(left.every((row) => row.eventId === otherId)).toBe(true)
-    await expectRefusal(
-        admin.as.mutation(remove, { organizationId, eventId }),
-        'NOT_FOUND'
-    )
+    expect(await upcoming()).toEqual([])
+    expect(
+        await t.query(listPublic, { organizationSlug: 'band', today: TODAY })
+    ).toEqual([])
+    expect(
+        (
+            await member.as.query(listPast, {
+                organizationId,
+                today: '2028-01-01',
+                paginationOpts: { numItems: 10, cursor: null },
+            })
+        ).page
+    ).toEqual([])
+
+    for (const act of [
+        admin.as.mutation(remove, ids),
+        member.as.mutation(update, { ...ids, title: 'X' }),
+        member.as.mutation(api.event.scheduleItem.remove, {
+            organizationId,
+            scheduleItemId: schedule[0]!._id,
+        }),
+        member.as.mutation(api.event.lineupSlot.update, {
+            organizationId,
+            lineupSlotId: lineup[0]!._id,
+            note: 'X',
+        }),
+    ]) {
+        await expectRefusal(act, 'NOT_FOUND')
+    }
 })
 
 test('another organization neither reads nor changes an event', async () => {

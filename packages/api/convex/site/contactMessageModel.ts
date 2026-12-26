@@ -12,7 +12,8 @@ import {
 } from '@looney/domain/site'
 import type { PaginationOptions } from 'convex/server'
 import type { Id } from '../_generated/dataModel'
-import type { MutationCtx, QueryCtx } from '../_generated/server'
+import type { QueryCtx } from '../_generated/server'
+import type { MutationCtx } from '../lib/context'
 import { boundTextOrRefuse, refuse } from '../lib/refuse'
 
 export type ContactMessageGiven = {

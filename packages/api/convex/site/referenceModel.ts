@@ -2,7 +2,8 @@ import { parseWebAddress } from '@looney/domain/event'
 import { moveBefore } from '@looney/domain/ordering'
 import { REFERENCE_NAME, REFERENCE_URL } from '@looney/domain/site'
 import type { Id } from '../_generated/dataModel'
-import type { MutationCtx, QueryCtx } from '../_generated/server'
+import type { QueryCtx } from '../_generated/server'
+import type { MutationCtx } from '../lib/context'
 import { boundTextOrRefuse, refuse } from '../lib/refuse'
 
 /** In the order the website shows them. */

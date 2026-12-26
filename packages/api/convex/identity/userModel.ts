@@ -1,6 +1,7 @@
 import { normalizeEmail } from '@looney/domain/identity'
 import type { Doc, Id } from '../_generated/dataModel'
-import type { MutationCtx, QueryCtx } from '../_generated/server'
+import type { QueryCtx } from '../_generated/server'
+import type { MutationCtx } from '../lib/context'
 
 export type AuthUserDoc = {
     _id: string

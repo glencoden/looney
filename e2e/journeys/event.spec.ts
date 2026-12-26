@@ -1,6 +1,6 @@
 import { expect, inBand, signIn, test } from '../support/run'
 
-test('a member plans an event: schedule, their own slot and a duty', async ({
+test('a member plans an event: schedule, their own slot and a duty, and the history tells it', async ({
     page,
     run,
 }) => {
@@ -28,17 +28,28 @@ test('a member plans an event: schedule, their own slot and a duty', async ({
     await slot.click()
     // The name `grantRole` gives stands in for one nobody has typed yet.
     await page.getByRole('option').nth(1).click()
+    // While it closes, the list takes the clicks meant for what is behind it.
+    await expect(page.getByRole('listbox')).toBeHidden()
     await duty.click()
 
     async function expectPlan() {
         await expect(
             page.getByRole('button', { name: '17:00, edit time of Load in' })
         ).toBeEnabled()
-        await expect(slot).not.toHaveText('Open')
+        await expect(slot).not.toContainText('Open')
         await expect(duty).toBeChecked()
     }
 
     await expectPlan()
     await page.reload()
     await expectPlan()
+
+    await page.getByRole('button', { name: 'Location Harbour' }).click()
+    await page.getByRole('textbox', { name: 'Location' }).fill('Town hall')
+    await page.keyboard.press('Enter')
+    await page.getByRole('link', { name: 'History' }).click()
+    await expect(page.getByRole('heading', { name: 'History' })).toBeVisible()
+    await expect(page.getByRole('deletion')).toHaveText(['Harbour', 'Open'])
+    await expect(page.getByRole('insertion').first()).toHaveText('Town hall')
+    await expect(page.getByText('Event created')).toBeVisible()
 })

@@ -55,11 +55,17 @@ export async function eraseChatOfTestRun(
         }
     }
 
-    for (const { _id, name } of [
-        ...secrets,
-        ...(await listSenders(ctx, organizationId)),
-    ]) {
+    for (const { _id, name } of secrets) {
         if (name.includes(run)) {
+            await ctx.db.delete(_id)
+        }
+    }
+
+    for (const { _id, name, externalId } of await listSenders(
+        ctx,
+        organizationId
+    )) {
+        if (name.includes(run) || externalId.includes(run)) {
             await ctx.db.delete(_id)
         }
     }

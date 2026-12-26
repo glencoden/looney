@@ -11,6 +11,8 @@ export type GenerationRecord = {
     inputTokens: number
     outputTokens: number
     durationMs: number
+    /** What the gateway billed, in US dollars. Absent where it did not say. */
+    costUsd?: number
     /** Never holds what was sent or answered. */
     error?: string
 }

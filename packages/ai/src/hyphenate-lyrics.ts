@@ -7,9 +7,9 @@ import {
 import { z } from 'zod'
 import { generate } from './generate'
 import type { GenerationStore } from './generation-record'
-import type { Harness } from './harness'
+import type { AnswerHarness } from './harness'
 
-const HYPHENATE_LYRICS: Harness<{ words: string[] }> = {
+const HYPHENATE_LYRICS: AnswerHarness<{ words: string[] }> = {
     key: 'hyphenate-lyrics',
     model: 'anthropic/claude-opus-5.6',
     effort: 'low',

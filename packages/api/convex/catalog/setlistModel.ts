@@ -1,7 +1,8 @@
 import { SETLIST_TITLE } from '@looney/domain/catalog'
 import { moveBefore } from '@looney/domain/ordering'
 import type { Id } from '../_generated/dataModel'
-import type { MutationCtx, QueryCtx } from '../_generated/server'
+import type { QueryCtx } from '../_generated/server'
+import type { MutationCtx } from '../lib/context'
 import { boundTextOrRefuse, refuse } from '../lib/refuse'
 import { mintPublicId } from '../lib/secret'
 import {

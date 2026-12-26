@@ -1,5 +1,3 @@
-// The package's root brings the AI SDK, which a schema may not load.
-import { GENERATION_OUTCOMES } from '@looney/ai/generation-record'
 import { defineTable } from 'convex/server'
 import { v } from 'convex/values'
 
@@ -66,17 +64,4 @@ export const catalogTables = {
             v.object({ status: v.literal('failed') })
         ),
     }),
-
-    generation: defineTable({
-        organizationId: v.id('organization'),
-        harness: v.string(),
-        model: v.string(),
-        outcome: v.union(
-            ...GENERATION_OUTCOMES.map((outcome) => v.literal(outcome))
-        ),
-        inputTokens: v.number(),
-        outputTokens: v.number(),
-        durationMs: v.number(),
-        error: v.optional(v.string()),
-    }).index('by_organizationId', ['organizationId']),
 }

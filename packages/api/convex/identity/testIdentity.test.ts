@@ -267,6 +267,14 @@ const RUN_TABLES = [
     'setlist_song',
     'event',
     'event_schedule_item',
+    'event_change',
+    'chat_ingest_secret',
+    'chat_group',
+    'chat_message',
+    'chat_sender',
+    'chat_bot_turn',
+    'chat_bot_call',
+    'generation',
     'session',
     'session_digest',
     'guest',
@@ -307,6 +315,72 @@ async function seedNamed(
         isPublic: false,
         publicNote: '',
     })
+    const chatGroupId = await ctx.db.insert('chat_group', {
+        organizationId,
+        source: 'signal',
+        externalId: name,
+        name,
+        lastMessageAt: 0,
+    })
+    const chatMessageId = await ctx.db.insert('chat_message', {
+        organizationId,
+        chatGroupId,
+        source: 'signal',
+        externalKey: name,
+        senderId: name,
+        senderName: name,
+        sentAt: 0,
+        receivedAt: 0,
+        text: 'Hello',
+        attachments: [],
+    })
+    const botTurnId = await ctx.db.insert('chat_bot_turn', {
+        organizationId,
+        chatGroupId,
+        isDryRun: false,
+        attempt: 1,
+        chatMessageIds: [chatMessageId],
+        earlierMessageIds: [],
+    })
+
+    await ctx.db.insert('chat_ingest_secret', {
+        organizationId,
+        name,
+        secretHash: name,
+    })
+    await ctx.db.insert('chat_sender', {
+        organizationId,
+        source: 'signal',
+        externalId: name,
+        name,
+    })
+    await ctx.db.insert('chat_bot_call', {
+        organizationId,
+        botTurnId,
+        tool: 'removeScheduleItem',
+        input: '{}',
+        chatMessageIds: [chatMessageId],
+        reason: '',
+        outcome: { kind: 'refused', error: 'NOT_FOUND' },
+    })
+    await ctx.db.insert('generation', {
+        organizationId,
+        botTurnId,
+        harness: '',
+        model: '',
+        outcome: 'ok',
+        inputTokens: 0,
+        outputTokens: 0,
+        durationMs: 0,
+    })
+    await ctx.db.insert('event_change', {
+        organizationId,
+        eventId,
+        at: 0,
+        actor: { kind: 'system', reason: 'baseline' },
+        change: { kind: 'cancelled' },
+    })
+
     const sessionId = await ctx.db.insert('session', {
         organizationId,
         title: name,

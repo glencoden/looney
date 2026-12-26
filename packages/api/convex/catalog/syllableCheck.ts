@@ -8,11 +8,9 @@ import {
 } from '../_generated/server'
 import { requireEnv } from '../lib/env'
 import { adminMutation, adminQuery } from '../lib/functions'
-import { catalogTables } from './tables'
 import {
     claimSyllableCheck,
     getSyllableCheckState,
-    recordGeneration,
     settleSyllableCheck,
 } from './syllableCheckModel'
 
@@ -50,7 +48,7 @@ export const run = internalAction({
             apiKey: requireEnv('AI_GATEWAY_API_KEY'),
             store: {
                 record: (generation) =>
-                    ctx.runMutation(internal.catalog.syllableCheck.record, {
+                    ctx.runMutation(internal.generation.generation.record, {
                         organizationId: check.organizationId,
                         ...generation,
                     }),
@@ -61,13 +59,6 @@ export const run = internalAction({
             syllableCheckId,
             splits,
         })
-    },
-})
-
-export const record = internalMutation({
-    args: catalogTables.generation.validator.fields,
-    handler: async (ctx, { organizationId, ...generation }) => {
-        await recordGeneration(ctx, organizationId, generation)
     },
 })
 

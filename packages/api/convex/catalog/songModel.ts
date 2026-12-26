@@ -7,7 +7,8 @@ import {
     SONG_TITLE,
 } from '@looney/domain/catalog'
 import type { Id } from '../_generated/dataModel'
-import type { MutationCtx, QueryCtx } from '../_generated/server'
+import type { QueryCtx } from '../_generated/server'
+import type { MutationCtx } from '../lib/context'
 import { boundTextOrRefuse, refuse } from '../lib/refuse'
 import { removeSongFromAllSetlists } from './setlistModel'
 

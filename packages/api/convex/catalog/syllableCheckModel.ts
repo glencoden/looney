@@ -1,8 +1,8 @@
-import type { GenerationRecord } from '@looney/ai'
 import { SONG_LYRICS } from '@looney/domain/catalog'
 import { internal } from '../_generated/api'
 import type { Id } from '../_generated/dataModel'
-import type { MutationCtx, QueryCtx } from '../_generated/server'
+import type { QueryCtx } from '../_generated/server'
+import type { MutationCtx } from '../lib/context'
 import { limitPerKey, type RateLimit } from '../lib/rateLimit'
 import { boundTextOrRefuse } from '../lib/refuse'
 
@@ -73,12 +73,4 @@ export async function settleSyllableCheck(
             state: splits ? { status: 'done', splits } : { status: 'failed' },
         })
     }
-}
-
-export async function recordGeneration(
-    ctx: MutationCtx,
-    organizationId: Id<'organization'>,
-    generation: GenerationRecord
-) {
-    await ctx.db.insert('generation', { organizationId, ...generation })
 }

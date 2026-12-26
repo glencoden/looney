@@ -4,16 +4,15 @@ import {
     testRunOf,
 } from '@looney/domain/identity'
 import { v } from 'convex/values'
-import {
-    internalMutation,
-    internalQuery,
-    type MutationCtx,
-} from '../_generated/server'
+import { internalMutation, internalQuery } from '../_generated/server'
 import { deleteSetlistsOfTestRun } from '../catalog/setlistModel'
 import { deleteSongsOfTestRun } from '../catalog/songModel'
-import { deleteEventsOfTestRun } from '../event/eventModel'
+import { forgetMemberOfSenders } from '../chat/chatSenderModel'
+import { eraseChatOfTestRun } from '../chat/testRunModel'
+import { eraseEventsOfTestRun } from '../event/eventModel'
 import { openSlotsOfUser } from '../event/lineupSlotModel'
 import { deleteSessionsOfTestRun } from '../karaoke/sessionModel'
+import type { MutationCtx } from '../lib/context'
 import {
     deleteInvitationsBy,
     deleteInvitationsTo,
@@ -129,7 +128,8 @@ async function purgeTestRun(ctx: MutationCtx, run: string) {
     // Songs last, since lips and setlists point at them.
     for (const deleteOfRun of [
         deleteSessionsOfTestRun,
-        deleteEventsOfTestRun,
+        eraseEventsOfTestRun,
+        eraseChatOfTestRun,
         deleteSetlistsOfTestRun,
         deleteSongsOfTestRun,
         deleteStageKeysOfTestRun,
@@ -160,6 +160,7 @@ export const purge = internalMutation({
             await deleteInvitationsBy(ctx, user._id)
             await deleteMembershipsOfUser(ctx, user._id)
             await openSlotsOfUser(ctx, user._id)
+            await forgetMemberOfSenders(ctx, user._id)
             await ctx.db.delete(user._id)
         }
     },

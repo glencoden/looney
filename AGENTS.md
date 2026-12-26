@@ -7,6 +7,7 @@ Tooling for a live karaoke band: planning events, running karaoke sessions on st
 - `AGENTS.md`: where code goes and the rules it follows.
 - `GLOSSARY.md`: the domain language.
 - `ENVIRONMENTS.md`: how local differs from deployed, and the variables behind that.
+- `services/signal-watcher/README.md`: the runbook of the Signal watcher.
 
 After a change, first delete what it made untrue. A reason lives in a name where a name can carry it, else in a comment at the declaration, and in a doc only when it has no single home in code. State the mechanism, never the evidence. The default is to write nothing. Scratch (plans, specs, screenshots) goes in `.scratch/`, which is ignored.
 
@@ -30,6 +31,7 @@ A pnpm and turbo monorepo. Convex is the only backend: database, functions, sche
 | `fsd`                                | The `widgets`, `features`, `entities` and `shared` layers of the React apps         | `api`, `domain`, `ui` |
 | `eslint-config`, `typescript-config` | Tool configuration                                                                  |                       |
 
+- `services/signal-watcher` runs outside of all this, in a container beside a Signal client. It imports `domain` alone, is built into one file, and knows the deployment only as the address it posts to.
 - `sing` never waits for a server: the session's songs and the guest's lips are subscribed once, a screen change is local state, a write is an optimistic mutation. Opened without a join link it runs as a demo on local state.
 - `tool` receives the stage's note signal over UDP. Its main process decides what the stage screen shows and records why; its renderer only draws. See Tool.
 - `website` renders without auth or Convex providers, and a visitor's browser talks to it alone: it reads Convex on the server, hands the contact form's message on through its one route handler, and passes reference logos through its image optimizer. See Website. It also serves the public setlist pages, which read Convex on every request, so that a change or a withdrawal shows at once.
@@ -45,9 +47,11 @@ A context is a folder in `packages/api/convex` and a folder of the same name in 
 | `identity`     | Users and signing in                                      |
 | `organization` | Organizations, memberships, invitations, slot definitions |
 | `catalog`      | Songs and setlists                                        |
-| `event`        | Events, their schedule and lineup                         |
+| `event`        | Events, their schedule and lineup, and the log of both    |
 | `karaoke`      | Sessions, guests, lips                                    |
 | `stage`        | Stage keys and tool diagnostics                           |
+| `chat`         | Chat messages, who sent them, and the bot that reads them |
+| `generation`   | What each request to a model cost and how it ended        |
 | `site`         | References and contact messages                           |
 | `analytics`    | Read models over the other contexts                       |
 | `mail`         | Sending mail. No tables, no public functions              |
@@ -69,11 +73,13 @@ A context touches another context's tables only through that context's model fun
 - **Roles.** `admin` and `member`, on the membership. Better Auth holds identity only.
 - **Refusals.** A failure a person can act on is a `ConvexError` carrying a refusal code from `domain`. Anything else is a plain `Error`. The frontend maps every code to copy in one exhaustive record.
 - **Time.** An instant is epoch milliseconds. A calendar day is an ISO string `YYYY-MM-DD`. Neither is derived from the other on the server: a function that needs the current day takes it from its caller as `today`. Schedule times are free text.
-- **Public ids.** A row in a public URL has a random `publicId` that grants reading that page and nothing else; a session's is its `joinCode`, which also lets anyone become a guest. A secret that grants acting (guest token, stage key) is a separate, longer value.
+- **Events are logged.** `event/eventLedger.ts` alone writes events, their schedule and lineup, and appends each change to `event_change` in the same mutation: who, when, what was there and what is there now. Model functions take `MutationCtx` from `lib/context`, whose type leaves those tables out. A write to an event takes an `EventActor`. A new kind of change is added to `EventChange` in `domain` with what it does when replayed; `event/eventLog:check` replays the logs and compares. A deleted event keeps its rows.
+- **The bot** has no way of its own into an event: a tool call becomes a `BotAct`, performed by the same model functions as a member's act, nested so that a refusal or a dry run takes back what it wrote. It must name a new message as its grounds. The model knows rows by references that stand for one turn, never by id. One turn at a time runs per group, claimed after a pause in the conversation, ended by its action or by a watchdog.
+- **Public ids.** A row in a public URL has a random `publicId` that grants reading that page and nothing else; a session's is its `joinCode`, which also lets anyone become a guest. A secret that grants acting (guest token, stage key, ingest secret) is a separate, longer value.
 - **Two at once.** A command names one row and the neighbour it goes in front of, never the whole list as its sender saw it. Where an act would undo what someone else has just done, it also names what it replaces and is refused if that has changed.
 - **What many guests read** takes the join code as its only argument, so that one cached result answers them all. Only their own lips are read by guest token.
 - **Side effects.** A mutation schedules mail and model calls with `ctx.scheduler.runAfter(0, …)`, so a provider outage never rolls back the row.
-- **Model calls** run in Convex actions through `packages/ai`: a mutation claims the work, the action calls the model, one mutation lands the result or the failure. A harness holds what is fixed about a call; `generate` is the only place that sends one, and records each request through the caller's `GenerationStore`. Tests mock `@looney/ai` itself.
+- **Model calls** run in Convex actions through `packages/ai`: a mutation claims the work, the action calls the model, one mutation lands the result or the failure. A harness holds what is fixed about a call; `generate` is the only place that sends one, and records each request through the caller's `GenerationStore`. Tests mock `@looney/ai` itself. What a harness makes of real input is judged by its evals in `packages/ai/evals`, run by hand after a change to its instructions, since they cost money.
 - **Mail** goes through `sendMail` in `mail/send.ts`, which never sends to a test identity.
 - **Files.** An upload is judged in an action by its content, never by the type its sender named, and stored again under the type found (`site/logo.ts`). An admin's action is built with `adminAction`.
 - **Open to anyone.** A public mutation that stores what a stranger sends bounds it, limits it per sender and in total, and stores before it schedules the side effect, which records its own outcome on the row (`site/contactMessage.ts`). What a guest adds is limited per guest and per session, and a session holds no more guests and lips than `SESSION_GUEST_LIMIT` and `SESSION_LIP_LIMIT`, so that its reads stay bounded.
@@ -100,7 +106,7 @@ Each app's root is the FSD `app` layer and its routes are the `pages` layer. A r
 
 `/start` receives every new sign-in session and sends it on to its organization. `proxy.ts` looks only at the session cookie. `/invitation/[secret]` is open to anyone, and signing in there accepts the invitation.
 
-Signed-in routes live under `/[organizationSlug]`. The `(shell)` group renders the navigation, a left rail from `lg` up and a bottom bar below, with Events, Setlists, Songs and Analytics. Sessions belong to Events and live at `/events/sessions`. A past session's insights are at `/events/sessions/[sessionId]/insights`. A screen that fills the display, such as a session's board at `/events/sessions/[sessionId]/board`, is a sibling of the group. Website, for admins, is reached from the organization menu: `/website/references` and `/website/messages`.
+Signed-in routes live under `/[organizationSlug]`. The `(shell)` group renders the navigation, a left rail from `lg` up and a bottom bar below, with Events, Setlists, Songs and Analytics. Sessions belong to Events and live at `/events/sessions`. A past session's insights are at `/events/sessions/[sessionId]/insights`. A screen that fills the display, such as a session's board at `/events/sessions/[sessionId]/board`, is a sibling of the group. Website, for admins, is reached from the organization menu: `/website/references` and `/website/messages`. What the bot read and did is at `/chat`, for admins, reached from Settings and from an event's history at `/events/[eventId]/history`.
 
 ### Sing
 

@@ -54,6 +54,23 @@ _Avoid_: slot, on its own.
 
 **Duty**: One of the three things a lineup slot's member may take on for an event besides playing: carrying gear there, setting it up, carrying it back.
 
+**History**: The changes of an event since it was created, each with who made it, what was there before and what came of it. In code it is the event's _log_. Nothing in it is changed or deleted.
+
+## Chat
+
+**Chat message**: A text somebody wrote in a linked group. It is kept as it was written, and never changed. One that corrects another is a message of its own.
+_Avoid_: message, on its own, where a contact message could be meant.
+
+**Linked group**: A Signal group whose messages an admin has allowed in. Of any other group only the name is known.
+
+**Sender**: Whoever writes in a linked group, by the name they use there. An admin says which member a sender is.
+
+**Bot**: What reads the linked groups and enters into the events what the band has settled there, without asking. It never writes in the chat, and it is not a member. In a _dry run_ it only records what it would have changed.
+
+**Bot turn**: One reading of the messages that have come in since the last one, with what the bot changed on their account. Most turns change nothing.
+
+**Watcher**: The program that hands the messages of a Signal group on to an organization. An _ingest secret_ lets it.
+
 ## Karaoke
 
 **Session**: One run of karaoke, during which guests sign up and sing. An organization may run several at once. A session may be attached to an event, and stays when that event is deleted. It is _open_ until it has ended: _not started_ before its start, _running_ after it.

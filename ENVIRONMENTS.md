@@ -89,6 +89,24 @@ vercel env run -e production -p looney-cloud --scope glencoden-bbd81bf7 -- \
 
 Every session arrives ended. Running it again overwrites changes made here to the rows it copied; with `--relyric` it overwrites only the lyrics of songs. It writes the analytics digests of the past sessions and ends by comparing every song's steps with the old tool's. It fails if the digests or the steps differ from the old data. `--prod` targets the production deployment.
 
+## History of events
+
+```sh
+pnpm --filter @looney/api exec convex run event/eventLog:check '{"organizationSlug":"looneytunez"}'
+```
+
+replays the log of every event and compares it with the event; `wrong` names those where they differ. `"eventId":"…"` checks one. After 100 events it answers with a `next`, to be passed as `cursor`. `event/eventLog:read '{"eventId":"…"}'` prints the whole log of an event, also of a deleted one, whose id is in `convex data event`. `event/eventLog:backfill '{"organizationSlug":"…"}'` begins the log of events that have none.
+
+## Chat bot
+
+The bot reads what a watcher posts to `<deployment>.convex.site/chat/ingest` with an ingest secret from Settings. It is off until an admin switches it on there. `services/signal-watcher/README.md` says how to run the watcher, and how to play Signal without a phone number.
+
+The evals ask the real model, about 1 USD a run:
+
+```sh
+AI_GATEWAY_API_KEY="$(pnpm --silent --filter @looney/api exec convex env get AI_GATEWAY_API_KEY)" pnpm --filter @looney/ai eval
+```
+
 ## Test identities
 
 An address `looney.<stamp>+e2e@example.com` is a test identity. Where `E2E_SECRET` is set, its sign-in code and every other mail to it are stored instead of sent. The scripts read the same secret from `.scratch/remake/e2e.env` (`E2E_SECRET=…`).

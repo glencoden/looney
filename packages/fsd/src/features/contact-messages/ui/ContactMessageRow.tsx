@@ -10,10 +10,9 @@ import {
 import { useMembership } from '../../../entities/membership'
 import { formatDay, formatInstant } from '../../../shared/calendar'
 import { useAct } from '../../../shared/convex'
-import { Refusal, TextLink } from '../../../shared/ui'
+import { LongText, Refusal, TextLink } from '../../../shared/ui'
 import { useRedeliver, type ContactMessage } from '../model/contact-messages'
 import { DeliveryBadge } from './DeliveryBadge'
-import { MessageText } from './MessageText'
 
 export function ContactMessageRow({
     message: {
@@ -79,7 +78,7 @@ export function ContactMessageRow({
                     )}
                 </div>
             )}
-            <MessageText text={message} />
+            <LongText text={message} />
             {delivery.status === 'failed' && (
                 <div className="flex flex-col gap-3 border-2 border-black bg-red-100 p-3 sm:flex-row sm:items-center">
                     <Text

@@ -8,12 +8,15 @@ import {
     type EventWebAddressField,
 } from '@looney/domain/event'
 import { Badge } from '@looney/ui/components/badge'
+import { buttonVariants } from '@looney/ui/components/button'
 import { Card } from '@looney/ui/components/card'
 import { DropdownMenuItem } from '@looney/ui/components/dropdown-menu'
 import { Text } from '@looney/ui/components/text'
+import { cn } from '@looney/ui/lib/utils'
 import {
     ArrowCounterClockwiseIcon,
     CalendarXIcon,
+    ClockCounterClockwiseIcon,
     TrashIcon,
 } from '@phosphor-icons/react'
 import { useMutation } from 'convex/react'
@@ -107,6 +110,16 @@ export function EventDetail({
                         </div>
                     )}
                 </div>
+                <Link
+                    href={`/${organization.slug}/events/${event._id}/history`}
+                    className={cn(
+                        buttonVariants({ variant: 'outline' }),
+                        'self-start'
+                    )}
+                >
+                    <ClockCounterClockwiseIcon weight="bold" />
+                    History
+                </Link>
             </div>
         </article>
     )

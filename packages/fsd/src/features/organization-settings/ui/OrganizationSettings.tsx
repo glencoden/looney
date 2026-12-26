@@ -13,11 +13,14 @@ import { StageApp } from './StageApp'
 export function OrganizationSettings({
     missing,
     stageAppUrl,
+    children,
 }: {
     /** Shown to a member who is not an admin. */
     missing: ReactNode
     /** Where the built stage app can be downloaded, if anywhere. */
     stageAppUrl: string | null
+    /** The sections other features add. */
+    children?: ReactNode
 }) {
     const { organization, role } = useMembership()
 
@@ -43,6 +46,7 @@ export function OrganizationSettings({
                     <StageKeys organizationId={organization._id} />
                     <StageApp url={stageAppUrl} />
                 </section>
+                {children}
             </div>
         </div>
     )

@@ -1,14 +1,9 @@
 import { calendarDayOf } from '@looney/domain/calendar-day'
-import { DUTIES, isSlotOpen, lineupOn, type Duty } from '@looney/domain/event'
+import { DUTIES, isSlotOpen, lineupOn } from '@looney/domain/event'
+import { DUTY_LABEL } from '../../../entities/event-change'
 import type { UpcomingEvent } from './events'
 
 export type LineupSlot = UpcomingEvent['lineup'][number]
-
-export const DUTY_LABEL: Record<Duty, string> = {
-    carryThere: 'Carry there',
-    setup: 'Setup',
-    carryBack: 'Carry back',
-}
 
 /** The slots an event shows. */
 export function lineupOf({

@@ -1,20 +1,38 @@
 import { Button } from '@looney/ui/components/button'
 import { Text } from '@looney/ui/components/text'
 import { cn } from '@looney/ui/lib/utils'
-import { useState } from 'react'
+import { useState, type ComponentProps } from 'react'
+
+const CUT = {
+    8: { className: 'line-clamp-8', maxLines: 12, maxLetters: 700 },
+    3: { className: 'line-clamp-3', maxLines: 4, maxLetters: 240 },
+}
 
 /** Lines are kept. A long text is cut until all of it is asked for. */
-export function MessageText({ text }: { text: string }) {
+export function LongText({
+    text,
+    lines = 8,
+    className,
+    ...props
+}: Omit<ComponentProps<typeof Text>, 'children'> & {
+    text: string
+    /** What is shown of a long text. */
+    lines?: keyof typeof CUT
+}) {
     const [isWhole, setIsWhole] = useState(false)
-    const isLong = text.length > 700 || text.split('\n').length > 12
+    const cut = CUT[lines]
+    const isLong =
+        text.length > cut.maxLetters || text.split('\n').length > cut.maxLines
 
     return (
-        <div>
+        <div className="min-w-0">
             <Text
                 className={cn(
                     'max-w-prose wrap-anywhere whitespace-pre-line',
-                    isLong && !isWhole && 'line-clamp-8'
+                    isLong && !isWhole && cut.className,
+                    className
                 )}
+                {...props}
             >
                 {text}
             </Text>

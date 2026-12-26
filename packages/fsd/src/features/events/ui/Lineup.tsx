@@ -13,16 +13,12 @@ import {
 import { Text } from '@looney/ui/components/text'
 import { cn } from '@looney/ui/lib/utils'
 import { CheckIcon } from '@phosphor-icons/react'
+import { DUTY_LABEL } from '../../../entities/event-change'
 import { useMembership } from '../../../entities/membership'
 import { useAct, useAuthenticatedQuery } from '../../../shared/convex'
 import { EditableText, Refusal, UserAvatar } from '../../../shared/ui'
 import { useEventActs, type EventDetails } from '../model/events'
-import {
-    DUTY_LABEL,
-    lineupOf,
-    openSlotsOf,
-    type LineupSlot,
-} from '../model/lineup'
+import { lineupOf, openSlotsOf, type LineupSlot } from '../model/lineup'
 
 type Person = { _id: Id<'user'>; name: string; email: string; image?: string }
 

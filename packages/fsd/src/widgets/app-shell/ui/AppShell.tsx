@@ -82,7 +82,7 @@ export function AppShell({
                                 />
                             ))}
                         </nav>
-                        <div className="border-t-4 border-sidebar-border p-2 max-lg:hidden">
+                        <div className="p-2 max-lg:hidden">
                             {membership ? (
                                 <OrganizationMenu
                                     membership={membership}

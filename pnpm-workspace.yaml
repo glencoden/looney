@@ -2,6 +2,7 @@ packages:
   - apps/*
   - e2e
   - packages/*
+  - services/*
 
 catalog:
   '@base-ui/react': ^1.10.0

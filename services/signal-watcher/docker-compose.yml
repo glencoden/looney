@@ -1,0 +1,45 @@
+name: signal-watcher
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 5m
+    max-file: "3"
+
+services:
+  signal-api:
+    # signal-cli stops working when it is some months old: README, "Updates".
+    image: bbernhard/signal-cli-rest-api:0.102
+    environment:
+      MODE: json-rpc-native
+      # Messages stay on Signal's servers until the watcher listens.
+      JSON_RPC_RECEIVE_MODE: manual
+      JSON_RPC_IGNORE_ATTACHMENTS: "true"
+      JSON_RPC_IGNORE_AVATARS: "true"
+      JSON_RPC_IGNORE_STICKERS: "true"
+      JSON_RPC_IGNORE_STORIES: "true"
+    volumes:
+      - signal-data:/home/.local/share/signal-cli
+    mem_limit: 256m
+    restart: unless-stopped
+    logging: *logging
+
+  watcher:
+    build: .
+    environment:
+      SIGNAL_API_URL: http://signal-api:8080
+    # SIGNAL_NUMBER, INGEST_URL and INGEST_SECRET, as in env.example.
+    env_file: .env
+    volumes:
+      - outbox:/data
+    depends_on:
+      signal-api:
+        condition: service_healthy
+    mem_limit: 128m
+    restart: unless-stopped
+    logging: *logging
+
+volumes:
+  # The account of the bot. Whoever has it can write as the bot.
+  signal-data:
+  outbox:

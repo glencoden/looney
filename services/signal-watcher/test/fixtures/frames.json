@@ -1,0 +1,437 @@
+{
+  "account": "+4915550000000",
+  "messages": {
+    "text": {
+      "envelope": {
+        "source": "+4915550000001",
+        "sourceNumber": "+4915550000001",
+        "sourceUuid": "6f1c2a34-0b1d-4c58-9d5e-1a2b3c4d5e01",
+        "sourceName": "Jonas",
+        "sourceDevice": 1,
+        "timestamp": 1798300800000,
+        "serverReceivedTimestamp": 1798300800120,
+        "serverDeliveredTimestamp": 1798300800340,
+        "isUnidentifiedSender": false,
+        "dataMessage": {
+          "timestamp": 1798300800000,
+          "message": "Soundcheck Samstag doch erst 18 Uhr",
+          "expiresInSeconds": 0,
+          "isExpirationUpdate": false,
+          "viewOnce": false,
+          "groupInfo": {
+            "groupId": "Pmpi+EfPWmsxiomLe9Nx2XF9HOE483p6iKiFj65iMwI=",
+            "groupName": "Looneys intern",
+            "revision": 7,
+            "type": "DELIVER"
+          }
+        }
+      },
+      "account": "+4915550000000"
+    },
+    "quote-and-mention": {
+      "envelope": {
+        "source": "+4915550000002",
+        "sourceNumber": "+4915550000002",
+        "sourceUuid": "6f1c2a34-0b1d-4c58-9d5e-1a2b3c4d5e02",
+        "sourceName": "Max 🥁",
+        "sourceDevice": 1,
+        "timestamp": 1798300860000,
+        "serverReceivedTimestamp": 1798300860120,
+        "serverDeliveredTimestamp": 1798300860340,
+        "isUnidentifiedSender": false,
+        "dataMessage": {
+          "timestamp": 1798300860000,
+          "message": "￼ passt, sag ich ￼ auch",
+          "expiresInSeconds": 0,
+          "isExpirationUpdate": false,
+          "viewOnce": false,
+          "groupInfo": {
+            "groupId": "Pmpi+EfPWmsxiomLe9Nx2XF9HOE483p6iKiFj65iMwI=",
+            "groupName": "Looneys intern",
+            "revision": 7,
+            "type": "DELIVER"
+          },
+          "quote": {
+            "id": 1798300800000,
+            "author": "+4915550000001",
+            "authorNumber": "+4915550000001",
+            "authorUuid": "6f1c2a34-0b1d-4c58-9d5e-1a2b3c4d5e01",
+            "text": "Soundcheck Samstag doch erst 18 Uhr",
+            "attachments": []
+          },
+          "mentions": [
+            {
+              "name": "+4915550000001",
+              "number": "+4915550000001",
+              "uuid": "6f1c2a34-0b1d-4c58-9d5e-1a2b3c4d5e01",
+              "start": 0,
+              "length": 1
+            },
+            {
+              "name": "+4915550000009",
+              "number": "+4915550000009",
+              "uuid": "6f1c2a34-0b1d-4c58-9d5e-1a2b3c4d5e09",
+              "start": 17,
+              "length": 1
+            }
+          ]
+        }
+      },
+      "account": "+4915550000000"
+    },
+    "attachment-with-caption": {
+      "envelope": {
+        "source": "6f1c2a34-0b1d-4c58-9d5e-1a2b3c4d5e03",
+        "sourceNumber": null,
+        "sourceUuid": "6f1c2a34-0b1d-4c58-9d5e-1a2b3c4d5e03",
+        "sourceName": "Lena",
+        "sourceDevice": 1,
+        "timestamp": 1798300920000,
+        "serverReceivedTimestamp": 1798300920120,
+        "serverDeliveredTimestamp": 1798300920340,
+        "isUnidentifiedSender": false,
+        "dataMessage": {
+          "timestamp": 1798300920000,
+          "message": "Der Bühnenplan",
+          "expiresInSeconds": 0,
+          "isExpirationUpdate": false,
+          "viewOnce": false,
+          "groupInfo": {
+            "groupId": "Pmpi+EfPWmsxiomLe9Nx2XF9HOE483p6iKiFj65iMwI=",
+            "groupName": "Looneys intern",
+            "revision": 7,
+            "type": "DELIVER"
+          },
+          "attachments": [
+            {
+              "contentType": "image/jpeg",
+              "filename": null,
+              "id": "9QXG0yq1kNvQm3b5a8Yk.jpg",
+              "size": 182044,
+              "width": 1536,
+              "height": 2048,
+              "caption": null,
+              "uploadTimestamp": 1798300919100,
+              "isVoiceNote": false
+            }
+          ]
+        }
+      },
+      "account": "+4915550000000"
+    },
+    "edit": {
+      "envelope": {
+        "source": "+4915550000001",
+        "sourceNumber": "+4915550000001",
+        "sourceUuid": "6f1c2a34-0b1d-4c58-9d5e-1a2b3c4d5e01",
+        "sourceName": "Jonas",
+        "sourceDevice": 1,
+        "timestamp": 1798300980000,
+        "serverReceivedTimestamp": 1798300980120,
+        "serverDeliveredTimestamp": 1798300980340,
+        "isUnidentifiedSender": false,
+        "editMessage": {
+          "targetSentTimestamp": 1798300800000,
+          "dataMessage": {
+            "timestamp": 1798300980000,
+            "message": "Soundcheck Samstag doch erst 18:30",
+            "expiresInSeconds": 0,
+            "isExpirationUpdate": false,
+            "viewOnce": false,
+            "groupInfo": {
+              "groupId": "Pmpi+EfPWmsxiomLe9Nx2XF9HOE483p6iKiFj65iMwI=",
+              "groupName": "Looneys intern",
+              "revision": 7,
+              "type": "DELIVER"
+            }
+          }
+        }
+      },
+      "account": "+4915550000000"
+    }
+  },
+  "ignored": {
+    "attachment-alone": {
+      "envelope": {
+        "source": "6f1c2a34-0b1d-4c58-9d5e-1a2b3c4d5e03",
+        "sourceNumber": null,
+        "sourceUuid": "6f1c2a34-0b1d-4c58-9d5e-1a2b3c4d5e03",
+        "sourceName": "Lena",
+        "sourceDevice": 1,
+        "timestamp": 1798301040000,
+        "serverReceivedTimestamp": 1798301040120,
+        "serverDeliveredTimestamp": 1798301040340,
+        "isUnidentifiedSender": false,
+        "dataMessage": {
+          "timestamp": 1798301040000,
+          "message": null,
+          "expiresInSeconds": 0,
+          "isExpirationUpdate": false,
+          "viewOnce": false,
+          "groupInfo": {
+            "groupId": "Pmpi+EfPWmsxiomLe9Nx2XF9HOE483p6iKiFj65iMwI=",
+            "groupName": "Looneys intern",
+            "revision": 7,
+            "type": "DELIVER"
+          },
+          "attachments": [
+            {
+              "contentType": "audio/aac",
+              "filename": null,
+              "id": "x.aac",
+              "size": 20111,
+              "width": null,
+              "height": null,
+              "caption": null,
+              "uploadTimestamp": 1798301040000,
+              "isVoiceNote": true
+            }
+          ]
+        }
+      },
+      "account": "+4915550000000"
+    },
+    "reaction": {
+      "envelope": {
+        "source": "+4915550000002",
+        "sourceNumber": "+4915550000002",
+        "sourceUuid": "6f1c2a34-0b1d-4c58-9d5e-1a2b3c4d5e02",
+        "sourceName": "Max 🥁",
+        "sourceDevice": 1,
+        "timestamp": 1798301040001,
+        "serverReceivedTimestamp": 1798301040121,
+        "serverDeliveredTimestamp": 1798301040341,
+        "isUnidentifiedSender": false,
+        "dataMessage": {
+          "timestamp": 1798301040001,
+          "message": null,
+          "expiresInSeconds": 0,
+          "isExpirationUpdate": false,
+          "viewOnce": false,
+          "groupInfo": {
+            "groupId": "Pmpi+EfPWmsxiomLe9Nx2XF9HOE483p6iKiFj65iMwI=",
+            "groupName": "Looneys intern",
+            "revision": 7,
+            "type": "DELIVER"
+          },
+          "reaction": {
+            "emoji": "👍",
+            "targetAuthor": "+4915550000001",
+            "targetAuthorNumber": "+4915550000001",
+            "targetAuthorUuid": "6f1c2a34-0b1d-4c58-9d5e-1a2b3c4d5e01",
+            "targetSentTimestamp": 1798300800000,
+            "isRemove": false
+          }
+        }
+      },
+      "account": "+4915550000000"
+    },
+    "private-message": {
+      "envelope": {
+        "source": "+4915550000002",
+        "sourceNumber": "+4915550000002",
+        "sourceUuid": "6f1c2a34-0b1d-4c58-9d5e-1a2b3c4d5e02",
+        "sourceName": "Max 🥁",
+        "sourceDevice": 1,
+        "timestamp": 1798301040002,
+        "serverReceivedTimestamp": 1798301040122,
+        "serverDeliveredTimestamp": 1798301040342,
+        "isUnidentifiedSender": false,
+        "dataMessage": {
+          "timestamp": 1798301040002,
+          "message": "Hallo Bot",
+          "expiresInSeconds": 0,
+          "isExpirationUpdate": false,
+          "viewOnce": false
+        }
+      },
+      "account": "+4915550000000"
+    },
+    "group-update": {
+      "envelope": {
+        "source": "+4915550000002",
+        "sourceNumber": "+4915550000002",
+        "sourceUuid": "6f1c2a34-0b1d-4c58-9d5e-1a2b3c4d5e02",
+        "sourceName": "Max 🥁",
+        "sourceDevice": 1,
+        "timestamp": 1798301040003,
+        "serverReceivedTimestamp": 1798301040123,
+        "serverDeliveredTimestamp": 1798301040343,
+        "isUnidentifiedSender": false,
+        "dataMessage": {
+          "timestamp": 1798301040003,
+          "message": null,
+          "expiresInSeconds": 0,
+          "isExpirationUpdate": false,
+          "viewOnce": false,
+          "groupInfo": {
+            "groupId": "Pmpi+EfPWmsxiomLe9Nx2XF9HOE483p6iKiFj65iMwI=",
+            "groupName": "Looneys intern",
+            "revision": 8,
+            "type": "UPDATE"
+          }
+        }
+      },
+      "account": "+4915550000000"
+    },
+    "remote-delete": {
+      "envelope": {
+        "source": "+4915550000002",
+        "sourceNumber": "+4915550000002",
+        "sourceUuid": "6f1c2a34-0b1d-4c58-9d5e-1a2b3c4d5e02",
+        "sourceName": "Max 🥁",
+        "sourceDevice": 1,
+        "timestamp": 1798301040004,
+        "serverReceivedTimestamp": 1798301040124,
+        "serverDeliveredTimestamp": 1798301040344,
+        "isUnidentifiedSender": false,
+        "dataMessage": {
+          "timestamp": 1798301040004,
+          "message": null,
+          "expiresInSeconds": 0,
+          "isExpirationUpdate": false,
+          "viewOnce": false,
+          "groupInfo": {
+            "groupId": "Pmpi+EfPWmsxiomLe9Nx2XF9HOE483p6iKiFj65iMwI=",
+            "groupName": "Looneys intern",
+            "revision": 7,
+            "type": "DELIVER"
+          },
+          "remoteDelete": {
+            "timestamp": 1798300800000
+          }
+        }
+      },
+      "account": "+4915550000000"
+    },
+    "view-once": {
+      "envelope": {
+        "source": "+4915550000002",
+        "sourceNumber": "+4915550000002",
+        "sourceUuid": "6f1c2a34-0b1d-4c58-9d5e-1a2b3c4d5e02",
+        "sourceName": "Max 🥁",
+        "sourceDevice": 1,
+        "timestamp": 1798301040005,
+        "serverReceivedTimestamp": 1798301040125,
+        "serverDeliveredTimestamp": 1798301040345,
+        "isUnidentifiedSender": false,
+        "dataMessage": {
+          "timestamp": 1798301040005,
+          "message": "weg",
+          "expiresInSeconds": 0,
+          "isExpirationUpdate": false,
+          "viewOnce": true,
+          "groupInfo": {
+            "groupId": "Pmpi+EfPWmsxiomLe9Nx2XF9HOE483p6iKiFj65iMwI=",
+            "groupName": "Looneys intern",
+            "revision": 7,
+            "type": "DELIVER"
+          }
+        }
+      },
+      "account": "+4915550000000"
+    },
+    "typing": {
+      "envelope": {
+        "source": "+4915550000002",
+        "sourceNumber": "+4915550000002",
+        "sourceUuid": "6f1c2a34-0b1d-4c58-9d5e-1a2b3c4d5e02",
+        "sourceName": "Max 🥁",
+        "sourceDevice": 1,
+        "timestamp": 1798301040006,
+        "serverReceivedTimestamp": 1798301040126,
+        "serverDeliveredTimestamp": 1798301040346,
+        "isUnidentifiedSender": false,
+        "typingMessage": {
+          "action": "STARTED",
+          "timestamp": 1798301040006,
+          "groupId": "Pmpi+EfPWmsxiomLe9Nx2XF9HOE483p6iKiFj65iMwI="
+        }
+      },
+      "account": "+4915550000000"
+    },
+    "receipt": {
+      "envelope": {
+        "source": "+4915550000002",
+        "sourceNumber": "+4915550000002",
+        "sourceUuid": "6f1c2a34-0b1d-4c58-9d5e-1a2b3c4d5e02",
+        "sourceName": "Max 🥁",
+        "sourceDevice": 1,
+        "timestamp": 1798301040007,
+        "serverReceivedTimestamp": 1798301040127,
+        "serverDeliveredTimestamp": 1798301040347,
+        "isUnidentifiedSender": false,
+        "receiptMessage": {
+          "when": 1798301040007,
+          "isDelivery": true,
+          "isRead": false,
+          "isViewed": false,
+          "timestamps": [1798300800000]
+        }
+      },
+      "account": "+4915550000000"
+    },
+    "own-from-another-device": {
+      "envelope": {
+        "source": "+4915550000000",
+        "sourceNumber": "+4915550000000",
+        "sourceUuid": "6f1c2a34-0b1d-4c58-9d5e-1a2b3c4d5e00",
+        "sourceName": "Looney Bot",
+        "sourceDevice": 1,
+        "timestamp": 1798301040008,
+        "serverReceivedTimestamp": 1798301040128,
+        "serverDeliveredTimestamp": 1798301040348,
+        "isUnidentifiedSender": false,
+        "syncMessage": {
+          "sentMessage": {
+            "destination": null,
+            "destinationNumber": null,
+            "destinationUuid": null,
+            "timestamp": 1798301040008,
+            "message": "Vom Bot selbst",
+            "expiresInSeconds": 0,
+            "isExpirationUpdate": false,
+            "viewOnce": false,
+            "groupInfo": {
+              "groupId": "Pmpi+EfPWmsxiomLe9Nx2XF9HOE483p6iKiFj65iMwI=",
+              "groupName": "Looneys intern",
+              "revision": 7,
+              "type": "DELIVER"
+            }
+          }
+        }
+      },
+      "account": "+4915550000000"
+    },
+    "own-number": {
+      "envelope": {
+        "source": "+4915550000000",
+        "sourceNumber": "+4915550000000",
+        "sourceUuid": "6f1c2a34-0b1d-4c58-9d5e-1a2b3c4d5e02",
+        "sourceName": "Max 🥁",
+        "sourceDevice": 1,
+        "timestamp": 1798301040009,
+        "serverReceivedTimestamp": 1798301040129,
+        "serverDeliveredTimestamp": 1798301040349,
+        "isUnidentifiedSender": false,
+        "dataMessage": {
+          "timestamp": 1798301040009,
+          "message": "Vom Bot selbst",
+          "expiresInSeconds": 0,
+          "isExpirationUpdate": false,
+          "viewOnce": false,
+          "groupInfo": {
+            "groupId": "Pmpi+EfPWmsxiomLe9Nx2XF9HOE483p6iKiFj65iMwI=",
+            "groupName": "Looneys intern",
+            "revision": 7,
+            "type": "DELIVER"
+          }
+        }
+      },
+      "account": "+4915550000000"
+    },
+    "error": {
+      "error": "Couldn't decrypt"
+    }
+  }
+}
